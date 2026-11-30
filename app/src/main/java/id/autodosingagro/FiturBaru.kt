@@ -838,7 +838,31 @@ fun OptScreen(onBack: () -> Unit) {
                     }
                 }
             }
-            Text("Materi hama: ringkasan hama pertanian (dokumen materi). Foto hama & penyakit: Wikimedia Commons (lisensi CC — rincian di Pengaturan). Untuk serangan berat di lapangan, konsultasikan ke guru/penyuluh/POPT sebelum memakai pestisida kimia.",
+            Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Cara Mencegah Penyakit Tanaman", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
+                    Spacer(Modifier.height(6.dp))
+                    listOf(
+                        "Benih sehat: pilih benih berkualitas & bebas patogen.",
+                        "Kebersihan lahan: bersihkan gulma, sisa tanaman sakit & sumber inokulum.",
+                        "Rotasi tanaman: ganti jenis tanaman untuk memutus siklus hidup patogen.",
+                        "Jarak tanam: jangan terlalu rapat agar sirkulasi udara baik.",
+                        "Pemupukan berimbang: unsur hara sesuai kebutuhan tanaman.",
+                        "Pengairan teratur: hindari genangan air & kelembapan berlebihan.",
+                        "Pengamatan rutin: kenali gejala penyakit sejak awal.",
+                        "Pestisida tepat: fungisida/bakterisida sesuai penyebab & label penggunaannya."
+                    ).forEach { l ->
+                        Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
+                            FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(l, fontSize = 12.sp, color = TeksGelap)
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text("Pengendalian sebaiknya melalui Pengendalian Hama Terpadu (PHT): gabungan metode yang efektif, ekonomis & ramah lingkungan.", fontSize = 12.sp, color = TeksAbu)
+                }
+            }
+            Text("Materi hama & penyakit: dokumen ringkasan hama dan penyakit tanaman. Foto hama & penyakit: Wikimedia Commons (lisensi CC — rincian di Pengaturan). Untuk serangan berat di lapangan, konsultasikan ke guru/penyuluh/POPT sebelum memakai pestisida kimia.",
                 fontSize = 11.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
         }
     }
@@ -874,6 +898,47 @@ fun AlurScreen(onBack: () -> Unit) {
                 }
             }
         }
-        item { Spacer(Modifier.height(14.dp)) }
+        item {
+            Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Standar GAP (Good Agricultural Practices)", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
+                    Spacer(Modifier.height(4.dp))
+                    Text("Pedoman praktik pertanian yang baik untuk produk yang aman, bermutu & berkelanjutan.", fontSize = 12.sp, color = TeksAbu)
+                    Spacer(Modifier.height(6.dp))
+                    listOf(
+                        "Lokasi lahan sesuai komoditas & tidak tercemar; benih berkualitas & sehat.",
+                        "Pengolahan tanah memperhatikan kesuburan & konservasi; pemupukan sesuai kebutuhan tanaman.",
+                        "Pengairan dari sumber air yang memenuhi syarat; pestisida terdaftar & sesuai label.",
+                        "Keselamatan kerja: APD sesuai risiko; kebersihan lahan & peralatan terjaga.",
+                        "Panen dengan teknik benar; pascapanen menjaga mutu & keamanan; semua kegiatan dicatat."
+                    ).forEach { l ->
+                        Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
+                            FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(l, fontSize = 12.sp, color = TeksGelap)
+                        }
+                    }
+                }
+            }
+            Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("Peralatan Budidaya", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
+                    Spacer(Modifier.height(6.dp))
+                    listOf(
+                        "Cangkul — mengolah tanah", "Sekop — memindahkan tanah & pupuk", "Garu — meratakan tanah",
+                        "Tray semai — tempat penyemaian", "Gembor — penyiraman", "Sprayer — aplikasi pestisida/pupuk sesuai label",
+                        "Gunting pangkas — pemangkasan", "Ajir — menyangga tanaman", "Timbangan — menimbang hasil panen",
+                        "Keranjang panen — mengumpulkan hasil", "APD — melindungi pekerja"
+                    ).forEach { l ->
+                        Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
+                            FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(l, fontSize = 12.sp, color = TeksGelap)
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+        }
     }
 }

@@ -33,6 +33,20 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.16.0
+
+- **Materi Penyakit dari dokumen PENYAKIT_TANAMAN**: menu Organisme Perusak
+  bagian Penyakit kini 8 entri — Antraknosa, Layu Fusarium, **Busuk Daun**,
+  **Embun Tepung**, Blas Padi, **Rebah Semai**, Virus Kuning (dari dokumen,
+  lengkap penyebab/gejala/pengendalian) + Hawar Daun Bakteri dipertahankan.
+  Semua bergambar (3 foto baru). Ditambah kartu **Cara Mencegah Penyakit
+  Tanaman** (8 langkah + prinsip PHT).
+- **Materi Alur Budidaya dari dokumen ALUR_BUDIDAYA**: kini **9 tahap**
+  (Pemilihan Benih, Penyemaian, Pengolahan Tanah, Pemupukan Dasar,
+  Penanaman, Pemeliharaan, Pengendalian OPT, Panen, Pascapanen) — semua
+  bergambar (5 foto baru) — ditambah kartu **Standar GAP** dan
+  **Peralatan Budidaya**.
+
 ## v1.15.0
 
 - **Poles tampilan clean**: semua kartu sudut 18dp dengan garis tepi halus,

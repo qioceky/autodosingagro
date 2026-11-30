@@ -467,26 +467,48 @@ object OptDB {
             "Kumpulkan buah terserang & gugur setiap hari, musnahkan sesuai anjuran petugas (penguburan cukup dalam/pemusnahan tertutup) — jangan dibiarkan di kebun. Perangkap atraktan sesuai spesies (mis. metil eugenol untuk beberapa Bactrocera jantan) untuk pemantauan/penekanan populasi — bukan pengganti sanitasi. Umpan beracun/insektisida hanya bila terdaftar & sesuai petunjuk teknis.",
             ilmiah = "Bactrocera dorsalis (kompleks lalat buah)",
             catatan = "Atraktan bersifat khusus spesies & jenis kelamin — satu jenis perangkap belum tentu efektif untuk semua lalat buah."),
-        Opt("Blast Padi", "Penyakit", R.drawable.opt_blast, "Padi",
-            "Bercak belah ketupat abu-abu di daun; blast leher: pangkal malai busuk hitam sehingga malai patah & gabah hampa.",
-            "Varietas tahan, hindari urea berlebih, jarak tanam agak lebar, benih sehat & perlakuan benih.",
-            "Fungisida trisiklazol saat gejala awal muncul, terutama menjelang berbunga di daerah endemik."),
+        Opt("Antraknosa (Patek)", "Penyakit", R.drawable.opt_antraknosa, "Cabai, tomat & tanaman buah",
+            "Bercak cokelat kehitaman pada buah, kemudian membesar, mengering, dan membusuk.",
+            "Gunakan benih sehat; atur jarak tanam agar sirkulasi udara baik; hindari penyiraman yang membasahi daun & buah secara berlebihan.",
+            "Buang buah yang terinfeksi; gunakan fungisida yang terdaftar sesuai petunjuk apabila diperlukan.",
+            ilmiah = "Penyebab: Jamur Colletotrichum spp."),
+        Opt("Layu Fusarium", "Penyakit", R.drawable.opt_layu_fusarium, "Tomat, cabai, melon & tanaman lain",
+            "Daun menguning, tanaman layu meskipun tanah cukup air, kemudian dapat mati; pada beberapa kasus pembuluh batang berubah kecokelatan.",
+            "Gunakan varietas tahan; rotasi tanaman dengan tanaman bukan inang; perbaiki drainase lahan; gunakan benih & media tanam sehat.",
+            "Cabut dan musnahkan tanaman yang terinfeksi berat.",
+            ilmiah = "Penyebab: Jamur Fusarium oxysporum"),
+        Opt("Busuk Daun", "Penyakit", R.drawable.opt_busuk_daun, "Tomat & kentang",
+            "Bercak basah berwarna hijau tua hingga cokelat pada daun, kemudian jaringan daun mengering dan membusuk.",
+            "Jaga kebersihan lahan; hindari kelembapan berlebihan; gunakan varietas tahan jika tersedia.",
+            "Buang bagian tanaman yang terinfeksi; gunakan fungisida yang sesuai dan terdaftar.",
+            ilmiah = "Penyebab: Phytophthora infestans (organisme mirip jamur)"),
+        Opt("Embun Tepung", "Penyakit", R.drawable.opt_embun_tepung, "Melon, labu, pare & labu-labuan",
+            "Lapisan putih seperti tepung pada permukaan daun; daun menguning, mengering, dan pertumbuhan tanaman terganggu.",
+            "Jaga jarak tanam; gunakan varietas tahan.",
+            "Pangkas daun yang terinfeksi berat; lakukan pengendalian dengan fungisida yang sesuai jika diperlukan.",
+            ilmiah = "Penyebab: Jamur kelompok Erysiphales"),
+        Opt("Blas pada Padi", "Penyakit", R.drawable.opt_blast, "Padi",
+            "Bercak belah ketupat pada daun dengan bagian tengah keabu-abuan dan tepi kecokelatan; serangan pada leher malai menyebabkan bulir hampa.",
+            "Gunakan varietas padi tahan blas; pupuk nitrogen secara berimbang; kelola air sawah dengan baik; lakukan pengamatan rutin.",
+            "Gunakan fungisida sesuai rekomendasi jika diperlukan.",
+            ilmiah = "Penyebab: Jamur Magnaporthe oryzae"),
+        Opt("Rebah Semai (Damping-off)", "Penyakit", R.drawable.opt_rebah_semai, "Bibit sayuran & hortikultura",
+            "Batang pangkal bibit menyempit berwarna coklat/hitam, bibit tiba-tiba roboh meski sebelumnya tampak sehat; permukaan tanah berjamur/berbau lembap busuk; kecambah bisa gagal muncul karena busuk sebelum menembus tanah. Menyerang sebelum atau sesudah kecambah muncul.",
+            "Media semai steril (cocopeat, sekam bakar, tanah dikukus); drainase baik & hindari genangan; penyiraman secukupnya; beri jarak antar bibit; benih berkualitas & tidak kadaluarsa; jaga kebersihan tray, alat & lingkungan persemaian.",
+            "Semprotkan fungisida hayati seperti Trichoderma harzianum untuk menekan jamur patogen.",
+            ilmiah = "Penyebab: Jamur tanah Pythium spp., Rhizoctonia solani, Fusarium spp.",
+            catatan = "Pencegahan paling efektif — bibit yang sudah terinfeksi sulit diselamatkan."),
+        Opt("Virus Kuning (Gemini)", "Penyakit", R.drawable.opt_virus_kuning, "Cabai & tomat",
+            "Vein clearing/klorosis pada tulang daun; daun muda mengecil, menguning cerah & menggulung ke atas (cupping); daun menebal, mosaik klorosis, pucuk cekung & mengkerut; tanaman kerdil, tidak berbunga/berbuah bila infeksi sejak vegetatif; infeksi berat menguning total.",
+            "Gunakan benih sehat & varietas tahan virus; sanitasi & cabut tanaman sumber virus sejak dini; kendalikan vektor kutu kebul (perangkap kuning, mulsa reflektif).",
+            "Pengendalian hayati & nabati untuk menekan kutu kebul; tanaman bergejala berat dimusnahkan agar tidak menular.",
+            ilmiah = "Penyebab: Geminivirus (Begomovirus), ditularkan kutu kebul Bemisia tabaci",
+            catatan = "Penularan hanya melalui kutu kebul — kendalikan vektornya sejak bibit."),
         Opt("Hawar Daun Bakteri (Kresek)", "Penyakit", R.drawable.opt_hawar, "Padi",
             "Tepi daun mengering bergelombang kuning keabu-abuan dari ujung, daun seperti terbakar; tanaman muda bisa mati (kresek).",
             "Benih sehat, sanitasi jerami sakit, hindari luka saat pindah tanam, varietas tahan.",
-            "Kurangi genangan & pupuk N, semprot bakterisida berbahan tembaga; tanaman parah dicabut."),
-        Opt("Layu Fusarium", "Penyakit", R.drawable.opt_layu_fusarium, "Tomat, cabai, melon, semangka",
-            "Layu sepihak mulai daun bawah, menguning, pangkal batang coklat bila dibelah; tanaman mati perlahan meski tanah basah.",
-            "Rotasi tanaman, drainase baik, bibit sehat, jangan pindah tanah dari lahan sakit.",
-            "Cabut & bakar tanaman sakit beserta tanah di sekitarnya; aplikasikan Trichoderma harzianum di lubang tanam."),
-        Opt("Antraknosa (Patek)", "Penyakit", R.drawable.opt_antraknosa, "Cabai, tomat, melon",
-            "Bercak hitam cekung melingkar di buah, buah membusuk & mengering seperti mumi; menyerang saat buah mulai masak.",
-            "Benih sehat, jarak tanam cukup, mulsa, hindari penyiraman dari atas saat berbuah.",
-            "Petik & musnahkan buah sakit, fungisida mankozeb/propineb bergilir sesuai label."),
-        Opt("Virus Kuning (Gemini)", "Penyakit", R.drawable.opt_virus_kuning, "Cabai, tomat",
-            "Daun menguning terang, keriting & mengecil, tanaman kerdil; ditularkan kutu kebul (whitefly).",
-            "Bibit sehat & bebas virus, perangkap kuning lengket, tanaman penghalang (jagung) di tepi lahan, mulsa perak.",
-            "Cabut & bakar tanaman bergejala sejak dini; kendalikan kutu kebul dengan insektisida kontak/nimba.")
+            "Kurangi genangan & pupuk N, semprot bakterisida berbahan tembaga; tanaman parah dicabut.",
+            ilmiah = "Penyebab: Bakteri Xanthomonas oryzae pv. oryzae")
     )
 }
 
@@ -500,61 +522,67 @@ data class TahapBudidaya(
 
 object AlurDB {
     val semua: List<TahapBudidaya> = listOf(
-        TahapBudidaya("1. Persiapan Benih & Persemaian", R.drawable.alur_persemaian,
-            "Benih bermutu adalah separuh keberhasilan. Untuk padi & sayuran buah, benih disemai dulu; sawi & semangka bisa tanam langsung/semaian singkat.",
+        TahapBudidaya("1. Pemilihan Benih Berkualitas", R.drawable.alur_benih,
+            "Tahap awal yang sangat menentukan keberhasilan budidaya: mendapatkan tanaman sehat, seragam, dan berpotensi hasil baik.",
             listOf(
-                "Pilih benih berlabel/bersertifikat, daya tumbuh >85%; rendam & tiriskan untuk benih besar (paria, labu, semangka).",
-                "Semai di bedengan/polybag media tanah + kompos (1:1), jaga lembap, beri naungan 50%.",
-                "Pindah tanam saat bibit berdaun sejati 3–5 helai (padi 15–21 hari, sayuran buah 10–14 hari)."
+                "Varietas sesuai kondisi lingkungan; daya kecambah & vigor baik.",
+                "Bebas hama dan penyakit; kemurnian varietas baik.",
+                "Identitas/informasi benih jelas — gunakan benih bersertifikat bila tersedia."
             )),
-        TahapBudidaya("2. Pengolahan Lahan & Bedengan", R.drawable.alur_olah_lahan,
-            "Lahan diolah agar gembur, drainase baik, dan gulma terkendali sebelum tanam.",
+        TahapBudidaya("2. Penyemaian Benih", R.drawable.alur_persemaian,
+            "Menumbuhkan benih hingga menjadi bibit siap pindah ke lahan. Siapkan tray semai, media tanam, air bersih, alat penyiram & naungan.",
             listOf(
-                "Bajak/cangkul sedalam 20–30 cm, buat bedengan lebar 80–100 cm untuk sayuran, parit drainase antar bedengan.",
-                "Campurkan pupuk kandang matang 10–20 ton/ha + kapur dolomit bila tanah masam (pH <5,5), diamkan 5–7 hari.",
-                "Pasang mulsa plastik hitam-perak untuk cabai, tomat, melon & semangka — menekan gulma & mengurangi percikan tanah pembawa penyakit."
+                "Tempat persemaian bersih; media gembur & drainase baik; isi tray dengan media semai.",
+                "Tanam benih sesuai kedalaman anjuran; siram secukupnya; amati pertumbuhan tiap hari.",
+                "Pisahkan bibit tidak normal/terserang penyakit. Bibit siap tanam: sehat & seragam, batang kokoh, daun normal, akar baik, bebas gejala OPT (tomat & cabai dipindah setelah beberapa daun sejati)."
             )),
-        TahapBudidaya("3. Penanaman", R.drawable.alur_tanam,
-            "Tanam pada sore hari agar bibit tidak stres, sesuai jarak tanam tiap komoditas.",
+        TahapBudidaya("3. Pengolahan Tanah / Lahan", R.drawable.alur_olah_lahan,
+            "Mempersiapkan lahan agar sesuai untuk pertumbuhan: struktur tanah baik, aerasi & drainase lancar, gulma berkurang.",
             listOf(
-                "Buat lubang tanam, beri pupuk dasar (SP-36/NPK) tercampur tanah — jangan kontak langsung dengan akar.",
-                "Tanam bibit tegak, padatkan tanah di pangkal, siram secukupnya (kocor awal).",
-                "Sulam (ganti) bibit mati dalam 3–5 hari pertama agar populasi tetap penuh."
+                "Bersihkan lahan dari gulma, sampah & sisa tanaman sakit; olah dengan cangkul/traktor; gemburkan tanah.",
+                "Perbaiki saluran drainase; buat bedengan (contoh hortikultura: lebar 100–120 cm, tinggi 20–40 cm, jarak antarbedengan 30–50 cm).",
+                "Tambahkan bahan organik/pupuk dasar sesuai kebutuhan; periksa pH tanah."
             )),
-        TahapBudidaya("4. Pemeliharaan: Air & Penyiangan", 0,
-            "Air yang stabil dan lahan bebas gulma membuat tanaman tumbuh seragam.",
+        TahapBudidaya("4. Pemupukan Dasar", R.drawable.alur_pupuk_dasar,
+            "Menyediakan unsur hara untuk awal pertumbuhan. Dosis sebaiknya berdasarkan analisis tanah/rekomendasi setempat — hindari berlebihan.",
             listOf(
-                "Siram pagi/sore; sayuran buah butuh air stabil — kekeringan saat berbunga membuat bunga rontok.",
-                "Siangi gulma 2–3 kali (umur 15, 30, 45 HST) sebelum gulma berbunga.",
-                "Pasang ajir/lanjaran untuk tomat, paria, melon & mentimun sejak umur ±15 HST."
+                "Kompos & pupuk kandang matang: menambah bahan organik, memperbaiki struktur & kesuburan tanah.",
+                "NPK: menyediakan nitrogen, fosfor & kalium. Dolomit: mengoreksi tanah masam + memasok Ca & Mg.",
+                "Pilih pupuk sesuai kebutuhan tanaman & kondisi tanah; sebarkan merata sesuai dosis; campurkan ke tanah bila sesuai jenisnya."
             )),
-        TahapBudidaya("5. Pemupukan", 0,
-            "Pupuk diberikan bertahap mengikuti fase: dasar sebelum tanam, susulan saat vegetatif & generatif. Hitung dosisnya di menu Kalkulator Dosis.",
+        TahapBudidaya("5. Penanaman / Pindah Tanam", R.drawable.alur_tanam,
+            "Memasukkan benih atau memindahkan bibit ke lahan budidaya dengan hati-hati agar akar tidak rusak.",
             listOf(
-                "Pupuk dasar: kandang + SP-36 sebelum/saat tanam untuk akar & awal tumbuh.",
-                "Susulan vegetatif: NPK/Urea untuk daun & batang; susulan generatif: tambah KCl/KNO3 untuk bunga, buah & kemanisan.",
-                "Cara tabur ditugal lalu ditutup tanah; cara kocor dilarutkan & disiram ke pangkal — dosis kocor lebih hemat (lihat faktor di kalkulator)."
+                "Lahan siap; buat lubang tanam sesuai ukuran perakaran; letakkan bibit, tutup akar dengan tanah, padatkan ringan di pangkal; siram setelah tanam.",
+                "Jarak tanam sesuai varietas & sistem budidaya; waktu tanam pagi atau sore hari.",
+                "Gunakan bibit sehat; sesuaikan penanaman dengan kondisi cuaca."
             )),
-        TahapBudidaya("6. Pengendalian OPT", 0,
-            "Amati tanaman minimal seminggu sekali; kendalikan hama & penyakit sejak gejala awal (lihat menu Organisme Perusak Tanaman).",
+        TahapBudidaya("6. Pemeliharaan Tanaman", R.drawable.alur_pemeliharaan,
+            "Menjaga pertumbuhan tetap optimal sejak penanaman hingga menjelang panen.",
             listOf(
-                "Pantau pucuk, bawah daun & buah — catat gejala di menu Diagnosis Tanaman.",
-                "Utamakan cara mekanis & hayati: pungut ulat, perangkap, bungkus buah, musuh alami.",
-                "Pestisida kimia pilihan terakhir: tepat sasaran, tepat dosis, perhatikan waktu panen (masa tunggu)."
+                "Penyiraman: sesuai kebutuhan, jaga kelembapan, hindari kekeringan & genangan; sesuaikan dengan cuaca & jenis tanah.",
+                "Penyiangan gulma: mengurangi persaingan hara, air & cahaya. Penyulaman: ganti tanaman mati/abnormal sedini mungkin dengan bibit seragam.",
+                "Pemupukan susulan sesuai fase (hitung di Kalkulator Dosis); pemangkasan bagian sakit/tidak perlu; pasang ajir/lanjaran untuk tanaman yang membutuhkan penyangga."
             )),
-        TahapBudidaya("7. Panen", R.drawable.alur_panen,
-            "Panen pada umur & tingkat kematangan yang tepat menentukan mutu & harga.",
+        TahapBudidaya("7. Pengendalian OPT", R.drawable.alur_kendali_opt,
+            "Mengendalikan hama (ulat, kutu daun, trips, lalat buah), penyakit (antraknosa, layu fusarium, embun tepung) & gulma dengan prinsip Pengendalian Hama Terpadu (PHT).",
             listOf(
-                "Padi: 85–90% gabah menguning. Sayuran buah: petik bertahap tiap 2–3 hari (cabai, paria, mentimun).",
-                "Semangka & labu madu: panen tua sekali petik — tandai dengan sulur pangkal buah kering & bunyi nyaring.",
-                "Sawi: panen 30–45 HST sebelum berbunga agar daun tidak pahit & keras."
+                "Mekanis: ambil/buang hama & bagian tanaman sakit. Kultur teknis: rotasi, sanitasi, atur jarak tanam.",
+                "Biologis: musuh alami/agens hayati. Fisik: perangkap atau penghalang.",
+                "Kimiawi: pestisida terdaftar sesuai sasaran & label — jangan rutin tanpa pengamatan dan alasan jelas (lihat menu Organisme Perusak Tanaman)."
             )),
-        TahapBudidaya("8. Pascapanen", 0,
-            "Penanganan setelah panen menjaga mutu sampai ke pembeli/konsumen.",
+        TahapBudidaya("8. Panen", R.drawable.alur_panen,
+            "Mengambil hasil saat mencapai kematangan sesuai tujuan: umur varietas, ukuran standar, warna & kematangan sesuai, kualitas baik, tanpa kerusakan berat.",
             listOf(
-                "Sortasi: pisahkan yang rusak/terinfeksi OPT; bersihkan tanah & kotoran.",
-                "Padi dijemur/dikeringkan ke kadar air ±14% sebelum disimpan/digiling.",
-                "Sayuran daun & buah segar: simpan di tempat teduh & sejuk, jual secepatnya; labu madu justru makin manis setelah disimpan 1–2 minggu."
+                "Tentukan waktu panen tepat; alat bersih; panen hati-hati agar tidak rusak; pisahkan hasil sehat & rusak; wadah bersih; jangan menumpuk berlebihan.",
+                "Indikator: tomat & cabai dari warna buah; melon dari aroma, warna kulit & jaring; semangka dari ciri varietas; pare dari ukuran optimal; labu madu saat kulit mengeras; sawi saat tajuk mencapai ukuran panen; padi saat bulir matang sesuai varietas."
+            )),
+        TahapBudidaya("9. Penanganan Pascapanen", R.drawable.alur_pascapanen,
+            "Seluruh kegiatan setelah panen hingga siap disimpan/dipasarkan — kesalahan penanganan menurunkan kualitas hasil.",
+            listOf(
+                "Pengumpulan di tempat bersih & wadah sesuai; sortasi (sehat/rusak/sakit/cacat); grading berdasarkan ukuran, berat, warna, bentuk & kematangan.",
+                "Pembersihan kotoran (air sesuai keamanan pangan bila dicuci; keringkan yang tak boleh basah); pengemasan bersih & melindungi dari benturan.",
+                "Penyimpanan sesuai suhu/kelembapan komoditas dengan prinsip FIFO (yang masuk dulu keluar dulu); distribusi dengan transportasi bersih & hati-hati."
             ))
     )
 }
