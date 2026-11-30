@@ -493,15 +493,15 @@ object OptDB {
             "Gunakan fungisida sesuai rekomendasi jika diperlukan.",
             ilmiah = "Penyebab: Jamur Magnaporthe oryzae"),
         Opt("Rebah Semai (Damping-off)", "Penyakit", R.drawable.opt_rebah_semai, "Bibit sayuran & hortikultura",
-            "Batang pangkal bibit menyempit berwarna coklat/hitam, bibit tiba-tiba roboh meski sebelumnya tampak sehat; permukaan tanah berjamur/berbau lembap busuk; kecambah bisa gagal muncul karena busuk sebelum menembus tanah. Menyerang sebelum atau sesudah kecambah muncul.",
+            "Menyerang sebelum atau sesudah kecambah muncul: batang pangkal bibit membusuk dan akhirnya rebah. Batang pangkal menyempit berwarna coklat/hitam; bibit tiba-tiba roboh meski sebelumnya tampak sehat; permukaan tanah berjamur/berbau lembap busuk; kecambah gagal muncul karena busuk sebelum menembus permukaan tanah. Jamur penyebabnya hidup di tanah, sisa tanaman, atau air yang tergenang.",
             "Media semai steril (cocopeat, sekam bakar, tanah dikukus); drainase baik & hindari genangan; penyiraman secukupnya; beri jarak antar bibit; benih berkualitas & tidak kadaluarsa; jaga kebersihan tray, alat & lingkungan persemaian.",
             "Semprotkan fungisida hayati seperti Trichoderma harzianum untuk menekan jamur patogen.",
             ilmiah = "Penyebab: Jamur tanah Pythium spp., Rhizoctonia solani, Fusarium spp.",
             catatan = "Pencegahan paling efektif — bibit yang sudah terinfeksi sulit diselamatkan."),
         Opt("Virus Kuning (Gemini)", "Penyakit", R.drawable.opt_virus_kuning, "Cabai & tomat",
             "Vein clearing/klorosis pada tulang daun; daun muda mengecil, menguning cerah & menggulung ke atas (cupping); daun menebal, mosaik klorosis, pucuk cekung & mengkerut; tanaman kerdil, tidak berbunga/berbuah bila infeksi sejak vegetatif; infeksi berat menguning total.",
-            "Gunakan benih sehat & varietas tahan virus; sanitasi & cabut tanaman sumber virus sejak dini; kendalikan vektor kutu kebul (perangkap kuning, mulsa reflektif).",
-            "Pengendalian hayati & nabati untuk menekan kutu kebul; tanaman bergejala berat dimusnahkan agar tidak menular.",
+            "Sanitasi dan tindakan awal; penggunaan benih dan kultur teknis (benih tahan virus).",
+            "Pengendalian vektor kutu kebul; pengendalian hayati dan nabati.",
             ilmiah = "Penyebab: Geminivirus (Begomovirus), ditularkan kutu kebul Bemisia tabaci",
             catatan = "Penularan hanya melalui kutu kebul — kendalikan vektornya sejak bibit."),
         Opt("Hawar Daun Bakteri (Kresek)", "Penyakit", R.drawable.opt_hawar, "Padi",
@@ -532,9 +532,10 @@ object AlurDB {
         TahapBudidaya("2. Penyemaian Benih", R.drawable.alur_persemaian,
             "Menumbuhkan benih hingga menjadi bibit siap pindah ke lahan. Siapkan tray semai, media tanam, air bersih, alat penyiram & naungan.",
             listOf(
-                "Tempat persemaian bersih; media gembur & drainase baik; isi tray dengan media semai.",
-                "Tanam benih sesuai kedalaman anjuran; siram secukupnya; amati pertumbuhan tiap hari.",
-                "Pisahkan bibit tidak normal/terserang penyakit. Bibit siap tanam: sehat & seragam, batang kokoh, daun normal, akar baik, bebas gejala OPT (tomat & cabai dipindah setelah beberapa daun sejati)."
+                "Peralatan & bahan: benih, tray semai/wadah persemaian, media tanam, air bersih, alat penyiram, naungan persemaian.",
+                "Siapkan tempat persemaian bersih; media gembur & drainase baik; isi tray/wadah dengan media semai.",
+                "Tanam benih sesuai kedalaman anjuran jenis tanaman; siram secukupnya; tempatkan di lingkungan sesuai; amati pertumbuhan setiap hari; pisahkan bibit tidak normal/terserang penyakit.",
+                "Kriteria bibit siap tanam: pertumbuhan sehat & seragam, batang kokoh, daun berwarna normal, akar berkembang baik, tidak bergejala hama/penyakit, jumlah daun & umur sesuai jenis tanaman (tomat & cabai dipindah setelah beberapa daun sejati)."
             )),
         TahapBudidaya("3. Pengolahan Tanah / Lahan", R.drawable.alur_olah_lahan,
             "Mempersiapkan lahan agar sesuai untuk pertumbuhan: struktur tanah baik, aerasi & drainase lancar, gulma berkurang.",
@@ -560,9 +561,12 @@ object AlurDB {
         TahapBudidaya("6. Pemeliharaan Tanaman", R.drawable.alur_pemeliharaan,
             "Menjaga pertumbuhan tetap optimal sejak penanaman hingga menjelang panen.",
             listOf(
-                "Penyiraman: sesuai kebutuhan, jaga kelembapan, hindari kekeringan & genangan; sesuaikan dengan cuaca & jenis tanah.",
-                "Penyiangan gulma: mengurangi persaingan hara, air & cahaya. Penyulaman: ganti tanaman mati/abnormal sedini mungkin dengan bibit seragam.",
-                "Pemupukan susulan sesuai fase (hitung di Kalkulator Dosis); pemangkasan bagian sakit/tidak perlu; pasang ajir/lanjaran untuk tanaman yang membutuhkan penyangga."
+                "Penyiraman: air sesuai kebutuhan tanaman, jaga kelembapan tanah, hindari kekeringan & genangan, sesuaikan frekuensi dengan cuaca & jenis tanah.",
+                "Penyiangan gulma: bersihkan rumput liar untuk mengurangi persaingan unsur hara, air & cahaya.",
+                "Penyulaman: ganti tanaman mati/tumbuh tidak normal dengan bibit berumur & ukuran relatif seragam, sedini mungkin agar pertumbuhan seragam.",
+                "Pemupukan susulan: sesuai fase pertumbuhan & kebutuhan hara, hindari berlebihan (hitung dosisnya di Kalkulator Dosis).",
+                "Pemangkasan: buang bagian yang tidak diperlukan/sakit/rusak, atur pertumbuhan tanaman tertentu.",
+                "Pemasangan ajir/lanjaran: penyangga agar batang tidak mudah roboh & membantu mengatur pertumbuhan."
             )),
         TahapBudidaya("7. Pengendalian OPT", R.drawable.alur_kendali_opt,
             "Mengendalikan hama (ulat, kutu daun, trips, lalat buah), penyakit (antraknosa, layu fusarium, embun tepung) & gulma dengan prinsip Pengendalian Hama Terpadu (PHT).",
@@ -574,15 +578,19 @@ object AlurDB {
         TahapBudidaya("8. Panen", R.drawable.alur_panen,
             "Mengambil hasil saat mencapai kematangan sesuai tujuan: umur varietas, ukuran standar, warna & kematangan sesuai, kualitas baik, tanpa kerusakan berat.",
             listOf(
-                "Tentukan waktu panen tepat; alat bersih; panen hati-hati agar tidak rusak; pisahkan hasil sehat & rusak; wadah bersih; jangan menumpuk berlebihan.",
-                "Indikator: tomat & cabai dari warna buah; melon dari aroma, warna kulit & jaring; semangka dari ciri varietas; pare dari ukuran optimal; labu madu saat kulit mengeras; sawi saat tajuk mencapai ukuran panen; padi saat bulir matang sesuai varietas."
+                "Kriteria siap panen: umur sesuai karakteristik varietas; ukuran hasil memenuhi standar; warna & tingkat kematangan sesuai; kualitas baik; tidak menunjukkan kerusakan berat.",
+                "Langkah: tentukan waktu panen tepat; siapkan alat bersih; panen hati-hati agar hasil tidak rusak; pisahkan hasil sehat & rusak; gunakan wadah bersih; hindari penumpukan berlebihan; pindahkan ke tempat penanganan pascapanen.",
+                "Contoh indikator: tomat & cabai dari warna buah sesuai tujuan; melon dari aroma, warna kulit, jaring & indikator varietas; semangka dari ciri kematangan varietas; pare dari ukuran optimal & warna varietas; labu madu saat kulit mengeras & matang fisiologis; sawi saat daun & tajuk mencapai ukuran panen; padi saat bulir mencapai kematangan panen."
             )),
         TahapBudidaya("9. Penanganan Pascapanen", R.drawable.alur_pascapanen,
             "Seluruh kegiatan setelah panen hingga siap disimpan/dipasarkan — kesalahan penanganan menurunkan kualitas hasil.",
             listOf(
-                "Pengumpulan di tempat bersih & wadah sesuai; sortasi (sehat/rusak/sakit/cacat); grading berdasarkan ukuran, berat, warna, bentuk & kematangan.",
-                "Pembersihan kotoran (air sesuai keamanan pangan bila dicuci; keringkan yang tak boleh basah); pengemasan bersih & melindungi dari benturan.",
-                "Penyimpanan sesuai suhu/kelembapan komoditas dengan prinsip FIFO (yang masuk dulu keluar dulu); distribusi dengan transportasi bersih & hati-hati."
+                "Pengumpulan: di tempat bersih, hindari sinar matahari langsung terlalu lama, wadah yang sesuai.",
+                "Sortasi: pisahkan berdasarkan kondisi fisik (sehat, rusak, terserang penyakit, cacat). Grading: kelompokkan berdasarkan ukuran, berat, warna, bentuk & tingkat kematangan.",
+                "Pembersihan: bersihkan kotoran; air sesuai persyaratan keamanan pangan bila dicuci; keringkan hasil yang tidak boleh disimpan basah.",
+                "Pengemasan: kemasan bersih, sesuai komoditas, melindungi dari benturan, beri informasi/identitas produk bila diperlukan.",
+                "Penyimpanan: suhu & kelembapan sesuai komoditas, tempat bersih, hindari kontaminasi, prinsip FIFO (masuk dulu keluar dulu).",
+                "Distribusi & pemasaran: transportasi bersih, hindari benturan selama pengangkutan, jaga kualitas selama perjalanan."
             ))
     )
 }

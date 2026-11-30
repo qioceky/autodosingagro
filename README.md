@@ -33,6 +33,15 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.16.1
+
+- **Gambar & teks disesuaikan persis dokumen materi**: foto penyakit (7) dan
+  alur budidaya (9) kini memakai gambar dari dokumen PENYAKIT_TANAMAN &
+  ALUR_BUDIDAYA itu sendiri, sesuai urutan "Gambar 1–9" di dokumen —
+  menggantikan foto pilihan Wikimedia sebelumnya. Teks gejala & langkah
+  dilengkapi persis isi dokumen (kriteria bibit siap tanam, 6 kegiatan
+  pemeliharaan, kriteria & indikator panen, 7 tahap pascapanen).
+
 ## v1.16.0
 
 - **Materi Penyakit dari dokumen PENYAKIT_TANAMAN**: menu Organisme Perusak

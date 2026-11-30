@@ -862,7 +862,7 @@ fun OptScreen(onBack: () -> Unit) {
                     Text("Pengendalian sebaiknya melalui Pengendalian Hama Terpadu (PHT): gabungan metode yang efektif, ekonomis & ramah lingkungan.", fontSize = 12.sp, color = TeksAbu)
                 }
             }
-            Text("Materi hama & penyakit: dokumen ringkasan hama dan penyakit tanaman. Foto hama & penyakit: Wikimedia Commons (lisensi CC — rincian di Pengaturan). Untuk serangan berat di lapangan, konsultasikan ke guru/penyuluh/POPT sebelum memakai pestisida kimia.",
+            Text("Materi hama & penyakit: dokumen ringkasan hama dan penyakit tanaman. Foto penyakit & alur budidaya: dari dokumen materi; foto hama: Wikimedia Commons (lisensi CC — rincian di Pengaturan). Untuk serangan berat di lapangan, konsultasikan ke guru/penyuluh/POPT sebelum memakai pestisida kimia.",
                 fontSize = 11.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
         }
     }
