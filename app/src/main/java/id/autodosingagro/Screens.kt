@@ -87,7 +87,7 @@ fun TanamanScreen(onDetail: (String) -> Unit, onTambahBaru: () -> Unit = {}) {
         items(TanamanDB.semua) { t ->
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)
                 .clickable { onDetail(t.id) }) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(50.dp).clip(RoundedCornerShape(12.dp)).background(BiruSangatMuda),
                         contentAlignment = Alignment.Center) { TanamanIcon(t, size = 50.dp, color = Biru) }
                     Spacer(Modifier.width(12.dp))
@@ -123,7 +123,7 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
         }
         item {
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                Column(Modifier.padding(14.dp)) {
+                Column(Modifier.padding(16.dp)) {
                     Text(tanaman.deskripsi, color = TeksGelap, fontSize = 13.sp)
                     Spacer(Modifier.height(8.dp))
                     Text("Jarak tanam: ${tanaman.jarakTanam}  •  Populasi ±${"%,d".format(tanaman.populasiPerHa).replace(',', '.')} tanaman/ha",
@@ -162,13 +162,13 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
         }
         item {
             Kartu(Modifier.fillMaxWidth().padding(18.dp)) {
-                Column(Modifier.padding(14.dp)) {
+                Column(Modifier.padding(16.dp)) {
                     Text("Total Satu Musim Tanam", fontWeight = FontWeight.Bold, color = TeksGelap)
                     tanaman.totalPupuk().forEach { p -> Text("• ${p.nama}: ${"%.0f".format(p.kgPerHa)} kg/ha", fontSize = 13.sp) }
                     Spacer(Modifier.height(10.dp))
                     Button(onClick = onHitung, modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(containerColor = Biru),
-                        shape = RoundedCornerShape(10.dp)) {
+                        shape = RoundedCornerShape(12.dp)) {
                         FaIcon(Fa.SCALE, size = 15.sp, color = Color.White)
                         Spacer(Modifier.width(8.dp))
                         Text("Hitung Dosis untuk Petak Saya")
@@ -176,7 +176,7 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
                     if (tanaman.id.startsWith("kustom-") && onHapusKustom != null) {
                         Spacer(Modifier.height(10.dp))
                         OutlinedButton(onClick = { onHapusKustom(tanaman.id) },
-                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp)) {
+                            modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
                             FaIcon(Fa.TRASH, size = 14.sp, color = Color(0xFFB3261E))
                             Spacer(Modifier.width(8.dp))
                             Text("Hapus Tanaman Kustom Ini", color = Color(0xFFB3261E))
@@ -309,7 +309,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
             val volumeKocorMl = if (musim == "Kemarau") 250 else 150
             item {
                 Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                    Column(Modifier.padding(14.dp)) {
+                    Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             TanamanIcon(t, size = 24.dp, color = Biru)
                             Spacer(Modifier.width(8.dp))
@@ -331,7 +331,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                     border = CardDefaults.outlinedCardBorder(),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)
                 ) {
-                    Column(Modifier.padding(14.dp)) {
+                    Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.FLASK, size = 15.sp, color = Color(0xFF14532D))
                             Spacer(Modifier.width(8.dp))
@@ -374,7 +374,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
             }
             item {
                 Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                    Column(Modifier.padding(14.dp)) {
+                    Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.INFO, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
@@ -463,7 +463,7 @@ fun PantauScreen(
             val berikut = t.aplikasiBerikutnya(hst)
             val logSaya = logs.filter { it.tanamanSayaId == ts.id }.sortedByDescending { it.tanggal }
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                Column(Modifier.padding(14.dp)) {
+                Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TanamanIcon(t, size = 24.dp, color = Biru)
                         Spacer(Modifier.width(8.dp))
@@ -500,9 +500,9 @@ fun PantauScreen(
                     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(onClick = { logUntuk = if (logUntuk == ts.id) null else ts.id },
                             colors = ButtonDefaults.buttonColors(containerColor = Biru),
-                            shape = RoundedCornerShape(10.dp)) { Text("Catat Tumbuh", fontSize = 13.sp) }
+                            shape = RoundedCornerShape(12.dp)) { Text("Catat Tumbuh", fontSize = 13.sp) }
                         OutlinedButton(onClick = { logUntuk = if (logUntuk == ts.id) null else ts.id },
-                            shape = RoundedCornerShape(10.dp)) { Text("Lihat Log (${logSaya.size})", fontSize = 13.sp) }
+                            shape = RoundedCornerShape(12.dp)) { Text("Lihat Log (${logSaya.size})", fontSize = 13.sp) }
                     }
                     if (logUntuk == ts.id) {
                         Spacer(Modifier.height(10.dp))
@@ -528,7 +528,7 @@ fun PantauScreen(
                             }
                         }, modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = Hijau),
-                            shape = RoundedCornerShape(10.dp)) { Text("Simpan Catatan Pertumbuhan", fontSize = 13.sp) }
+                            shape = RoundedCornerShape(12.dp)) { Text("Simpan Catatan Pertumbuhan", fontSize = 13.sp) }
                         if (logSaya.size >= 2) {
                             Spacer(Modifier.height(12.dp))
                             GrafikTinggi(logSaya)
@@ -602,7 +602,7 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
                 Kartu(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp)) {
+                    Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.USER, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
@@ -613,12 +613,12 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
                         Spacer(Modifier.height(8.dp))
                         Button(onClick = { onSimpanNama(namaEdit.trim()) },
                             colors = ButtonDefaults.buttonColors(containerColor = Biru),
-                            shape = RoundedCornerShape(10.dp)) { Text("Simpan Nama", fontSize = 13.sp) }
+                            shape = RoundedCornerShape(12.dp)) { Text("Simpan Nama", fontSize = 13.sp) }
                     }
                 }
 
                 Kartu(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp)) {
+                    Column(Modifier.padding(16.dp)) {
                         var izinNotif by remember { mutableStateOf(PengingatPupuk.izinNotifAda(context)) }
                         val mintaIzin = androidx.activity.compose.rememberLauncherForActivityResult(
                             androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
@@ -652,7 +652,7 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
                                     baris.forEach { menit ->
                                         val teksJam = "%02d.%02d".format(menit / 60, menit % 60)
                                         Box(
-                                            Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                                            Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
                                                 .background(if (pengingatJam == menit) Biru else BiruSangatMuda)
                                                 .clickable { onPengingatJamChange(menit) }
                                                 .padding(vertical = 8.dp),
@@ -670,7 +670,7 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("Jam saat ini: " + "%02d.%02d".format(pengingatJam / 60, pengingatJam % 60),
                                     fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Biru, modifier = Modifier.weight(1f))
-                                OutlinedButton(onClick = { tampilPemilihJam = true }, shape = RoundedCornerShape(10.dp)) {
+                                OutlinedButton(onClick = { tampilPemilihJam = true }, shape = RoundedCornerShape(12.dp)) {
                                     FaIcon(Fa.CLOCK, size = 13.sp, color = Biru)
                                     Spacer(Modifier.width(6.dp))
                                     Text("Atur Jam Sendiri", fontSize = 12.sp)
@@ -690,11 +690,11 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
                                         Button(onClick = {
                                             onPengingatJamChange(stateJam.hour * 60 + stateJam.minute)
                                             tampilPemilihJam = false
-                                        }, shape = RoundedCornerShape(10.dp)) { Text("Simpan") }
+                                        }, shape = RoundedCornerShape(12.dp)) { Text("Simpan") }
                                     },
                                     dismissButton = {
                                         OutlinedButton(onClick = { tampilPemilihJam = false },
-                                            shape = RoundedCornerShape(10.dp)) { Text("Batal") }
+                                            shape = RoundedCornerShape(12.dp)) { Text("Batal") }
                                     }
                                 )
                             }
@@ -724,7 +724,7 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
                                         android.widget.Toast.LENGTH_LONG).show()
                                 }
                             },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = Biru)
                         ) {
                             FaIcon(Fa.BELL, size = 13.sp, color = Color.White)
@@ -738,13 +738,13 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
                             OutlinedButton(onClick = {
                                 if (android.os.Build.VERSION.SDK_INT >= 33)
                                     mintaIzin.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                            }, shape = RoundedCornerShape(10.dp)) { Text("Minta Izin Notifikasi", fontSize = 12.sp) }
+                            }, shape = RoundedCornerShape(12.dp)) { Text("Minta Izin Notifikasi", fontSize = 12.sp) }
                         }
                     }
                 }
 
                 Kartu(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp)) {
+                    Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.UPDATE, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
@@ -783,14 +783,14 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
                                         if (u.urlApk != null) {
                                             Button(onClick = { bukaUrl(u.urlApk) },
                                                 colors = ButtonDefaults.buttonColors(containerColor = Hijau),
-                                                shape = RoundedCornerShape(10.dp)) {
+                                                shape = RoundedCornerShape(12.dp)) {
                                                 FaIcon(Fa.DOWNLOAD, size = 13.sp, color = Color.White)
                                                 Spacer(Modifier.width(7.dp))
                                                 Text("Unduh APK", fontSize = 13.sp)
                                             }
                                         }
                                         OutlinedButton(onClick = { bukaUrl(u.urlRilis) },
-                                            shape = RoundedCornerShape(10.dp)) { Text("Halaman Rilis", fontSize = 13.sp) }
+                                            shape = RoundedCornerShape(12.dp)) { Text("Halaman Rilis", fontSize = 13.sp) }
                                     }
                                 }
                             }
@@ -809,7 +809,7 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
                             },
                             enabled = statusUpdate != "memeriksa",
                             colors = ButtonDefaults.buttonColors(containerColor = Biru),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = RoundedCornerShape(12.dp)
                         ) {
                             FaIcon(Fa.UPDATE, size = 13.sp, color = Color.White)
                             Spacer(Modifier.width(7.dp))
@@ -821,7 +821,7 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
                 }
 
                 Kartu(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp)) {
+                    Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.BOOK_OPEN, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
@@ -836,7 +836,7 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
                 }
 
                 Kartu(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp)) {
+                    Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.INFO, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))

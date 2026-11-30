@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -63,14 +64,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Kartu minimalis: putih, garis tepi tipis, sudut 14dp, tanpa bayangan. */
+/** Kartu clean: putih, garis tepi halus, sudut 18dp, tanpa bayangan. */
 @Composable
 fun Kartu(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(0.dp),
-        border = CardDefaults.outlinedCardBorder(),
+        border = BorderStroke(1.dp, Garis),
         modifier = modifier
     ) { Column(content = content) }
 }
@@ -166,8 +167,8 @@ fun BottomNav(tab: Tab, onTab: (Tab) -> Unit) {
     Box {
         Surface(
             modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
-            color = Color.White, shadowElevation = 4.dp
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            color = Color.White, shadowElevation = 2.dp
         ) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
@@ -195,7 +196,7 @@ fun BottomNav(tab: Tab, onTab: (Tab) -> Unit) {
 @Composable
 fun NavItem(ikon: String, label: String, aktif: Boolean, onClick: () -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(10.dp)).clickable { onClick() }.padding(horizontal = 10.dp, vertical = 4.dp),
+        Modifier.clip(RoundedCornerShape(12.dp)).clickable { onClick() }.padding(horizontal = 10.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         FaIcon(ikon, size = 20.sp, color = if (aktif) Biru else TeksAbu)
@@ -237,9 +238,10 @@ fun BerandaScreen(
 
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            // Header biru rata (flat) — tanpa gradasi
+            // Header biru rata (flat) — sudut bawah membulat agar clean
             Box(
-                Modifier.fillMaxWidth().background(Biru)
+                Modifier.fillMaxWidth()
+                    .background(Biru, RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
                     .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 58.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -307,7 +309,7 @@ fun BerandaScreen(
             }
             Column(Modifier.padding(horizontal = 18.dp).offset(y = (-30).dp)) {
                 Kartu(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(14.dp)) {
+                    Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.BELL, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
@@ -342,7 +344,7 @@ fun BerandaScreen(
         }
         item {
             Column(Modifier.padding(horizontal = 18.dp).offset(y = (-26).dp)) {
-                Text("Menu Utama", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+                Text("Menu Utama", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
                 Spacer(Modifier.height(12.dp))
                 val menu: List<Triple<String, String, () -> Unit>> = listOf(
                     Triple(Fa.BOOK_OPEN, "Jenis\nTanaman") { onMenu(Tab.TANAMAN) },
@@ -357,9 +359,9 @@ fun BerandaScreen(
                         rowItems.forEach { (ikon, label, aksi) ->
                             Box(
                                 Modifier.weight(1f).height(108.dp)
-                                    .clip(RoundedCornerShape(16.dp))
+                                    .clip(RoundedCornerShape(18.dp))
                                     .background(HijauMuda)
-                                    .border(1.dp, Hijau.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                                    .border(1.dp, Hijau.copy(alpha = 0.25f), RoundedCornerShape(18.dp))
                                     .clickable { aksi() }
                                     .padding(vertical = 10.dp, horizontal = 4.dp),
                                 contentAlignment = Alignment.Center
@@ -383,7 +385,7 @@ fun BerandaScreen(
         if (tanamanSaya.isNotEmpty()) {
             item {
                 Column(Modifier.padding(horizontal = 18.dp).offset(y = (-18).dp)) {
-                    Text("Tanaman yang Sedang Diamati", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+                    Text("Tanaman yang Sedang Diamati", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
                     Spacer(Modifier.height(8.dp))
                     tanamanSaya.take(4).forEach { ts ->
                         val t = TanamanDB.byId(ts.tanamanId) ?: return@forEach
@@ -413,7 +415,7 @@ fun BerandaScreen(
         item {
             Column(Modifier.padding(start = 18.dp).offset(y = (-12).dp)) {
                 Row(Modifier.fillMaxWidth().padding(end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Kategori Tanaman", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
+                    Text("Kategori Tanaman", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                         modifier = Modifier.weight(1f))
                     Text("Lihat Semua", color = Biru, fontSize = 13.sp,
                         modifier = Modifier.clickable { onMenu(Tab.TANAMAN) })
@@ -431,7 +433,7 @@ fun BerandaScreen(
                 LazyRow(state = stateKategori, horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 18.dp)) {
                     items(TanamanDB.semua) { t ->
                         Kartu(Modifier.width(180.dp).clickable { onDetail(t.id) }) {
-                            Column(Modifier.padding(14.dp)) {
+                            Column(Modifier.padding(16.dp)) {
                                 TanamanIcon(t, size = 46.dp, color = Biru)
                                 Spacer(Modifier.height(8.dp))
                                 Text(t.nama, color = TeksGelap, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -450,7 +452,7 @@ fun BerandaScreen(
         }
         item {
             Column(Modifier.padding(horizontal = 18.dp)) {
-                Text("Aktifitas Harian", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+                Text("Aktifitas Harian", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
                 Spacer(Modifier.height(10.dp))
                 val faseAktif = tanamanUtama?.fasePada(hstUtama)
                 val tugas = listOf(

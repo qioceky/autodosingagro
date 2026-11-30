@@ -33,6 +33,13 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.15.0
+
+- **Poles tampilan clean**: semua kartu sudut 18dp dengan garis tepi halus,
+  header biru sudut bawah membulat, tombol & chip konsisten 12dp, padding
+  dalam kartu 16dp, judul seksi seragam 17sp, navigasi bawah lebih lembut.
+  Struktur menu, warna identitas (biru + hijau) & semua fitur tetap sama.
+
 ## v1.14.1
 
 - **Semua OPT sekarang bergambar**: ditambah foto untuk Penggerek Batang
