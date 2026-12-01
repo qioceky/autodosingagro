@@ -460,6 +460,9 @@ fun BerandaScreen(
         }
         item {
             Column(Modifier.padding(horizontal = 18.dp)) {
+                var centang by remember { mutableStateOf(setOf<Int>()) }
+                var teksBaru by remember { mutableStateOf("") }
+                var dialogAktifitas by remember { mutableStateOf(false) }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("Aktifitas Harian", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                         modifier = Modifier.weight(1f))
@@ -472,9 +475,6 @@ fun BerandaScreen(
                 Spacer(Modifier.height(4.dp))
                 Text("Catatan kegiatanmu sendiri — ketuk untuk centang, tambah & hapus sesukamu.", fontSize = 12.sp, color = TeksAbu)
                 Spacer(Modifier.height(10.dp))
-                var centang by remember { mutableStateOf(setOf<Int>()) }
-                var teksBaru by remember { mutableStateOf("") }
-                var dialogAktifitas by remember { mutableStateOf(false) }
                 if (aktifitas.isEmpty()) {
                     Text("Belum ada catatan — tulis kegiatan pertamamu di bawah.", fontSize = 13.sp, color = TeksAbu,
                         modifier = Modifier.padding(bottom = 8.dp))
@@ -520,7 +520,6 @@ fun BerandaScreen(
                             TextButton(onClick = { dialogAktifitas = false }) { Text("Batal") }
                         }
                     )
-                }
                 }
                 Spacer(Modifier.height(16.dp))
             }
