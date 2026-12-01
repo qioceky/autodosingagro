@@ -89,6 +89,11 @@ fun App() {
     var pengingatAktif by remember { mutableStateOf(store.pengingatAktif()) }
     var pengingatJam by remember { mutableStateOf(store.pengingatJam()) }
     var pengingatH1 by remember { mutableStateOf(store.pengingatH1()) }
+    var aktifitas by remember { mutableStateOf(store.aktifitasHarian() ?: listOf(
+        "Cek kelembapan tanah & kondisi daun pagi ini",
+        "Catat tinggi tanaman & jumlah daun di menu Pantau",
+        "Buka Kalkulator Dosis untuk menghitung kebutuhan pupuk petakmu"
+    )) }
     LaunchedEffect(tanamanSaya, pengingatAktif, pengingatJam, pengingatH1) { PengingatPupuk.jadwalkanUlang(context) }
     var layar by remember { mutableStateOf<String?>(null) }
     var nama by remember { mutableStateOf(store.namaPengguna()) }
@@ -132,6 +137,8 @@ fun App() {
                     )
                     tab == Tab.BERANDA -> BerandaScreen(
                         nama = nama, tanamanSaya = tanamanSaya, logs = logs,
+                        aktifitas = aktifitas,
+                        onAktifitasChange = { aktifitas = it; store.simpanAktifitasHarian(it) },
                         onMenu = { t -> tab = t },
                         onLayar = { layar = it },
                         onDetail = { detailId = it },
@@ -225,6 +232,7 @@ fun LingkaranProgres(persen: Float, ukuran: Int, tebal: Float, warna: Color = Hi
 @Composable
 fun BerandaScreen(
     nama: String, tanamanSaya: List<TanamanSaya>, logs: List<LogTumbuh>,
+    aktifitas: List<String>, onAktifitasChange: (List<String>) -> Unit,
     onMenu: (Tab) -> Unit, onLayar: (String) -> Unit,
     onDetail: (String) -> Unit, onPantau: () -> Unit
 ) {
@@ -453,27 +461,51 @@ fun BerandaScreen(
         item {
             Column(Modifier.padding(horizontal = 18.dp)) {
                 Text("Aktifitas Harian", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+                Spacer(Modifier.height(4.dp))
+                Text("Catatan kegiatanmu sendiri — ketuk untuk centang, tambah & hapus sesukamu.", fontSize = 12.sp, color = TeksAbu)
                 Spacer(Modifier.height(10.dp))
-                val faseAktif = tanamanUtama?.fasePada(hstUtama)
-                val tugas = listOf(
-                    "Cek kelembapan tanah & kondisi daun pagi ini",
-                    faseAktif?.perawatan ?: "Catat tinggi tanaman & jumlah daun di menu Pantau",
-                    tanamanUtama?.let {
-                        val next = it.aplikasiBerikutnya(hstUtama)
-                        if (next != null) "Siapkan pupuk: ${next.label} pada ${next.hst} HST (${next.pupuk.joinToString { p -> p.nama }})"
-                        else "Masa pemupukan selesai — fokus ke perawatan & panen"
-                    } ?: "Buka Kalkulator Dosis untuk menghitung kebutuhan pupuk petakmu"
-                )
                 var centang by remember { mutableStateOf(setOf<Int>()) }
-                tugas.forEachIndexed { i, t ->
+                var teksBaru by remember { mutableStateOf("") }
+                if (aktifitas.isEmpty()) {
+                    Text("Belum ada catatan — tulis kegiatan pertamamu di bawah.", fontSize = 13.sp, color = TeksAbu,
+                        modifier = Modifier.padding(bottom = 8.dp))
+                }
+                aktifitas.forEachIndexed { i, t ->
                     Kartu(Modifier.fillMaxWidth().padding(bottom = 8.dp)
                         .clickable { centang = if (i in centang) centang - i else centang + i }) {
                         Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(if (i in centang) Fa.SQ_CHECK else Fa.SQUARE, size = 19.sp,
                                 color = if (i in centang) Hijau else TeksAbu)
                             Spacer(Modifier.width(10.dp))
-                            Text(t, fontSize = 13.sp, color = if (i in centang) TeksAbu else TeksGelap)
+                            Text(t, fontSize = 13.sp, color = if (i in centang) TeksAbu else TeksGelap,
+                                modifier = Modifier.weight(1f))
+                            FaIcon(Fa.TRASH, size = 15.sp, color = TeksAbu,
+                                modifier = Modifier.clickable {
+                                    onAktifitasChange(aktifitas.filterIndexed { idx, _ -> idx != i })
+                                    centang = centang.filter { it != i }.map { if (it > i) it - 1 else it }.toSet()
+                                }.padding(6.dp))
                         }
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    OutlinedTextField(
+                        value = teksBaru, onValueChange = { teksBaru = it },
+                        label = { Text("Tambah catatan kegiatan") },
+                        singleLine = true, shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Button(
+                        onClick = {
+                            val t = teksBaru.trim()
+                            if (t.isNotEmpty()) { onAktifitasChange(aktifitas + t); teksBaru = "" }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = Biru),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        FaIcon(Fa.PLUS, size = 13.sp, color = Color.White)
+                        Spacer(Modifier.width(6.dp))
+                        Text("Tambah", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
                 Spacer(Modifier.height(16.dp))

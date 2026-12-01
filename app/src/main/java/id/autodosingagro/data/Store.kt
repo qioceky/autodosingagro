@@ -216,4 +216,18 @@ class Store(context: Context) {
 
     fun namaPengguna(): String = prefs.getString("nama", "") ?: ""
     fun simpanNama(nama: String) { prefs.edit().putString("nama", nama).apply() }
+
+    /** Aktifitas harian custom (catatan pengguna). null = belum pernah diatur. */
+    fun aktifitasHarian(): List<String>? {
+        val raw = prefs.getString("aktifitas_harian", null) ?: return null
+        return try {
+            val arr = org.json.JSONArray(raw)
+            List(arr.length()) { arr.getString(it) }
+        } catch (e: Exception) { null }
+    }
+    fun simpanAktifitasHarian(list: List<String>) {
+        val arr = org.json.JSONArray()
+        list.forEach { arr.put(it) }
+        prefs.edit().putString("aktifitas_harian", arr.toString()).apply()
+    }
 }

@@ -738,13 +738,13 @@ fun KartuCuaca() {
 
 @Composable
 fun OptScreen(onBack: () -> Unit) {
-    var filter by remember { mutableStateOf("Semua") }
-    val daftar = OptDB.semua.filter { filter == "Semua" || it.jenis == filter }
+    var filter by remember { mutableStateOf("Hama") }
+    val daftar = OptDB.semua.filter { it.jenis == filter }
     LazyColumn(Modifier.fillMaxSize()) {
         item {
             KepalaLayar("Organisme Perusak Tanaman", "Hama & penyakit utama — gejala, pencegahan, dan pengendaliannya", onBack)
             Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Semua", "Hama", "Penyakit").forEach { f ->
+                listOf("Hama", "Penyakit").forEach { f ->
                     Box(Modifier.clip(RoundedCornerShape(12.dp))
                         .background(if (filter == f) Biru else BiruSangatMuda)
                         .clickable { filter = f }.padding(horizontal = 14.dp, vertical = 8.dp)) {

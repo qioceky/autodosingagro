@@ -220,9 +220,7 @@ fun ChipPilih(teks: String, aktif: Boolean, ikon: String? = null, onClick: () ->
 fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
     var tanamanId by remember { mutableStateOf(TanamanDB.semua.first().id) }
     var jumlahText by remember { mutableStateOf("") }
-    var hstText by remember { mutableStateOf("") }
     var tanggalText by remember { mutableStateOf(LocalDate.now().minusDays(25).toString()) }
-    var luasText by remember { mutableStateOf("100") }
     var cara by remember { mutableStateOf("Tabur") }
     var pupukPilih by remember { mutableStateOf(setOf("NPK", "KCl")) }
     var musim by remember { mutableStateOf("Kemarau") }
@@ -232,7 +230,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
 
     LazyColumn(Modifier.fillMaxSize()) {
         item {
-            JudulHalaman("Kalkulator Dosis", "Pilih jenis tanaman, lalu isi 5 input di bawah — dosis dihitung sesuai umur, cara pemupukan, jenis pupuk & musim")
+            JudulHalaman("Kalkulator Dosis", "Pilih jenis tanaman, lalu isi 5 input di bawah — usia tanaman dihitung otomatis dari tanggal tanam")
             PilihanTanaman(tanamanId) { tanamanId = it; hasil = null }
             Spacer(Modifier.height(10.dp))
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -240,9 +238,16 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                 LabelInput("1. Jumlah Tanaman")
                 Field("Jumlah tanaman yang dipupuk", jumlahText, { jumlahText = it }, angka = true, hint = "contoh: 320")
 
-                LabelInput("2. Usia Tanaman")
-                Field("Umur tanaman (HST) — isi ini ATAU tanggal tanam di bawah", hstText, { hstText = it }, angka = true, hint = "contoh: 25")
+                LabelInput("2. Tanggal Tanam")
                 Field("Tanggal tanam (TTTT-BB-HH)", tanggalText, { tanggalText = it }, hint = "2026-11-01")
+                val hstOtomatis = try {
+                    (LocalDate.now().toEpochDay() - LocalDate.parse(tanggalText.trim()).toEpochDay()).toInt()
+                } catch (e: Exception) { null }
+                Text(
+                    if (hstOtomatis != null) "Usia tanaman: $hstOtomatis HST (otomatis dari tanggal tanam)"
+                    else "Tanggal belum valid — pakai format 2026-11-01",
+                    fontSize = 12.sp, color = if (hstOtomatis != null) HijauTua else Color(0xFFB3261E)
+                )
 
                 LabelInput("3. Cara Pemupukan")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -274,20 +279,17 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                     ChipPilih("b. Hujan", musim == "Hujan", Fa.RAIN) { musim = "Hujan" }
                 }
 
-                LabelInput("Tambahan: Luas Petak")
-                Field("Luas petak (m²) — untuk total kebutuhan satu petak", luasText, { luasText = it }, angka = true, hint = "contoh: 100")
-
                 if (pesan.isNotBlank()) Text(pesan, color = Color(0xFFB3261E), fontSize = 13.sp)
                 Button(
                     onClick = {
-                        val hst = hstText.toIntOrNull() ?: try {
+                        val hst = try {
                             (LocalDate.now().toEpochDay() - LocalDate.parse(tanggalText.trim()).toEpochDay()).toInt()
                         } catch (e: Exception) { -999 }
                         when {
                             pupukPilih.isEmpty() -> pesan = "Pilih minimal satu jenis pupuk dulu (nomor 4)."
-                            jumlahText.toIntOrNull() == null && luasText.toDoubleOrNull() == null ->
-                                pesan = "Isi jumlah tanaman (nomor 1) atau luas petak dulu."
-                            hst == -999 -> pesan = "Tanggal tanam tidak valid — pakai format 2026-11-01 atau isi Umur (HST)."
+                            jumlahText.toIntOrNull() == null ->
+                                pesan = "Isi jumlah tanaman (nomor 1) dulu."
+                            hst == -999 -> pesan = "Tanggal tanam tidak valid — pakai format 2026-11-01."
                             hst < -10 -> pesan = "Usia tanaman tidak masuk akal, cek lagi tanggalnya."
                             else -> { pesan = ""; hasil = tanaman to hst }
                         }
@@ -302,7 +304,6 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
         val h = hasil
         if (h != null) {
             val (t, hst) = h
-            val luas = luasText.toDoubleOrNull()
             val jumlah = jumlahText.toIntOrNull()
             val fase = t.fasePada(hst)
             val berikut = t.aplikasiBerikutnya(hst)
@@ -352,7 +353,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                             val sumber = (if (dariJadwal != null) "dari jadwal ${t.nama}" else "dosis umum") +
                                 (if (cara == "Kocor" && faktor != 1.0) " • disesuaikan utk kocor (×${faktor} dari dosis tabur, diberikan lebih sering ±tiap 7 hari)" else "")
                             val tidakLarut = cara == "Kocor" && pilihan?.bisaKocor == false
-                            Text("• $namaPupuk ($sumber): ${formatDosis(kgHa, luas, jumlah, t.populasiPerHa)}",
+                            Text("• $namaPupuk ($sumber): ${formatDosis(kgHa, null, jumlah, t.populasiPerHa)}",
                                 fontSize = 14.sp, color = TeksGelap, fontWeight = FontWeight.SemiBold)
                             if (cara == "Kocor" && !tidakLarut && t.populasiPerHa > 0) {
                                 val gramPerTanaman = kgHa * 1000.0 / t.populasiPerHa
@@ -408,7 +409,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                 }
             }
             item {
-                Text("Semua Jadwal ${t.nama} (sudah diskalakan ke petakmu)", fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                Text("Semua Jadwal ${t.nama} (dosis per tanaman)", fontSize = 15.sp, fontWeight = FontWeight.Bold,
                     color = TeksGelap, modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp))
             }
             items(t.jadwal) { app ->
@@ -417,7 +418,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                         Text("${app.label} — ${app.hst} HST ${if (app.hst <= hst) "(sudah waktunya / lewat)" else ""}",
                             fontWeight = FontWeight.SemiBold, color = BiruKartu, fontSize = 13.sp)
                         app.pupuk.forEach { p ->
-                            Text("• ${p.nama}: ${formatDosis(p.kgPerHa, luas, jumlah, t.populasiPerHa)}", fontSize = 12.sp)
+                            Text("• ${p.nama}: ${formatDosis(p.kgPerHa, null, jumlah, t.populasiPerHa)}", fontSize = 12.sp)
                         }
                     }
                 }

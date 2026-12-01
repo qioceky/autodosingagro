@@ -33,6 +33,20 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.17.0
+
+Revisi dari tangkapan layar pengguna:
+
+- **Organisme Perusak Tanaman**: tombol kategori **"Semua" dihapus** —
+  sekarang hanya **Hama** dan **Penyakit**.
+- **Kalkulator Dosis**: input **Umur Tanaman (HST) dihapus** — cukup isi
+  **Tanggal Tanam**, usia (HST) muncul otomatis di bawahnya. Input
+  **Luas Petak dihapus**; hasil dosis kini per tanaman & total larutan
+  untuk jumlah tanamanmu.
+- **Aktifitas Harian bisa di-custom** seperti catatan: tulis kegiatanmu
+  sendiri, tambah dengan tombol Tambah, hapus dengan ikon tong sampah,
+  ketuk untuk centang — tersimpan di HP (3 catatan bawaan sebagai awal).
+
 ## v1.16.1
 
 - **Gambar & teks disesuaikan persis dokumen materi**: foto penyakit (7) dan
