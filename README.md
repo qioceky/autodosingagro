@@ -33,6 +33,17 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.18.0
+
+- **Aktifitas Harian**: tombol **+** kini di **samping kanan judul**
+  "Aktifitas Harian"; menekannya membuka **dialog** untuk mengisi catatan
+  kegiatan (kolom isian di bawah daftar dihapus).
+- **Jadwal Pupuk — Ringkasan & Grafik** (baru, muncul bila ada tanaman
+  dipantau): angka ringkas (tanaman dipantau, masih tumbuh, selesai/lewat
+  masa tanam), grafik batang **tanaman per tahap pertumbuhan**
+  (awal tumbuh → siap panen → lewat masa tanam), dan grafik **status
+  jadwal pemupukan** (sudah lewat / hari ini / akan datang).
+
 ## v1.17.0
 
 Revisi dari tangkapan layar pengguna:

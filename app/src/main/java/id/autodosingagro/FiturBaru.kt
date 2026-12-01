@@ -510,6 +510,22 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
 /* ---------------- JADWAL PUPUK ---------------- */
 
 @Composable
+fun BarisGrafik(label: String, nilai: Int, maks: Int, warna: Color) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, fontSize = 11.sp, color = TeksGelap, modifier = Modifier.width(118.dp))
+        Box(Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(7.dp)).background(Color(0xFFE8EEF2))) {
+            if (nilai > 0 && maks > 0) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(nilai.toFloat() / maks)
+                    .clip(RoundedCornerShape(7.dp)).background(warna))
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        Text("$nilai", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
+            modifier = Modifier.width(24.dp))
+    }
+}
+
+@Composable
 fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack: () -> Unit) {
     val hariIni = LocalDate.now()
     val ctxJadwal = LocalContext.current
@@ -537,6 +553,65 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                 }
             }
             Spacer(Modifier.height(12.dp))
+        }
+        if (tanamanSaya.isNotEmpty()) {
+            item {
+                val total = tanamanSaya.size
+                var hidup = 0; var selesai = 0
+                val tahap = intArrayOf(0, 0, 0, 0, 0)
+                var jLewat = 0; var jHariIni = 0; var jDatang = 0
+                tanamanSaya.forEach { ts ->
+                    val t = TanamanDB.byId(ts.tanamanId) ?: TanamanDB.semua.first()
+                    val h = ts.hst()
+                    if (h > t.panenMax) selesai++ else hidup++
+                    val pr = t.progres(h)
+                    when {
+                        h > t.panenMax -> tahap[4]++
+                        pr < 0.25f -> tahap[0]++
+                        pr < 0.5f -> tahap[1]++
+                        pr < 0.75f -> tahap[2]++
+                        else -> tahap[3]++
+                    }
+                    t.jadwal.forEach { app ->
+                        val selisih = ts.tanggalTanam.plusDays(app.hst.toLong()).toEpochDay() - hariIni.toEpochDay()
+                        when { selisih < 0 -> jLewat++; selisih == 0L -> jHariIni++; else -> jDatang++ }
+                    }
+                }
+                val maksTahap = tahap.max().coerceAtLeast(1)
+                val maksJadwal = maxOf(jLewat, jHariIni, jDatang).coerceAtLeast(1)
+                Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
+                    Column(Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            FaIcon(Fa.CHART, size = 15.sp, color = Biru)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Ringkasan & Grafik Tanamanmu", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Row(Modifier.fillMaxWidth()) {
+                            listOf("Dipantau" to total, "Masih tumbuh" to hidup, "Selesai / lewat" to selesai).forEach { (label, n) ->
+                                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("$n", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Biru)
+                                    Text(label, fontSize = 11.sp, color = TeksAbu)
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(14.dp))
+                        Text("Tanaman per tahap pertumbuhan", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = BiruKartu)
+                        Spacer(Modifier.height(4.dp))
+                        BarisGrafik("Awal tumbuh", tahap[0], maksTahap, Hijau)
+                        BarisGrafik("Sedang tumbuh", tahap[1], maksTahap, Hijau)
+                        BarisGrafik("Sudah besar", tahap[2], maksTahap, Biru)
+                        BarisGrafik("Siap panen", tahap[3], maksTahap, Oranye)
+                        BarisGrafik("Lewat masa tanam", tahap[4], maksTahap, TeksAbu)
+                        Spacer(Modifier.height(12.dp))
+                        Text("Status jadwal pemupukan", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = BiruKartu)
+                        Spacer(Modifier.height(4.dp))
+                        BarisGrafik("Sudah lewat", jLewat, maksJadwal, TeksAbu)
+                        BarisGrafik("Hari ini", jHariIni, maksJadwal, Hijau)
+                        BarisGrafik("Akan datang", jDatang, maksJadwal, Biru)
+                    }
+                }
+            }
         }
         if (tanamanSaya.isEmpty()) {
             item {

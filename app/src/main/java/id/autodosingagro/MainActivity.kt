@@ -460,12 +460,21 @@ fun BerandaScreen(
         }
         item {
             Column(Modifier.padding(horizontal = 18.dp)) {
-                Text("Aktifitas Harian", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Aktifitas Harian", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
+                        modifier = Modifier.weight(1f))
+                    Box(
+                        Modifier.size(34.dp).clip(CircleShape).background(Biru)
+                            .clickable { dialogAktifitas = true },
+                        contentAlignment = Alignment.Center
+                    ) { FaIcon(Fa.PLUS, size = 15.sp, color = Color.White) }
+                }
                 Spacer(Modifier.height(4.dp))
                 Text("Catatan kegiatanmu sendiri — ketuk untuk centang, tambah & hapus sesukamu.", fontSize = 12.sp, color = TeksAbu)
                 Spacer(Modifier.height(10.dp))
                 var centang by remember { mutableStateOf(setOf<Int>()) }
                 var teksBaru by remember { mutableStateOf("") }
+                var dialogAktifitas by remember { mutableStateOf(false) }
                 if (aktifitas.isEmpty()) {
                     Text("Belum ada catatan — tulis kegiatan pertamamu di bawah.", fontSize = 13.sp, color = TeksAbu,
                         modifier = Modifier.padding(bottom = 8.dp))
@@ -487,26 +496,31 @@ fun BerandaScreen(
                         }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        value = teksBaru, onValueChange = { teksBaru = it },
-                        label = { Text("Tambah catatan kegiatan") },
-                        singleLine = true, shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Button(
-                        onClick = {
-                            val t = teksBaru.trim()
-                            if (t.isNotEmpty()) { onAktifitasChange(aktifitas + t); teksBaru = "" }
+                if (dialogAktifitas) {
+                    AlertDialog(
+                        onDismissRequest = { dialogAktifitas = false },
+                        title = { Text("Tambah Catatan Kegiatan", fontWeight = FontWeight.Bold) },
+                        text = {
+                            OutlinedTextField(
+                                value = teksBaru, onValueChange = { teksBaru = it },
+                                label = { Text("Kegiatanmu") },
+                                placeholder = { Text("contoh: Siram cabai sore ini") },
+                                singleLine = true, shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = Biru),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        FaIcon(Fa.PLUS, size = 13.sp, color = Color.White)
-                        Spacer(Modifier.width(6.dp))
-                        Text("Tambah", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                    }
+                        confirmButton = {
+                            TextButton(onClick = {
+                                val t = teksBaru.trim()
+                                if (t.isNotEmpty()) { onAktifitasChange(aktifitas + t); teksBaru = "" }
+                                dialogAktifitas = false
+                            }) { Text("Tambah") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { dialogAktifitas = false }) { Text("Batal") }
+                        }
+                    )
+                }
                 }
                 Spacer(Modifier.height(16.dp))
             }
