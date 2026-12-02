@@ -214,6 +214,33 @@ class Store(context: Context) {
     fun simpanCodes(codes: List<Int>) =
         prefs.edit().putString("pengingat_codes", codes.joinToString(",")).apply()
 
+    /** Riwayat notifikasi pengingat yang pernah terkirim. */
+    fun riwayatNotif(): List<RiwayatNotif> {
+        val raw = prefs.getString("riwayat_notifikasi", null) ?: return emptyList()
+        return try {
+            val arr = org.json.JSONArray(raw)
+            List(arr.length()) { i ->
+                val o = arr.getJSONObject(i)
+                RiwayatNotif(o.getLong("waktu"), o.optString("judul"), o.optString("isi"))
+            }.sortedByDescending { it.waktu }
+        } catch (e: Exception) { emptyList() }
+    }
+    fun catatRiwayatNotif(judul: String, isi: String) {
+        try {
+            val raw = prefs.getString("riwayat_notifikasi", null)
+            val arr = if (raw != null) org.json.JSONArray(raw) else org.json.JSONArray()
+            arr.put(org.json.JSONObject().apply {
+                put("waktu", System.currentTimeMillis()); put("judul", judul); put("isi", isi)
+            })
+            // simpan maksimal 100 riwayat terakhir
+            val mulai = maxOf(0, arr.length() - 100)
+            val potong = org.json.JSONArray()
+            for (i in mulai until arr.length()) potong.put(arr.get(i))
+            prefs.edit().putString("riwayat_notifikasi", potong.toString()).apply()
+        } catch (e: Exception) { }
+    }
+    fun hapusRiwayatNotif() { prefs.edit().remove("riwayat_notifikasi").apply() }
+
     fun namaPengguna(): String = prefs.getString("nama", "") ?: ""
     fun simpanNama(nama: String) { prefs.edit().putString("nama", nama).apply() }
 

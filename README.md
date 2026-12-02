@@ -33,6 +33,28 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.19.0
+
+Rilis: 2 Desember 2026
+
+### Perubahan
+- **Gambar Alur Budidaya**: tinggi gambar pada kartu disesuaikan dengan
+  rasio gambar (3:2). Gambar tampil utuh tanpa pemotongan berarti dan
+  seluruh kartu memiliki tinggi gambar yang seragam.
+- **Riwayat Notifikasi**: notifikasi pengingat pupuk yang terkirim kini
+  tercatat otomatis. Ikon lonceng pada Beranda membuka layar Riwayat
+  Notifikasi (tanggal, jam, judul, isi) dengan opsi penghapusan riwayat.
+- **Tampilan soft**: palet warna diperlembut (biru dan hijau pastel, latar
+  putih kehijauan), kartu dengan sudut 20dp, header biru gradasi lembut.
+- **Judul Beranda**: sapaan pengguna diganti judul aplikasi
+  "Auto Dosing Agro Technology".
+
+### Perbaikan
+- **Kinerja pada perangkat kelas bawah**: daftar panjang (OPT, Alur
+  Budidaya, Tanaman, Jadwal) menggunakan kunci item stabil untuk
+  mengurangi penggambaran ulang saat menggulir; build rilis kini
+  menggunakan minify dan shrink resources sehingga ukuran APK lebih kecil.
+
 ## v1.18.0
 
 - **Aktifitas Harian**: tombol **+** kini di **samping kanan judul**

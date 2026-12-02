@@ -332,6 +332,13 @@ object PupukDB {
 }
 
 /** Format dosis: dari kg/ha menjadi kebutuhan nyata berdasarkan luas atau jumlah tanaman. */
+data class RiwayatNotif(val waktu: Long, val judul: String, val isi: String) {
+    fun waktuTeks(): String {
+        val dt = java.time.Instant.ofEpochMilli(waktu).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime()
+        return dt.format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy, HH.mm"))
+    }
+}
+
 fun formatDosis(kgPerHa: Double, luasM2: Double?, jumlahTanaman: Int?, populasiPerHa: Int): String {
     val hasil = mutableListOf<String>()
     if (luasM2 != null && luasM2 > 0) {

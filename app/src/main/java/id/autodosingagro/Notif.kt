@@ -128,6 +128,9 @@ object PengingatPupuk {
             .setAutoCancel(true)
             .build()
         try { NotificationManagerCompat.from(context).notify(999001, notif) } catch (e: Exception) { }
+        id.autodosingagro.data.Store(context).catatRiwayatNotif(
+            "Waktunya pupuk: Contoh — Petak 1 (tes)",
+            "Ini notifikasi tes. Contoh aslinya: Padi — Pemupukan Dasar (umur 0 HST): NPK 150 kg/ha")
     }
 }
 
@@ -154,6 +157,7 @@ class PupukReceiver : BroadcastReceiver() {
             .setAutoCancel(true)
             .build()
         try { NotificationManagerCompat.from(context).notify(code, notif) } catch (e: Exception) { }
+        id.autodosingagro.data.Store(context).catatRiwayatNotif(judul, isi)
     }
 }
 

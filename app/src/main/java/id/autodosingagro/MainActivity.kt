@@ -33,18 +33,18 @@ import java.time.format.DateTimeFormatter
 
 val BiruGelap = Color(0xFF0E2A47)
 val BiruKartu = Color(0xFF123A63)
-val Biru = Color(0xFF1D6FB8)
-val BiruTerang = Color(0xFF3E97DD)
+val Biru = Color(0xFF3A8DDE)
+val BiruTerang = Color(0xFF6FB3E8)
 val BiruMuda = Color(0xFFD9EAFB)
 val BiruSangatMuda = Color(0xFFEFF6FE)
-val Hijau = Color(0xFF22B14C)
+val Hijau = Color(0xFF3FBF6B)
 val HijauMuda = Color(0xFFE7F6EC)
 val HijauTua = Color(0xFF1B5E20)
-val Latar = Color(0xFFFAFBFC)
+val Latar = Color(0xFFF3F8F4)
 val TeksGelap = Color(0xFF12263A)
 val TeksAbu = Color(0xFF5B7186)
 val Oranye = Color(0xFFF5A623)
-val Garis = Color(0xFFE3EAF1)
+val Garis = Color(0xFFE1EFE6)
 
 val fmtTanggal: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy")
 
@@ -68,7 +68,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Kartu(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(0.dp),
         border = BorderStroke(1.dp, Garis),
@@ -113,6 +113,7 @@ fun App() {
                         onBack = { layar = null }
                     )
                     layar == "jadwal" -> JadwalScreen(tanamanSaya = tanamanSaya, pengingatAktif = pengingatAktif, onBack = { layar = null })
+                    layar == "riwayat-notif" -> RiwayatNotifScreen(onBack = { layar = null })
                     layar == "opt" -> OptScreen(onBack = { layar = null })
                     layar == "alur" -> AlurScreen(onBack = { layar = null })
                     layar == "diagnosa" -> DiagnosaScreen(onBack = { layar = null })
@@ -249,7 +250,10 @@ fun BerandaScreen(
             // Header biru rata (flat) — sudut bawah membulat agar clean
             Box(
                 Modifier.fillMaxWidth()
-                    .background(Biru, RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(listOf(BiruTerang, Biru)),
+                        RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+                    )
                     .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 58.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -258,9 +262,9 @@ fun BerandaScreen(
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Halo ${if (nama.isBlank()) "Siswa ATPH" else nama},", color = Color.White,
-                            fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Text("Siswa SMK • Jurusan ATPH", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp)
+                        Text("Auto Dosing Agro Technology", color = Color.White,
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                        Text("Pantau pertumbuhan & hitung dosis pupuk", color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp)
                     }
                     Row(
                         Modifier.clip(RoundedCornerShape(50)).background(Color.White)
@@ -281,7 +285,8 @@ fun BerandaScreen(
                             color = if (!monitoringOn) Color.White else TeksAbu) }
                     }
                     Spacer(Modifier.width(10.dp))
-                    FaIcon(Fa.BELL, size = 19.sp, color = Color.White)
+                    FaIcon(Fa.BELL, size = 19.sp, color = Color.White,
+                        modifier = Modifier.clickable { onLayar("riwayat-notif") }.padding(4.dp))
                 }
             }
         }
@@ -439,7 +444,7 @@ fun BerandaScreen(
                     }
                 }
                 LazyRow(state = stateKategori, horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 18.dp)) {
-                    items(TanamanDB.semua) { t ->
+                    items(TanamanDB.semua, key = { it.id }) { t ->
                         Kartu(Modifier.width(180.dp).clickable { onDetail(t.id) }) {
                             Column(Modifier.padding(16.dp)) {
                                 TanamanIcon(t, size = 46.dp, color = Biru)

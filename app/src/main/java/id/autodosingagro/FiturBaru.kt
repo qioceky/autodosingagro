@@ -186,7 +186,7 @@ fun UsahaScreen(
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(horizontal = 18.dp)) {
-                    items(tanamanSaya) { ts ->
+                    items(tanamanSaya, key = { it.id }) { ts ->
                         ChipPilih(ts.label, petak?.id == ts.id) { petakId = ts.id }
                     }
                 }
@@ -619,7 +619,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                     color = TeksAbu, modifier = Modifier.padding(horizontal = 18.dp))
             }
         }
-        items(tanamanSaya) { ts ->
+        items(tanamanSaya, key = { it.id }) { ts ->
             val t = TanamanDB.byId(ts.tanamanId) ?: TanamanDB.semua.first()
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
                 Column(Modifier.padding(16.dp)) {
@@ -830,7 +830,7 @@ fun OptScreen(onBack: () -> Unit) {
             }
             Spacer(Modifier.height(10.dp))
         }
-        items(daftar) { o ->
+        items(daftar, key = { it.nama }) { o ->
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
@@ -949,13 +949,13 @@ fun OptScreen(onBack: () -> Unit) {
 fun AlurScreen(onBack: () -> Unit) {
     LazyColumn(Modifier.fillMaxSize()) {
         item { KepalaLayar("Alur Budidaya", "Tahapan budidaya tanaman semusim: dari benih sampai pascapanen", onBack) }
-        items(AlurDB.semua) { t ->
+        items(AlurDB.semua, key = { it.nama }) { t ->
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
                 Column(Modifier.padding(16.dp)) {
                     if (t.foto != 0) {
                         Image(painter = androidx.compose.ui.res.painterResource(t.foto),
                             contentDescription = t.nama,
-                            modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(12.dp)),
                             contentScale = ContentScale.Crop)
                         Spacer(Modifier.height(10.dp))
                     }
@@ -1015,5 +1015,49 @@ fun AlurScreen(onBack: () -> Unit) {
             }
             Spacer(Modifier.height(14.dp))
         }
+    }
+}
+
+/* ---------------- RIWAYAT NOTIFIKASI ---------------- */
+
+@Composable
+fun RiwayatNotifScreen(onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val store = remember { Store(ctx) }
+    var daftar by remember { mutableStateOf(store.riwayatNotif()) }
+    LazyColumn(Modifier.fillMaxSize()) {
+        item {
+            KepalaLayar("Riwayat Notifikasi", "Notifikasi pengingat pupuk yang pernah terkirim ke HP ini", onBack)
+            if (daftar.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.End) {
+                    Text("Hapus riwayat", fontSize = 13.sp, color = Color(0xFFB3261E), fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable { store.hapusRiwayatNotif(); daftar = emptyList() }.padding(6.dp))
+                }
+            }
+        }
+        if (daftar.isEmpty()) {
+            item {
+                Text("Belum ada notifikasi terkirim. Notifikasi pengingat pupuk yang masuk akan tercatat otomatis di sini.",
+                    color = TeksAbu, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
+            }
+        }
+        items(daftar, key = { it.waktu }) { r ->
+            Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        FaIcon(Fa.BELL, size = 14.sp, color = Biru)
+                        Spacer(Modifier.width(8.dp))
+                        Text(r.judul, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TeksGelap,
+                            modifier = Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Text(r.isi, fontSize = 13.sp, color = TeksGelap)
+                    Spacer(Modifier.height(4.dp))
+                    Text(r.waktuTeks(), fontSize = 11.sp, color = TeksAbu)
+                }
+            }
+        }
+        item { Spacer(Modifier.height(16.dp)) }
     }
 }
