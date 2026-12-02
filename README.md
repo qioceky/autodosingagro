@@ -33,6 +33,18 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.23.0
+
+Rilis: 2 Desember 2026
+
+### Perbaikan
+- **Overlay navbar dibatasi pada 4 fitur utama**: navbar melayang di atas
+  konten hanya pada Beranda, Tanaman, Pantau, dan Pengaturan. Pada
+  Kalkulator Dosis dan seluruh layar turunan (Organisme Perusak, Alur
+  Budidaya, Jadwal Pupuk, Diagnosis, Detail Tanaman, dan lainnya), konten
+  diberi ruang bawah sehingga tidak ada tombol atau isi fitur yang
+  tertutup navbar.
+
 ## v1.22.0
 
 Rilis: 2 Desember 2026

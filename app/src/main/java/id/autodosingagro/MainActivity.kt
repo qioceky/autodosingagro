@@ -100,8 +100,11 @@ fun App() {
     fun simpanTanaman(list: List<TanamanSaya>) { tanamanSaya = list; store.saveTanamanSaya(list) }
     fun simpanLog(list: List<LogTumbuh>) { logs = list; store.saveLog(list) }
 
+    // Overlay navbar hanya di 4 fitur utama (Beranda, Tanaman, Pantau, Pengaturan);
+    // di layar lain konten diberi ruang bawah agar tidak tertutup navbar.
+    val overlayNav = layar == null && detailId == null && tab != Tab.DOSIS
     Box(Modifier.fillMaxSize().background(Latar)) {
-        Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().padding(bottom = if (overlayNav) 0.dp else 100.dp)) {
                 when {
                     layar == "tambah-tanaman" -> TambahTanamanScreen(
                         onSimpan = { t ->
