@@ -171,11 +171,12 @@ fun App() {
 
 @Composable
 fun BottomNav(tab: Tab, onTab: (Tab) -> Unit) {
-    Box {
+    // Navbar melayang ala iOS: kapsul putih dengan jarak dari tepi layar + bayangan lembut
+    Box(Modifier.padding(horizontal = 16.dp)) {
         Surface(
-            modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
-            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-            color = Color.White, shadowElevation = 2.dp
+            modifier = Modifier.fillMaxWidth().padding(top = 24.dp, bottom = 14.dp),
+            shape = RoundedCornerShape(32.dp),
+            color = Color.White, shadowElevation = 8.dp
         ) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),

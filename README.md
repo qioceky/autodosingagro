@@ -33,6 +33,16 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.21.0
+
+Rilis: 2 Desember 2026
+
+### Perubahan
+- **Navbar bawah mengambang ala iOS**: bilah navigasi kini berbentuk
+  kapsul putih yang melayang dengan jarak dari tepi kiri, kanan, dan
+  bawah layar, sudut membulat penuh (32dp), serta bayangan lembut.
+  Tombol tengah Kalkulator Dosis tetap menonjol di tengah kapsul.
+
 ## v1.20.0
 
 Rilis: 2 Desember 2026
