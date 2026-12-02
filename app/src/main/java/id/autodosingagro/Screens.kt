@@ -72,7 +72,7 @@ fun Field(label: String, value: String, onChange: (String) -> Unit, angka: Boole
 
 @Composable
 fun TanamanScreen(onDetail: (String) -> Unit, onTambahBaru: () -> Unit = {}) {
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
             JudulHalaman("Jenis Tanaman", "Tanaman pangan & hortikultura untuk praktik ATPH — ketuk untuk fase & jadwal pupuknya")
             Button(onClick = onTambahBaru, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
@@ -107,7 +107,7 @@ fun TanamanScreen(onDetail: (String) -> Unit, onTambahBaru: () -> Unit = {}) {
 
 @Composable
 fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Unit, onHapusKustom: ((String) -> Unit)? = null) {
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
             Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                 FaIcon(Fa.CHEV_L, size = 20.sp, color = Biru,
@@ -228,7 +228,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
     var pesan by remember { mutableStateOf("") }
     val tanaman = TanamanDB.byId(tanamanId)!!
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
             JudulHalaman("Kalkulator Dosis", "Pilih jenis tanaman, lalu isi 5 input di bawah — usia tanaman dihitung otomatis dari tanggal tanam")
             PilihanTanaman(tanamanId) { tanamanId = it; hasil = null }
@@ -451,7 +451,7 @@ fun PantauScreen(
     var kondisi by remember { mutableStateOf("Sehat") }
     var catatan by remember { mutableStateOf("") }
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item { JudulHalaman("Pantau Pertumbuhan", "Tanaman yang kamu tanam, umurnya (HST), fasenya & jadwal pupuk berikutnya") }
         if (tanamanSaya.isEmpty()) {
             item { Text("Belum ada tanaman. Tambahkan lewat formulir di bawah.", color = TeksAbu,
@@ -597,7 +597,7 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
         try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { }
     }
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
             JudulHalaman("Pengaturan", "Profil, pembaruan aplikasi & tentang Auto Dosing Agro")
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -56,7 +56,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
     val kamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp ->
         if (bmp != null) fotoScan = bmp
     }
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item { KepalaLayar("Diagnosis Tanaman", "Foto tanaman yang rusak, lalu cocokkan gejalanya di bawah — tampil kemungkinan penyebab & tindakannya", onBack) }
         item {
             Column(Modifier.padding(horizontal = 18.dp)) {
@@ -115,7 +115,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
 fun KalenderScreen(onBack: () -> Unit) {
     val namaBulan = listOf("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
     var bulan by remember { mutableStateOf(LocalDate.now().monthValue) }
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
             KepalaLayar("Kalender Tanam", "Tanaman yang cocok mulai ditanam per bulan & musimnya", onBack)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -177,7 +177,7 @@ fun UsahaScreen(
     val totalKg = trxPetak.filter { it.jenis == "Panen" }.sumOf { it.hasilKg }
     val laba = totalPanenRp - totalBiaya
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item { KepalaLayar("Usaha Tani", "Catat biaya & hasil panen per petak — laba/rugi dihitung otomatis", onBack) }
         if (tanamanSaya.isEmpty()) {
             item { Text("Belum ada tanaman. Tambahkan dulu tanamanmu di menu Pantau, baru catat biaya & panennya di sini.",
@@ -374,7 +374,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
     )
     val pilihanKategori = listOf("Tanaman Pangan", "Sayuran", "Buah", "Umbi", "Rempah", "Lainnya")
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
             KepalaLayar("Tambah Tanaman Baru", "Tanaman buatanmu sendiri — muncul di Jenis Tanaman, Pantau, Kalkulator & Kalender", onBack)
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -532,7 +532,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
     val storeJadwal = remember { Store(ctxJadwal) }
     val jamTeks = "%02d.%02d".format(storeJadwal.pengingatJam() / 60, storeJadwal.pengingatJam() % 60)
     val h1Teks = if (storeJadwal.pengingatH1()) " + pengingat H-1" else "" 
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
             KepalaLayar("Jadwal Pupuk", "Semua jadwal pemupukan tanamanmu lengkap dengan tanggalnya", onBack)
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
@@ -815,7 +815,7 @@ fun KartuCuaca() {
 fun OptScreen(onBack: () -> Unit) {
     var filter by remember { mutableStateOf("Hama") }
     val daftar = OptDB.semua.filter { it.jenis == filter }
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
             KepalaLayar("Organisme Perusak Tanaman", "Hama & penyakit utama — gejala, pencegahan, dan pengendaliannya", onBack)
             Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -947,7 +947,7 @@ fun OptScreen(onBack: () -> Unit) {
 
 @Composable
 fun AlurScreen(onBack: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item { KepalaLayar("Alur Budidaya", "Tahapan budidaya tanaman semusim: dari benih sampai pascapanen", onBack) }
         items(AlurDB.semua, key = { it.nama }) { t ->
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
@@ -1025,7 +1025,7 @@ fun RiwayatNotifScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val store = remember { Store(ctx) }
     var daftar by remember { mutableStateOf(store.riwayatNotif()) }
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
             KepalaLayar("Riwayat Notifikasi", "Notifikasi pengingat pupuk yang pernah terkirim ke HP ini", onBack)
             if (daftar.isNotEmpty()) {

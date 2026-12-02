@@ -101,8 +101,7 @@ fun App() {
     fun simpanLog(list: List<LogTumbuh>) { logs = list; store.saveLog(list) }
 
     Box(Modifier.fillMaxSize().background(Latar)) {
-        Column(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) {
+        Box(Modifier.fillMaxSize()) {
                 when {
                     layar == "tambah-tanaman" -> TambahTanamanScreen(
                         onSimpan = { t ->
@@ -163,7 +162,8 @@ fun App() {
                         onPengingatH1Change = { pengingatH1 = it; store.setPengingatH1(it) }
                     )
                 }
-            }
+        }
+        Box(Modifier.align(Alignment.BottomCenter)) {
             BottomNav(tab = tab, onTab = { tab = it; detailId = null; layar = null })
         }
     }
@@ -245,7 +245,7 @@ fun BerandaScreen(
     val faseSelesai = tanamanUtama?.fase?.count { hstUtama > it.hstSelesai } ?: 3
     val faseTotal = tanamanUtama?.fase?.size ?: 5
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
             // Header biru rata (flat) — sudut bawah membulat agar clean
             Box(

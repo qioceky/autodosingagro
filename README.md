@@ -33,6 +33,16 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.22.0
+
+Rilis: 2 Desember 2026
+
+### Perbaikan
+- **Latar sekitar navbar kini transparan**: kapsul navbar benar-benar
+  melayang di atas konten (overlay). Konten layar memanjang hingga ke
+  bawah dan terlihat di sekitar kapsul saat digulir; seluruh daftar
+  diberi ruang bawah agar item terakhir tidak tertutup kapsul.
+
 ## v1.21.0
 
 Rilis: 2 Desember 2026
