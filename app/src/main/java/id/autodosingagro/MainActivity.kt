@@ -68,10 +68,9 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Kartu(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(0.dp),
-        border = BorderStroke(1.dp, Garis),
+        elevation = CardDefaults.cardElevation(1.dp),
         modifier = modifier
     ) { Column(content = content) }
 }
@@ -204,7 +203,7 @@ fun BottomNav(tab: Tab, onTab: (Tab) -> Unit) {
 @Composable
 fun NavItem(ikon: String, label: String, aktif: Boolean, onClick: () -> Unit) {
     Column(
-        Modifier.clip(RoundedCornerShape(12.dp)).clickable { onClick() }.padding(horizontal = 10.dp, vertical = 4.dp),
+        Modifier.clip(RoundedCornerShape(14.dp)).clickable { onClick() }.padding(horizontal = 10.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         FaIcon(ikon, size = 20.sp, color = if (aktif) Biru else TeksAbu)
@@ -322,7 +321,7 @@ fun BerandaScreen(
             }
             Column(Modifier.padding(horizontal = 18.dp).offset(y = (-30).dp)) {
                 Kartu(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp)) {
+                    Column(Modifier.padding(20.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.BELL, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
@@ -368,25 +367,24 @@ fun BerandaScreen(
                     Triple(Fa.GEAR, "Pengaturan") { onMenu(Tab.INFO) }
                 )
                 menu.chunked(3).forEach { rowItems ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         rowItems.forEach { (ikon, label, aksi) ->
                             Box(
-                                Modifier.weight(1f).height(108.dp)
-                                    .clip(RoundedCornerShape(18.dp))
+                                Modifier.weight(1f).height(120.dp)
+                                    .clip(RoundedCornerShape(24.dp))
                                     .background(HijauMuda)
-                                    .border(1.dp, Hijau.copy(alpha = 0.25f), RoundedCornerShape(18.dp))
                                     .clickable { aksi() }
-                                    .padding(vertical = 10.dp, horizontal = 4.dp),
+                                    .padding(vertical = 12.dp, horizontal = 4.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Box(
-                                        Modifier.size(44.dp).clip(CircleShape).background(Color.White),
+                                        Modifier.size(48.dp).clip(CircleShape).background(Color.White),
                                         contentAlignment = Alignment.Center
-                                    ) { FaIcon(ikon, size = 20.sp, color = Hijau) }
-                                    Spacer(Modifier.height(7.dp))
-                                    Text(label, fontSize = 11.sp, textAlign = TextAlign.Center,
-                                        fontWeight = FontWeight.Bold, color = HijauTua, lineHeight = 14.sp)
+                                    ) { FaIcon(ikon, size = 21.sp, color = Hijau) }
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(label, fontSize = 12.sp, textAlign = TextAlign.Center,
+                                        fontWeight = FontWeight.Bold, color = HijauTua, lineHeight = 15.sp)
                                 }
                             }
                         }
@@ -446,7 +444,7 @@ fun BerandaScreen(
                 LazyRow(state = stateKategori, horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 18.dp)) {
                     items(TanamanDB.semua, key = { it.id }) { t ->
                         Kartu(Modifier.width(180.dp).clickable { onDetail(t.id) }) {
-                            Column(Modifier.padding(16.dp)) {
+                            Column(Modifier.padding(20.dp)) {
                                 TanamanIcon(t, size = 46.dp, color = Biru)
                                 Spacer(Modifier.height(8.dp))
                                 Text(t.nama, color = TeksGelap, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -510,7 +508,7 @@ fun BerandaScreen(
                                 value = teksBaru, onValueChange = { teksBaru = it },
                                 label = { Text("Kegiatanmu") },
                                 placeholder = { Text("contoh: Siram cabai sore ini") },
-                                singleLine = true, shape = RoundedCornerShape(12.dp),
+                                singleLine = true, shape = RoundedCornerShape(14.dp),
                                 modifier = Modifier.fillMaxWidth()
                             )
                         },

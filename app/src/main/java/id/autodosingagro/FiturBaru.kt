@@ -60,7 +60,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
         item { KepalaLayar("Diagnosis Tanaman", "Foto tanaman yang rusak, lalu cocokkan gejalanya di bawah — tampil kemungkinan penyebab & tindakannya", onBack) }
         item {
             Column(Modifier.padding(horizontal = 18.dp)) {
-                Button(onClick = { kamera.launch(null) }, shape = RoundedCornerShape(12.dp),
+                Button(onClick = { kamera.launch(null) }, shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Biru),
                     modifier = Modifier.fillMaxWidth()) {
                     FaIcon(Fa.CAMERA, size = 14.sp, color = Color.White)
@@ -71,7 +71,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
                 if (bmp != null) {
                     Spacer(Modifier.height(10.dp))
                     Image(bitmap = bmp.asImageBitmap(), contentDescription = "foto tanaman rusak",
-                        modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(12.dp)),
+                        modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(14.dp)),
                         contentScale = ContentScale.Crop)
                     Text("Bandingkan foto ini dengan gejala di bawah: warna & bentuk bercak, daun layu/keriting, buah busuk, atau ada hama yang terlihat. Ketuk gejala yang paling mirip.",
                         fontSize = 12.sp, color = TeksAbu, modifier = Modifier.padding(top = 8.dp))
@@ -192,7 +192,7 @@ fun UsahaScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                    Column(Modifier.padding(16.dp)) {
+                    Column(Modifier.padding(20.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.WALLET, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
@@ -225,7 +225,7 @@ fun UsahaScreen(
                                 type = "text/plain"; putExtra(Intent.EXTRA_TEXT, teks)
                             }
                             try { context.startActivity(Intent.createChooser(intent, "Bagikan rekap")) } catch (e: Exception) { }
-                        }, shape = RoundedCornerShape(12.dp)) {
+                        }, shape = RoundedCornerShape(14.dp)) {
                             FaIcon(Fa.SHARE, size = 13.sp, color = Biru)
                             Spacer(Modifier.width(7.dp))
                             Text("Bagikan Rekap", fontSize = 13.sp)
@@ -260,7 +260,7 @@ fun UsahaScreen(
                         }
                     }, modifier = Modifier.fillMaxWidth().height(50.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Biru),
-                        shape = RoundedCornerShape(12.dp)) { Text("Simpan Catatan", fontWeight = FontWeight.Bold) }
+                        shape = RoundedCornerShape(14.dp)) { Text("Simpan Catatan", fontWeight = FontWeight.Bold) }
                 }
                 Spacer(Modifier.height(12.dp))
                 Text("Riwayat ${petak?.label ?: ""}", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
@@ -395,20 +395,20 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(pilihanFoto) { res ->
                         Box(
-                            Modifier.size(52.dp).clip(RoundedCornerShape(12.dp))
+                            Modifier.size(52.dp).clip(RoundedCornerShape(14.dp))
                                 .background(if (fotoRes == res && fotoUri == null) Biru else Color.White)
                                 .clickable { fotoRes = res; fotoUri = null },
                             contentAlignment = Alignment.Center
                         ) {
                             Image(painter = androidx.compose.ui.res.painterResource(res),
                                 contentDescription = "foto bawaan",
-                                modifier = Modifier.size(46.dp).clip(RoundedCornerShape(12.dp)),
+                                modifier = Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)),
                                 contentScale = ContentScale.Crop)
                         }
                     }
                 }
                 OutlinedButton(onClick = { pemilihFoto.launch("image/*") },
-                    shape = RoundedCornerShape(12.dp)) {
+                    shape = RoundedCornerShape(14.dp)) {
                     FaIcon(Fa.IMAGE, size = 14.sp, color = Biru)
                     Spacer(Modifier.width(8.dp))
                     Text("Pilih Foto dari Galeri", fontSize = 13.sp)
@@ -423,7 +423,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (bmpPreview != null) {
                             Image(bitmap = bmpPreview.asImageBitmap(), contentDescription = "foto pilihan",
-                                modifier = Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)),
+                                modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp)),
                                 contentScale = ContentScale.Crop)
                             Spacer(Modifier.width(10.dp))
                         }
@@ -437,7 +437,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(pilihanIkon) { res ->
                         Box(
-                            Modifier.size(48.dp).clip(RoundedCornerShape(12.dp))
+                            Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
                                 .background(if (ikon == res && fotoRes == 0 && fotoUri == null) BiruSangatMuda else Color.White)
                                 .clickable { ikon = res; fotoRes = 0; fotoUri = null },
                             contentAlignment = Alignment.Center
@@ -500,7 +500,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                     }
                 }, modifier = Modifier.fillMaxWidth().height(50.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Biru),
-                    shape = RoundedCornerShape(12.dp)) { Text("Simpan Tanaman Baru", fontWeight = FontWeight.Bold) }
+                    shape = RoundedCornerShape(14.dp)) { Text("Simpan Tanaman Baru", fontWeight = FontWeight.Bold) }
                 Spacer(Modifier.height(16.dp))
             }
         }
@@ -580,7 +580,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                 val maksTahap = tahap.max().coerceAtLeast(1)
                 val maksJadwal = maxOf(jLewat, jHariIni, jDatang).coerceAtLeast(1)
                 Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                    Column(Modifier.padding(16.dp)) {
+                    Column(Modifier.padding(20.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.CHART, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
@@ -622,7 +622,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
         items(tanamanSaya, key = { it.id }) { ts ->
             val t = TanamanDB.byId(ts.tanamanId) ?: TanamanDB.semua.first()
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TanamanIcon(t, size = 30.dp, color = Biru)
                         Spacer(Modifier.width(10.dp))
@@ -706,7 +706,7 @@ fun KartuCuaca() {
 
     val c = info
     Kartu(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FaIcon(Fa.PIN, size = 13.sp, color = Biru)
                 Spacer(Modifier.width(6.dp))
@@ -761,7 +761,7 @@ fun KartuCuaca() {
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(HijauMuda).padding(10.dp)) {
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(HijauMuda).padding(10.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
                         FaIcon(Fa.SEEDLING, size = 13.sp, color = HijauTua)
                         Spacer(Modifier.width(8.dp))
@@ -785,11 +785,11 @@ fun KartuCuaca() {
                 Column {
                     OutlinedTextField(value = kata, onValueChange = { kata = it },
                         label = { Text("Nama kota / kabupaten") }, singleLine = true,
-                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp))
+                        modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp))
                     Spacer(Modifier.height(8.dp))
                     Button(onClick = {
                         if (kata.isNotBlank()) { dicari = true; CuacaApi.cariKota(kata.trim()) { r -> hasil = r; dicari = false } }
-                    }, shape = RoundedCornerShape(12.dp),
+                    }, shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Biru)) {
                         Text("Cari", fontSize = 13.sp)
                     }
@@ -803,7 +803,7 @@ fun KartuCuaca() {
                 }
             },
             confirmButton = {
-                OutlinedButton(onClick = { dialogKota = false }, shape = RoundedCornerShape(12.dp)) { Text("Tutup") }
+                OutlinedButton(onClick = { dialogKota = false }, shape = RoundedCornerShape(14.dp)) { Text("Tutup") }
             }
         )
     }
@@ -820,7 +820,7 @@ fun OptScreen(onBack: () -> Unit) {
             KepalaLayar("Organisme Perusak Tanaman", "Hama & penyakit utama — gejala, pencegahan, dan pengendaliannya", onBack)
             Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Hama", "Penyakit").forEach { f ->
-                    Box(Modifier.clip(RoundedCornerShape(12.dp))
+                    Box(Modifier.clip(RoundedCornerShape(14.dp))
                         .background(if (filter == f) Biru else BiruSangatMuda)
                         .clickable { filter = f }.padding(horizontal = 14.dp, vertical = 8.dp)) {
                         Text(f, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
@@ -832,16 +832,16 @@ fun OptScreen(onBack: () -> Unit) {
         }
         items(daftar, key = { it.nama }) { o ->
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
                         if (o.foto != 0) {
                             Image(painter = androidx.compose.ui.res.painterResource(o.foto),
                                 contentDescription = o.nama,
-                                modifier = Modifier.size(74.dp).clip(RoundedCornerShape(12.dp)),
+                                modifier = Modifier.size(74.dp).clip(RoundedCornerShape(14.dp)),
                                 contentScale = ContentScale.Crop)
                             Spacer(Modifier.width(12.dp))
                         } else {
-                            Box(Modifier.size(74.dp).clip(RoundedCornerShape(12.dp)).background(HijauMuda),
+                            Box(Modifier.size(74.dp).clip(RoundedCornerShape(14.dp)).background(HijauMuda),
                                 contentAlignment = Alignment.Center) {
                                 FaIcon(if (o.jenis == "Hama") Fa.BUG else Fa.SEEDLING, size = 28.sp, color = HijauTua)
                             }
@@ -875,7 +875,7 @@ fun OptScreen(onBack: () -> Unit) {
         }
         item {
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(20.dp)) {
                     Text("Cara Melakukan Pengamatan Lapangan", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
                     Spacer(Modifier.height(6.dp))
                     listOf(
@@ -894,7 +894,7 @@ fun OptScreen(onBack: () -> Unit) {
                 }
             }
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(20.dp)) {
                     Text("Keselamatan dalam Penggunaan Pestisida", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
                     Spacer(Modifier.height(6.dp))
                     listOf(
@@ -914,7 +914,7 @@ fun OptScreen(onBack: () -> Unit) {
                 }
             }
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(20.dp)) {
                     Text("Cara Mencegah Penyakit Tanaman", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
                     Spacer(Modifier.height(6.dp))
                     listOf(
@@ -951,11 +951,11 @@ fun AlurScreen(onBack: () -> Unit) {
         item { KepalaLayar("Alur Budidaya", "Tahapan budidaya tanaman semusim: dari benih sampai pascapanen", onBack) }
         items(AlurDB.semua, key = { it.nama }) { t ->
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(20.dp)) {
                     if (t.foto != 0) {
                         Image(painter = androidx.compose.ui.res.painterResource(t.foto),
                             contentDescription = t.nama,
-                            modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(12.dp)),
+                            modifier = Modifier.fillMaxWidth().aspectRatio(1.5f).clip(RoundedCornerShape(14.dp)),
                             contentScale = ContentScale.Crop)
                         Spacer(Modifier.height(10.dp))
                     }
@@ -975,7 +975,7 @@ fun AlurScreen(onBack: () -> Unit) {
         }
         item {
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(20.dp)) {
                     Text("Standar GAP (Good Agricultural Practices)", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
                     Spacer(Modifier.height(4.dp))
                     Text("Pedoman praktik pertanian yang baik untuk produk yang aman, bermutu & berkelanjutan.", fontSize = 12.sp, color = TeksAbu)
@@ -996,7 +996,7 @@ fun AlurScreen(onBack: () -> Unit) {
                 }
             }
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(20.dp)) {
                     Text("Peralatan Budidaya", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
                     Spacer(Modifier.height(6.dp))
                     listOf(
@@ -1044,7 +1044,7 @@ fun RiwayatNotifScreen(onBack: () -> Unit) {
         }
         items(daftar, key = { it.waktu }) { r ->
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         FaIcon(Fa.BELL, size = 14.sp, color = Biru)
                         Spacer(Modifier.width(8.dp))

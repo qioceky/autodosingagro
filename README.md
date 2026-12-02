@@ -33,6 +33,18 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.20.0
+
+Rilis: 2 Desember 2026
+
+### Perubahan
+- **Tampilan Soft Clean** (sesuai mockup A yang dipilih pengguna):
+  kartu putih dengan sudut 24dp tanpa garis tepi keras (bayangan sangat
+  halus), ruang dalam kartu diperlebar (padding 20dp), kotak Menu Utama
+  diperbesar (120dp, sudut 24dp, tanpa border, ikon dalam lingkaran putih
+  48dp), serta tombol, chip, dan kolom isian dengan sudut 14dp. Seluruh
+  layar kini terasa lebih lega dan tidak sempit.
+
 ## v1.19.0
 
 Rilis: 2 Desember 2026
