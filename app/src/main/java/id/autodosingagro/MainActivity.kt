@@ -391,7 +391,7 @@ fun BerandaScreen(
                                 ) {
                                     Surface(
                                         modifier = Modifier.size(52.dp),
-                                        shape = CircleShape,
+                                        shape = RoundedCornerShape(16.dp),
                                         color = m.pastel, shadowElevation = 3.dp
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {

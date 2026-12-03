@@ -33,6 +33,16 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.25.0
+
+Rilis: 3 Desember 2026
+
+### Perubahan
+- **Wadah ikon Menu Utama menjadi kotak membulat**: wadah ikon yang
+  sebelumnya berbentuk lingkaran kini berbentuk kotak dengan sudut
+  membulat (radius 16dp) menyerupai ikon aplikasi. Ukuran seragam 52dp,
+  latar pastel per menu, dan ikon berwarna pekat tidak berubah.
+
 ## v1.24.0
 
 Rilis: 3 Desember 2026
