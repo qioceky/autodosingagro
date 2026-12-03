@@ -50,6 +50,8 @@ val fmtTanggal: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy")
 
 enum class Tab { BERANDA, TANAMAN, DOSIS, PANTAU, INFO }
 
+data class MenuItem(val ikon: String, val label: String, val pastel: Color, val warna: Color, val aksi: () -> Unit)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -100,11 +102,12 @@ fun App() {
     fun simpanTanaman(list: List<TanamanSaya>) { tanamanSaya = list; store.saveTanamanSaya(list) }
     fun simpanLog(list: List<LogTumbuh>) { logs = list; store.saveLog(list) }
 
-    // Overlay navbar hanya di 4 fitur utama (Beranda, Tanaman, Pantau, Pengaturan);
-    // di layar lain konten diberi ruang bawah agar tidak tertutup navbar.
-    val overlayNav = layar == null && detailId == null && tab != Tab.DOSIS
+    // Navbar melayang (overlay) hanya di 4 fitur utama (Beranda, Tanaman, Pantau,
+    // Pengaturan). Layar turunan: navbar disembunyikan, konten fullscreen.
+    // Kalkulator Dosis: navbar tampil diam, konten diberi ruang bawah.
+    val layarTurunan = layar != null || detailId != null
     Box(Modifier.fillMaxSize().background(Latar)) {
-        Box(Modifier.fillMaxSize().padding(bottom = if (overlayNav) 0.dp else 100.dp)) {
+        Box(Modifier.fillMaxSize().padding(bottom = if (!layarTurunan && tab == Tab.DOSIS) 100.dp else 0.dp)) {
                 when {
                     layar == "tambah-tanaman" -> TambahTanamanScreen(
                         onSimpan = { t ->
@@ -166,8 +169,10 @@ fun App() {
                     )
                 }
         }
-        Box(Modifier.align(Alignment.BottomCenter)) {
-            BottomNav(tab = tab, onTab = { tab = it; detailId = null; layar = null })
+        if (!layarTurunan) {
+            Box(Modifier.align(Alignment.BottomCenter)) {
+                BottomNav(tab = tab, onTab = { tab = it; detailId = null; layar = null })
+            }
         }
     }
 }
@@ -362,33 +367,40 @@ fun BerandaScreen(
             Column(Modifier.padding(horizontal = 18.dp).offset(y = (-26).dp)) {
                 Text("Menu Utama", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
                 Spacer(Modifier.height(12.dp))
-                val menu: List<Triple<String, String, () -> Unit>> = listOf(
-                    Triple(Fa.BOOK_OPEN, "Jenis\nTanaman") { onMenu(Tab.TANAMAN) },
-                    Triple(Fa.BUG, "Organisme\nPerusak") { onLayar("opt") },
-                    Triple(Fa.LIST_CHECK, "Alur\nBudidaya") { onLayar("alur") },
-                    Triple(Fa.CALC, "Kalkulator\nDosis") { onMenu(Tab.DOSIS) },
-                    Triple(Fa.STETHO, "Diagnosis\nTanaman") { onLayar("diagnosa") },
-                    Triple(Fa.GEAR, "Pengaturan") { onMenu(Tab.INFO) }
+                // ikon, label, warna pastel lingkaran, warna ikon, aksi
+                val menu = listOf(
+                    MenuItem(Fa.BOOK_OPEN, "Jenis\nTanaman", Color(0xFFE2F5E9), Color(0xFF2E9E57)) { onMenu(Tab.TANAMAN) },
+                    MenuItem(Fa.BUG, "Organisme\nPerusak", Color(0xFFFDE8EC), Color(0xFFE0526E)) { onLayar("opt") },
+                    MenuItem(Fa.LIST_CHECK, "Alur\nBudidaya", Color(0xFFFFF0E0), Color(0xFFF08C28)) { onLayar("alur") },
+                    MenuItem(Fa.CALC, "Kalkulator\nDosis", Color(0xFFE3F0FD), Biru) { onMenu(Tab.DOSIS) },
+                    MenuItem(Fa.STETHO, "Diagnosis\nTanaman", Color(0xFFFDECEA), Color(0xFFE05252)) { onLayar("diagnosa") },
+                    MenuItem(Fa.GEAR, "Pengaturan", Color(0xFFECEFF3), Color(0xFF6B7A90)) { onMenu(Tab.INFO) }
                 )
                 menu.chunked(3).forEach { rowItems ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        rowItems.forEach { (ikon, label, aksi) ->
-                            Box(
-                                Modifier.weight(1f).height(120.dp)
-                                    .clip(RoundedCornerShape(24.dp))
-                                    .background(HijauMuda)
-                                    .clickable { aksi() }
-                                    .padding(vertical = 12.dp, horizontal = 4.dp),
-                                contentAlignment = Alignment.Center
+                        rowItems.forEach { m ->
+                            Surface(
+                                modifier = Modifier.weight(1f).height(120.dp).clickable { m.aksi() },
+                                shape = RoundedCornerShape(24.dp),
+                                color = Color.White, shadowElevation = 6.dp
                             ) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Box(
-                                        Modifier.size(48.dp).clip(CircleShape).background(Color.White),
-                                        contentAlignment = Alignment.Center
-                                    ) { FaIcon(ikon, size = 21.sp, color = Hijau) }
+                                Column(
+                                    Modifier.fillMaxSize().padding(vertical = 12.dp, horizontal = 4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Surface(
+                                        modifier = Modifier.size(52.dp),
+                                        shape = CircleShape,
+                                        color = m.pastel, shadowElevation = 3.dp
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            FaIcon(m.ikon, size = 22.sp, color = m.warna)
+                                        }
+                                    }
                                     Spacer(Modifier.height(8.dp))
-                                    Text(label, fontSize = 12.sp, textAlign = TextAlign.Center,
-                                        fontWeight = FontWeight.Bold, color = HijauTua, lineHeight = 15.sp)
+                                    Text(m.label, fontSize = 12.sp, textAlign = TextAlign.Center,
+                                        fontWeight = FontWeight.Bold, color = TeksGelap, lineHeight = 15.sp)
                                 }
                             }
                         }
