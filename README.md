@@ -33,6 +33,16 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.26.0
+
+Rilis: 3 Desember 2026
+
+### Perubahan
+- **Latar aplikasi hijau**: warna latar aplikasi diganti dari hijau
+  sangat pucat menjadi hijau lembut yang lebih terasa (nuansa pertanian)
+  di seluruh layar. Kartu-kartu tetap berwarna putih agar kontras dan
+  keterbacaan teks terjaga.
+
 ## v1.25.0
 
 Rilis: 3 Desember 2026
