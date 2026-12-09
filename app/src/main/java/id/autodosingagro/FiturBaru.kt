@@ -706,6 +706,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
         }
         item { Spacer(Modifier.height(16.dp)) }
     }
+}
 
 /* ---------------- KARTU CUACA (BERANDA) ---------------- */
 
