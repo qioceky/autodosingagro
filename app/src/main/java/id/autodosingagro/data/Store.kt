@@ -245,8 +245,6 @@ class Store(private val context: Context) {
     }
     fun hapusRiwayatNotif() { prefs.edit().remove("riwayat_notifikasi").apply() }
 
-    fun namaPengguna(): String = prefs.getString("nama", "") ?: ""
-    fun simpanNama(nama: String) { prefs.edit().putString("nama", nama).apply() }
 
     /** Aktivitas harian custom (catatan pengguna + centang). null = belum pernah diatur. */
     fun aktifitasHarian(): List<AktivitasItem>? {

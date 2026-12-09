@@ -621,13 +621,12 @@ fun PantauScreen(
     }
 }
 
-/* ---------------- PENGATURAN (profil, pembaruan, tentang) ---------------- */
+/* ---------------- PENGATURAN (pengingat, pembaruan, tentang) ---------------- */
 
 @Composable
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> Unit = {}, pengingatJam: Int = 420, onPengingatJamChange: (Int) -> Unit = {}, pengingatH1: Boolean = false, onPengingatH1Change: (Boolean) -> Unit = {}) {
+fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> Unit = {}, pengingatJam: Int = 420, onPengingatJamChange: (Int) -> Unit = {}, pengingatH1: Boolean = false, onPengingatH1Change: (Boolean) -> Unit = {}) {
     val context = LocalContext.current
-    var namaEdit by remember(nama) { mutableStateOf(nama) }
     var statusUpdate by remember { mutableStateOf("belum") } // belum | memeriksa | terbaru | ada | gagal
     var infoUpdate by remember { mutableStateOf<InfoUpdate?>(null) }
     var pesanUpdate by remember { mutableStateOf("") }
@@ -638,24 +637,9 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
-            JudulHalaman("Pengaturan", "Profil, pembaruan aplikasi & tentang Auto Dosing Agro Technology")
+            JudulHalaman("Pengaturan", "Pengingat pupuk, pembaruan aplikasi & tentang dosis")
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
-                Kartu(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(20.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            FaIcon(Fa.USER, size = 15.sp, color = Biru)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Profil", fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                        }
-                        Spacer(Modifier.height(10.dp))
-                        Field("Nama kamu (tampil di Beranda)", namaEdit, { namaEdit = it }, hint = "contoh: Rizki")
-                        Spacer(Modifier.height(8.dp))
-                        Button(onClick = { onSimpanNama(namaEdit.trim()) },
-                            colors = ButtonDefaults.buttonColors(containerColor = Biru),
-                            shape = RoundedCornerShape(14.dp)) { Text("Simpan Nama", fontSize = 13.sp) }
-                    }
-                }
 
                 Kartu(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp)) {
@@ -751,25 +735,6 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
                                     colors = SwitchDefaults.colors(checkedTrackColor = Biru)
                                 )
                             }
-                        }
-                        Spacer(Modifier.height(8.dp))
-                        Button(
-                            onClick = {
-                                if (!izinNotif && android.os.Build.VERSION.SDK_INT >= 33) {
-                                    mintaIzin.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                                } else {
-                                    PengingatPupuk.tesNotifikasi(context)
-                                    android.widget.Toast.makeText(context,
-                                        "Notifikasi tes terkirim — periksa panel notifikasi HP kamu",
-                                        android.widget.Toast.LENGTH_LONG).show()
-                                }
-                            },
-                            shape = RoundedCornerShape(14.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Biru)
-                        ) {
-                            FaIcon(Fa.BELL, size = 13.sp, color = Color.White)
-                            Spacer(Modifier.width(8.dp))
-                            Text("Tes Notifikasi", fontSize = 13.sp)
                         }
                         if (pengingatAktif && !izinNotif) {
                             Spacer(Modifier.height(6.dp))
@@ -890,10 +855,6 @@ fun InfoScreen(nama: String, onSimpanNama: (String) -> Unit, pengingatAktif: Boo
                     }
                 }
 
-                Text("Auto Dosing Agro Technology v${BuildConfig.VERSION_NAME} • Ikon UI: Font Awesome Free 6.5.2 (CC BY 4.0); ikon tanaman: set IconOven (MIT) — keduanya dibundel lokal. Data tanaman tersimpan lokal di HP.",
-                    fontSize = 11.sp, color = TeksAbu)
-                Text("Kredit foto tanaman (Wikimedia Commons / Flickr, dipotong persegi): Padi — kontributor Wikimedia Commons (CC BY-SA 4.0); Jagung — theilr (CC BY-SA); Kedelai — United Soybean Board (CC BY); Cabai Merah — Johnnybam (CC BY-SA 4.0); Cabai Rawit — Prathvi Acharya (CC BY-SA 4.0); Tomat — Steffen Bauer / saatpilot.de (CC BY 4.0); Bawang Merah — Evan-Amos (CC BY-SA 3.0); Mentimun — OakleyOriginals (CC BY); Paria — SarKaLay (CC BY-SA 4.0); Labu Madu — Geo Lightspeed7 (CC BY-SA 4.0); Semangka — Fred Hsu (CC BY-SA 3.0); Melon — kontributor Wikimedia Commons (CC BY 4.0); Sawi — Krish Dulal (CC BY-SA 3.0). Foto OPT (hama): Slimguy, Wee Hong, Shipher Wu & Gee-way Lin, Coentor, Donald Groth (LSU AgCenter), Carlos Gonzalez, DannykhorskhiLXII, Desmanthus4food, Astuary, FBenjr123, Crisco 1492, Md.Farhan Nabil, Jeevan Jose, Jesse Rorabaugh, Stephen Ausmus, Kembangraps (Wikimedia Commons, CC BY/BY-SA/CC0/Public domain).",
-                    fontSize = 10.sp, color = TeksAbu)
                 Spacer(Modifier.height(12.dp))
             }
         }

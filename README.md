@@ -33,6 +33,17 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.27.1
+
+Rilis: 9 Desember 2026
+
+### Perubahan
+- Kartu Profil di Pengaturan dihapus (nama pengguna tidak lagi dipakai);
+  subjudul header Beranda kembali ke tagline saja.
+- Teks footer di bawah kartu Tentang Dosis (baris versi/ikon dan kredit
+  foto) dihapus dari aplikasi; kredit foto tetap tercantum di README ini.
+- Tombol Tes Notifikasi di kartu Pengingat Pupuk dihapus.
+
 ## v1.27.0
 
 Rilis: 9 Desember 2026

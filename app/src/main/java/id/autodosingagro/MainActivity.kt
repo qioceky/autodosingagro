@@ -134,7 +134,6 @@ fun App() {
     )) }
     LaunchedEffect(tanamanSaya, pengingatAktif, pengingatJam, pengingatH1) { PengingatPupuk.jadwalkanUlang(context) }
     var layar by rememberSaveable { mutableStateOf<String?>(null) }
-    var nama by remember { mutableStateOf(store.namaPengguna()) }
 
     fun simpanTanaman(list: List<TanamanSaya>) { tanamanSaya = list; store.saveTanamanSaya(list) }
     fun simpanLog(list: List<LogTumbuh>) { logs = list; store.saveLog(list) }
@@ -187,7 +186,7 @@ fun App() {
                         }
                     )
                     tab == Tab.BERANDA -> BerandaScreen(
-                        nama = nama, tanamanSaya = tanamanSaya, logs = logs,
+                        tanamanSaya = tanamanSaya, logs = logs,
                         aktifitas = aktifitas,
                         onAktifitasChange = { aktifitas = it; store.simpanAktifitasHarian(it) },
                         onMenu = { t -> tab = t },
@@ -210,7 +209,6 @@ fun App() {
                         onHapusLog = { id -> simpanLog(logs.filterNot { l -> l.id == id }) }
                     )
                     tab == Tab.INFO -> InfoScreen(
-                        nama = nama, onSimpanNama = { nama = it; store.simpanNama(it) },
                         pengingatAktif = pengingatAktif,
                         onPengingatChange = { aktif -> pengingatAktif = aktif; store.setPengingatAktif(aktif) },
                         pengingatJam = pengingatJam,
@@ -291,7 +289,7 @@ fun LingkaranProgres(persen: Float, ukuran: Int, tebal: Float, warna: Color = Hi
 
 @Composable
 fun BerandaScreen(
-    nama: String, tanamanSaya: List<TanamanSaya>, logs: List<LogTumbuh>,
+    tanamanSaya: List<TanamanSaya>, logs: List<LogTumbuh>,
     aktifitas: List<AktivitasItem>, onAktifitasChange: (List<AktivitasItem>) -> Unit,
     onMenu: (Tab) -> Unit, onLayar: (String) -> Unit,
     onDetail: (String) -> Unit, onPantau: () -> Unit
@@ -316,9 +314,7 @@ fun BerandaScreen(
                     Column(Modifier.weight(1f)) {
                         Text("Auto Dosing Agro Technology", color = Color.White,
                             fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                        Text(
-                            if (nama.isNotBlank()) "Halo, $nama — pantau pertumbuhan & hitung dosis pupuk"
-                            else "Pantau pertumbuhan & hitung dosis pupuk",
+                        Text("Pantau pertumbuhan & hitung dosis pupuk",
                             color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp)
                     }
                     FaIcon(Fa.BELL, size = 19.sp, color = Color.White,
