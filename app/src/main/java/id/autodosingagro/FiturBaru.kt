@@ -706,13 +706,6 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
         }
         item { Spacer(Modifier.height(16.dp)) }
     }
-    if (konfirmasiHapus) {
-        DialogHapus("Hapus Riwayat?",
-            "Seluruh riwayat notifikasi akan dihapus.",
-            onBatal = { konfirmasiHapus = false },
-            onHapus = { store.hapusRiwayatNotif(); daftar = emptyList(); konfirmasiHapus = false })
-    }
-}
 
 /* ---------------- KARTU CUACA (BERANDA) ---------------- */
 
