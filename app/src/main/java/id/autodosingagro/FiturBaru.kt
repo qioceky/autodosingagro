@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,7 +46,7 @@ fun KepalaLayar(judul: String, sub: String, onBack: () -> Unit) {
     }
 }
 
-fun formatRp(n: Long): String = "Rp " + "%,d".format(n).replace(',', '.')
+fun formatRp(n: Long): String = "Rp " + String.format(LocaleID, "%,d", n)
 
 /* ---------------- DIAGNOSA GEJALA ---------------- */
 
@@ -56,7 +57,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
     val kamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp ->
         if (bmp != null) fotoScan = bmp
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { KepalaLayar("Diagnosis Tanaman", "Foto tanaman yang rusak, lalu cocokkan gejalanya di bawah — tampil kemungkinan penyebab & tindakannya", onBack) }
         item {
             Column(Modifier.padding(horizontal = 18.dp)) {
@@ -83,7 +84,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
             val aktif = pilih?.nama == g.nama
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp)
                 .clickable { pilih = if (aktif) null else g }) {
-                Column(Modifier.padding(13.dp)) {
+                Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         FaIcon(g.ikon, size = 17.sp, color = Biru)
                         Spacer(Modifier.width(10.dp))
@@ -103,7 +104,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
             }
         }
         item {
-            Text("Diagnosa ini berbasis gejala umum untuk bahan belajar ATPH — untuk kepastian di lapangan, cocokkan dengan pengamatan langsung & konsultasikan ke guru/penyuluh.",
+            Text("Diagnosis ini berbasis gejala umum untuk bahan belajar ATPH — untuk kepastian di lapangan, cocokkan dengan pengamatan langsung & konsultasikan ke guru/penyuluh.",
                 fontSize = 11.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
         }
     }
@@ -115,7 +116,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
 fun KalenderScreen(onBack: () -> Unit) {
     val namaBulan = listOf("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
     var bulan by remember { mutableStateOf(LocalDate.now().monthValue) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             KepalaLayar("Kalender Tanam", "Tanaman yang cocok mulai ditanam per bulan & musimnya", onBack)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -134,7 +135,7 @@ fun KalenderScreen(onBack: () -> Unit) {
             val info = KalenderDB.data[t.id]
             val cocok = if (info == null) true else info.second.contains(bulan)
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp)) {
-                Row(Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     TanamanIcon(t, size = 28.dp, color = if (cocok) Biru else TeksAbu)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
@@ -163,11 +164,12 @@ fun UsahaScreen(
     onTambah: (Transaksi) -> Unit, onHapus: (Long) -> Unit, onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    var petakId by remember { mutableStateOf(tanamanSaya.firstOrNull()?.id) }
-    var jenis by remember { mutableStateOf("Biaya") }
-    var keterangan by remember { mutableStateOf("") }
-    var nominal by remember { mutableStateOf("") }
-    var hasilKg by remember { mutableStateOf("") }
+    var petakId by rememberSaveable { mutableStateOf(tanamanSaya.firstOrNull()?.id) }
+    var jenis by rememberSaveable { mutableStateOf("Biaya") }
+    var keterangan by rememberSaveable { mutableStateOf("") }
+    var nominal by rememberSaveable { mutableStateOf("") }
+    var hasilKg by rememberSaveable { mutableStateOf("") }
+    var hapusTrx by remember { mutableStateOf<Transaksi?>(null) }
     var pesan by remember { mutableStateOf("") }
 
     val petak = tanamanSaya.firstOrNull { it.id == petakId } ?: tanamanSaya.firstOrNull()
@@ -177,11 +179,14 @@ fun UsahaScreen(
     val totalKg = trxPetak.filter { it.jenis == "Panen" }.sumOf { it.hasilKg }
     val laba = totalPanenRp - totalBiaya
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { KepalaLayar("Usaha Tani", "Catat biaya & hasil panen per petak — laba/rugi dihitung otomatis", onBack) }
         if (tanamanSaya.isEmpty()) {
-            item { Text("Belum ada tanaman. Tambahkan dulu tanamanmu di menu Pantau, baru catat biaya & panennya di sini.",
-                color = TeksAbu, modifier = Modifier.padding(horizontal = 18.dp)) }
+            item {
+                Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                    Kosong(Fa.WALLET, "Belum ada tanaman dipantau — tambahkan dulu tanamanmu di menu Pantau, baru catat biaya & panennya di sini.")
+                }
+            }
         } else {
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -196,35 +201,35 @@ fun UsahaScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.WALLET, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
-                            Text("Ringkasan ${petak?.label ?: ""}", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Ringkasan ${petak?.label ?: ""}", fontWeight = FontWeight.Bold, fontSize = 17.sp)
                         }
                         Spacer(Modifier.height(8.dp))
                         Text("Total biaya: ${formatRp(totalBiaya)}", fontSize = 13.sp)
-                        Text("Total hasil panen: ${formatRp(totalPanenRp)} (${"%.1f".format(totalKg)} kg)", fontSize = 13.sp)
+                        Text("Total hasil panen: ${formatRp(totalPanenRp)} (${totalKg.fmtID(1)} kg)", fontSize = 13.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            FaIcon(Fa.TREND, size = 13.sp, color = if (laba >= 0) Hijau else Color(0xFFB3261E))
+                            FaIcon(Fa.TREND, size = 13.sp, color = if (laba >= 0) Hijau else Merah)
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 (if (laba >= 0) "Laba: " else "Rugi: ") + formatRp(kotlin.math.abs(laba)),
                                 fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                                color = if (laba >= 0) Color(0xFF14532D) else Color(0xFFB3261E)
+                                color = if (laba >= 0) HijauGelap else Merah
                             )
                         }
                         Spacer(Modifier.height(10.dp))
                         OutlinedButton(onClick = {
                             val t = petak?.let { TanamanDB.byId(it.tanamanId) }
                             val teks = buildString {
-                                append("REKAP — Auto Dosing Agro\n")
+                                append("REKAP — Auto Dosing Agro Technology\n")
                                 append("Petak: ${petak?.label} (${t?.nama})\n")
                                 append("Umur: ${petak?.hst()} HST • Fase: ${t?.fasePada(petak?.hst() ?: 0)?.nama ?: "-"}\n")
                                 append("Total biaya: ${formatRp(totalBiaya)}\n")
-                                append("Hasil panen: ${"%.1f".format(totalKg)} kg = ${formatRp(totalPanenRp)}\n")
+                                append("Hasil panen: ${totalKg.fmtID(1)} kg = ${formatRp(totalPanenRp)}\n")
                                 append((if (laba >= 0) "Laba: " else "Rugi: ") + formatRp(kotlin.math.abs(laba)))
                             }
                             val intent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"; putExtra(Intent.EXTRA_TEXT, teks)
                             }
-                            try { context.startActivity(Intent.createChooser(intent, "Bagikan rekap")) } catch (e: Exception) { }
+                            try { context.startActivity(Intent.createChooser(intent, "Bagikan Rekap")) } catch (e: Exception) { }
                         }, shape = RoundedCornerShape(14.dp)) {
                             FaIcon(Fa.SHARE, size = 13.sp, color = Biru)
                             Spacer(Modifier.width(7.dp))
@@ -233,7 +238,7 @@ fun UsahaScreen(
                     }
                 }
                 Spacer(Modifier.height(14.dp))
-                Text("Tambah Catatan", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
+                Text("Tambah Catatan", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                     modifier = Modifier.padding(horizontal = 18.dp))
                 Spacer(Modifier.height(8.dp))
                 Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -241,20 +246,20 @@ fun UsahaScreen(
                         ChipPilih("Biaya", jenis == "Biaya", Fa.WALLET) { jenis = "Biaya" }
                         ChipPilih("Panen", jenis == "Panen", Fa.COINS) { jenis = "Panen" }
                     }
-                    Field(if (jenis == "Biaya") "Keterangan biaya (mis. Beli NPK 10 kg)" else "Keterangan panen (mis. Panen ke-3 cabai)",
+                    Field(if (jenis == "Biaya") "Keterangan biaya (misalnya Beli NPK 10 kg)" else "Keterangan panen (misalnya Panen ke-3 cabai)",
                         keterangan, { keterangan = it })
                     Field("Nominal (Rp)", nominal, { nominal = it }, angka = true, hint = "contoh: 150000")
                     if (jenis == "Panen") Field("Hasil panen (kg)", hasilKg, { hasilKg = it }, angka = true, hint = "contoh: 25")
-                    if (pesan.isNotBlank()) Text(pesan, color = Color(0xFFB3261E), fontSize = 13.sp)
+                    if (pesan.isNotBlank()) Text(pesan, color = Merah, fontSize = 13.sp)
                     Button(onClick = {
                         val nom = nominal.replace(".", "").replace(",", "").toLongOrNull()
                         when {
                             petak == null -> pesan = "Pilih petak dulu."
                             keterangan.isBlank() -> pesan = "Isi keterangan dulu."
-                            nom == null || nom <= 0 -> pesan = "Nominal tidak valid — isi angka rupiah, mis. 150000."
+                            nom == null || nom <= 0 -> pesan = "Nominal tidak valid — isi angka rupiah, misalnya 150000."
                             else -> {
                                 onTambah(Transaksi(System.currentTimeMillis(), petak.id, LocalDate.now(), jenis,
-                                    keterangan.trim(), nom, if (jenis == "Panen") hasilKg.toDoubleOrNull() ?: 0.0 else 0.0))
+                                    keterangan.trim(), nom, if (jenis == "Panen") (hasilKg.toDoubleID() ?: 0.0).coerceAtLeast(0.0) else 0.0))
                                 keterangan = ""; nominal = ""; hasilKg = ""; pesan = ""
                             }
                         }
@@ -263,33 +268,39 @@ fun UsahaScreen(
                         shape = RoundedCornerShape(14.dp)) { Text("Simpan Catatan", fontWeight = FontWeight.Bold) }
                 }
                 Spacer(Modifier.height(12.dp))
-                Text("Riwayat ${petak?.label ?: ""}", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
+                Text("Riwayat ${petak?.label ?: ""}", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                     modifier = Modifier.padding(horizontal = 18.dp))
                 Spacer(Modifier.height(6.dp))
             }
             items(trxPetak) { tr ->
                 Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp)) {
-                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         FaIcon(if (tr.jenis == "Panen") Fa.COINS else Fa.WALLET, size = 15.sp,
                             color = if (tr.jenis == "Panen") Hijau else Biru)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(tr.keterangan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             Text("${tr.tanggal.format(fmtTanggal)} • ${tr.jenis}" +
-                                (if (tr.jenis == "Panen" && tr.hasilKg > 0) " • ${tr.hasilKg} kg" else ""),
+                                (if (tr.jenis == "Panen" && tr.hasilKg > 0) " • ${tr.hasilKg.fmtID(1)} kg" else ""),
                                 fontSize = 11.sp, color = TeksAbu)
                         }
                         Text((if (tr.jenis == "Panen") "+ " else "− ") + formatRp(tr.nominal),
                             fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                            color = if (tr.jenis == "Panen") Color(0xFF14532D) else TeksGelap)
+                            color = if (tr.jenis == "Panen") HijauGelap else TeksGelap)
                         Spacer(Modifier.width(8.dp))
                         FaIcon(Fa.TRASH, size = 13.sp, color = TeksAbu,
-                            modifier = Modifier.clickable { onHapus(tr.id) })
+                            modifier = Modifier.clickable { hapusTrx = tr })
                     }
                 }
             }
             item { Spacer(Modifier.height(16.dp)) }
         }
+    }
+    hapusTrx?.let { tr ->
+        DialogHapus("Hapus Catatan?",
+            "\"${tr.keterangan}\" (${formatRp(tr.nominal)}) akan dihapus dari riwayat usaha tani.",
+            onBatal = { hapusTrx = null },
+            onHapus = { onHapus(tr.id); hapusTrx = null })
     }
 }
 
@@ -326,16 +337,44 @@ fun GrafikTinggi(logs: List<LogTumbuh>) {
             }
             titik.forEach { drawCircle(color = Hijau, radius = 6f, center = it) }
         }
-        Text("Tertinggi ${maxT} cm • terendah ${minT} cm • naik ${"%.1f".format(naik)} cm dalam $hari hari (±${"%.2f".format(naik / hari)} cm/hari)",
+        Text("Tertinggi ${maxT.fmtID(1)} cm • terendah ${minT.fmtID(1)} cm • naik ${naik.fmtID(1)} cm dalam $hari hari (±${(naik / hari).fmtID(2)} cm/hari)",
             fontSize = 11.sp, color = TeksAbu)
     }
 }
 
+/** Baca foto dari galeri dengan downsample (hemat memori) + rotasi EXIF. */
+fun bacaFotoKecil(context: Context, uri: Uri, maksSisi: Int = 1024): Bitmap? {
+    return try {
+        val batas = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, batas) }
+        var sampel = 1
+        while (maxOf(batas.outWidth, batas.outHeight) / (sampel * 2) >= maksSisi) sampel *= 2
+        val opsi = BitmapFactory.Options().apply { inSampleSize = sampel }
+        var bmp = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opsi) }
+            ?: return null
+        val exif = try {
+            context.contentResolver.openInputStream(uri)?.use {
+                android.media.ExifInterface(it).getAttributeInt(
+                    android.media.ExifInterface.TAG_ORIENTATION, android.media.ExifInterface.ORIENTATION_NORMAL)
+            } ?: android.media.ExifInterface.ORIENTATION_NORMAL
+        } catch (e: Exception) { android.media.ExifInterface.ORIENTATION_NORMAL }
+        val derajat = when (exif) {
+            android.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+            android.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+            android.media.ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+            else -> 0f
+        }
+        if (derajat != 0f) {
+            val matriks = android.graphics.Matrix().apply { postRotate(derajat) }
+            bmp = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, matriks, true)
+        }
+        bmp
+    } catch (e: Exception) { null }
+}
+
 fun simpanFotoDariUri(context: Context, uri: Uri): String? {
     return try {
-        val input = context.contentResolver.openInputStream(uri) ?: return null
-        val bmp = BitmapFactory.decodeStream(input); input.close()
-        if (bmp == null) return null
+        val bmp = bacaFotoKecil(context, uri) ?: return null
         val s = minOf(bmp.width, bmp.height)
         val crop = Bitmap.createBitmap(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s)
         val scaled = Bitmap.createScaledBitmap(crop, 512, 512, true)
@@ -350,14 +389,14 @@ fun simpanFotoDariUri(context: Context, uri: Uri): String? {
 
 @Composable
 fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
-    var nama by remember { mutableStateOf("") }
-    var latin by remember { mutableStateOf("") }
-    var kategori by remember { mutableStateOf("Sayuran") }
-    var panenMin by remember { mutableStateOf("") }
-    var panenMax by remember { mutableStateOf("") }
-    var jarak by remember { mutableStateOf("") }
-    var populasi by remember { mutableStateOf("") }
-    var deskripsi by remember { mutableStateOf("") }
+    var nama by rememberSaveable { mutableStateOf("") }
+    var latin by rememberSaveable { mutableStateOf("") }
+    var kategori by rememberSaveable { mutableStateOf("Sayuran") }
+    var panenMin by rememberSaveable { mutableStateOf("") }
+    var panenMax by rememberSaveable { mutableStateOf("") }
+    var jarak by rememberSaveable { mutableStateOf("") }
+    var populasi by rememberSaveable { mutableStateOf("") }
+    var deskripsi by rememberSaveable { mutableStateOf("") }
     var ikon by remember { mutableStateOf(R.drawable.ic_kedelai) }
     var fotoRes by remember { mutableStateOf(0) }
     var fotoUri by remember { mutableStateOf<Uri?>(null) }
@@ -372,9 +411,9 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
         R.drawable.ic_cabai_merah, R.drawable.ic_cabai_rawit, R.drawable.ic_tomat,
         R.drawable.ic_bawang_merah, R.drawable.ic_mentimun
     )
-    val pilihanKategori = listOf("Tanaman Pangan", "Sayuran", "Buah", "Umbi", "Rempah", "Lainnya")
+    val pilihanKategori = listOf("Tanaman Pangan", "Hortikultura", "Sayuran", "Buah", "Umbi", "Rempah", "Lainnya")
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             KepalaLayar("Tambah Tanaman Baru", "Tanaman buatanmu sendiri — muncul di Jenis Tanaman, Pantau, Kalkulator & Kalender", onBack)
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -415,11 +454,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                 }
                 val uriTerpilih = fotoUri
                 if (uriTerpilih != null) {
-                    val bmpPreview = remember(uriTerpilih) {
-                        try {
-                            context.contentResolver.openInputStream(uriTerpilih)?.use { BitmapFactory.decodeStream(it) }
-                        } catch (e: Exception) { null }
-                    }
+                    val bmpPreview = remember(uriTerpilih) { bacaFotoKecil(context, uriTerpilih, 512) }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (bmpPreview != null) {
                             Image(bitmap = bmpPreview.asImageBitmap(), contentDescription = "foto pilihan",
@@ -451,13 +486,16 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                 Field("Deskripsi singkat", deskripsi, { deskripsi = it }, hint = "catatan tentang tanaman ini")
                 Text("Fase pertumbuhan & jadwal pupuknya dibuat otomatis memakai pola umum (4 fase + pupuk dasar & 2 susulan) mengikuti umur panen yang kamu isi — dosisnya bisa kamu sesuaikan lagi lewat Kalkulator Dosis.",
                     fontSize = 12.sp, color = TeksAbu)
-                if (pesan.isNotBlank()) Text(pesan, color = Color(0xFFB3261E), fontSize = 13.sp)
+                if (pesan.isNotBlank()) Text(pesan, color = Merah, fontSize = 13.sp)
                 Button(onClick = {
                     val pMin = panenMin.toIntOrNull(); val pMax = panenMax.toIntOrNull()
+                    val pop = populasi.toIntOrNull()
                     when {
                         nama.isBlank() -> pesan = "Nama tanaman wajib diisi."
                         pMin == null || pMax == null || pMin <= 0 || pMax <= pMin ->
                             pesan = "Umur panen tidak valid — panen selesai harus lebih besar dari panen mulai (HST)."
+                        populasi.isNotBlank() && (pop == null || pop <= 0) ->
+                            pesan = "Populasi per hektar harus angka lebih dari 0, atau kosongkan bila tidak tahu."
                         else -> {
                             val m = pMax
                             val tanaman = Tanaman(
@@ -470,7 +508,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                                 fotoPath = fotoUri?.let { simpanFotoDariUri(context, it) } ?: "", 
                                 panenMin = pMin, panenMax = pMax,
                                 jarakTanam = jarak.trim().ifBlank { "-" },
-                                populasiPerHa = populasi.toIntOrNull() ?: 20000,
+                                populasiPerHa = pop ?: 20000,
                                 deskripsi = deskripsi.trim().ifBlank { "Tanaman kustom buatan pengguna." },
                                 fase = listOf(
                                     Fase("Persemaian & Awal Tanam", 0, (m * 0.15).toInt().coerceAtLeast(1),
@@ -532,7 +570,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
     val storeJadwal = remember { Store(ctxJadwal) }
     val jamTeks = "%02d.%02d".format(storeJadwal.pengingatJam() / 60, storeJadwal.pengingatJam() % 60)
     val h1Teks = if (storeJadwal.pengingatH1()) " + pengingat H-1" else "" 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             KepalaLayar("Jadwal Pupuk", "Semua jadwal pemupukan tanamanmu lengkap dengan tanggalnya", onBack)
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
@@ -541,12 +579,12 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(
-                            if (pengingatAktif) "Notifikasi pengingat AKTIF" else "Notifikasi pengingat MATI",
+                            if (pengingatAktif) "Notifikasi pengingat Aktif" else "Notifikasi pengingat Mati",
                             fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TeksGelap
                         )
                         Text(
                             if (pengingatAktif) "Kamu akan diingatkan jam $jamTeks di hari pemupukan$h1Teks. Atur di menu Pengaturan."
-                            else "Aktifkan saklar Pengingat Pupuk di menu Pengaturan agar diingatkan di hari pemupukan.",
+                            else "Aktifkan Pengingat Pupuk di menu Pengaturan agar diingatkan di hari pemupukan.",
                             fontSize = 12.sp, color = TeksAbu
                         )
                     }
@@ -584,7 +622,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.CHART, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
-                            Text("Ringkasan & Grafik Tanamanmu", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
+                            Text("Ringkasan & Grafik Tanamanmu", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
                         }
                         Spacer(Modifier.height(12.dp))
                         Row(Modifier.fillMaxWidth()) {
@@ -598,7 +636,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                         Spacer(Modifier.height(14.dp))
                         Text("Tanaman per tahap pertumbuhan", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = BiruKartu)
                         Spacer(Modifier.height(4.dp))
-                        BarisGrafik("Awal tumbuh", tahap[0], maksTahap, Hijau)
+                        BarisGrafik("Awal Tumbuh", tahap[0], maksTahap, Hijau)
                         BarisGrafik("Sedang tumbuh", tahap[1], maksTahap, Hijau)
                         BarisGrafik("Sudah besar", tahap[2], maksTahap, Biru)
                         BarisGrafik("Siap panen", tahap[3], maksTahap, Oranye)
@@ -615,8 +653,9 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
         }
         if (tanamanSaya.isEmpty()) {
             item {
-                Text("Belum ada tanaman dipantau. Tambahkan tanamanmu dulu di menu Pantau — jadwal pupuknya otomatis tampil di sini.",
-                    color = TeksAbu, modifier = Modifier.padding(horizontal = 18.dp))
+                Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                    Kosong(Fa.CALENDAR, "Belum ada tanaman dipantau — tambahkan tanamanmu dulu di menu Pantau, jadwal pupuknya otomatis tampil di sini.")
+                }
             }
         }
         items(tanamanSaya, key = { it.id }) { ts ->
@@ -640,7 +679,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                             Column(Modifier.weight(1f)) {
                                 Text("${app.label} — umur ${app.hst} HST", fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold, color = BiruKartu)
-                                Text(app.pupuk.joinToString { p -> "${p.nama} ${"%.0f".format(p.kgPerHa)} kg/ha" },
+                                Text(app.pupuk.joinToString { p -> "${p.nama} ${p.kgPerHa.fmtID(0)} kg/ha" },
                                     fontSize = 12.sp, color = TeksGelap)
                             }
                             Column(horizontalAlignment = Alignment.End) {
@@ -666,6 +705,12 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
             }
         }
         item { Spacer(Modifier.height(16.dp)) }
+    }
+    if (konfirmasiHapus) {
+        DialogHapus("Hapus Riwayat?",
+            "Seluruh riwayat notifikasi akan dihapus.",
+            onBatal = { konfirmasiHapus = false },
+            onHapus = { store.hapusRiwayatNotif(); daftar = emptyList(); konfirmasiHapus = false })
     }
 }
 
@@ -740,8 +785,8 @@ fun KartuCuaca() {
                     }
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("${"%.0f".format(c.suhu)}°C", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
-                        Text("$label • ${"%.0f".format(c.suhuMin)}°–${"%.0f".format(c.suhuMax)}°C hari ini",
+                        Text("${c.suhu.fmtID(0)}°C", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+                        Text("$label • ${c.suhuMin.fmtID(0)}°–${c.suhuMax.fmtID(0)}°C hari ini",
                             fontSize = 12.sp, color = TeksAbu)
                     }
                 }
@@ -753,7 +798,7 @@ fun KartuCuaca() {
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         FaIcon(Fa.WIND, size = 12.sp, color = Biru); Spacer(Modifier.width(5.dp))
-                        Text("Angin ${"%.0f".format(c.angin)} km/j", fontSize = 12.sp, color = TeksGelap)
+                        Text("Angin ${c.angin.fmtID(0)} km/jam", fontSize = 12.sp, color = TeksGelap)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         FaIcon(Fa.RAIN, size = 12.sp, color = Biru); Spacer(Modifier.width(5.dp))
@@ -815,18 +860,12 @@ fun KartuCuaca() {
 fun OptScreen(onBack: () -> Unit) {
     var filter by remember { mutableStateOf("Hama") }
     val daftar = OptDB.semua.filter { it.jenis == filter }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             KepalaLayar("Organisme Perusak Tanaman", "Hama & penyakit utama — gejala, pencegahan, dan pengendaliannya", onBack)
             Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Hama", "Penyakit").forEach { f ->
-                    Box(Modifier.clip(RoundedCornerShape(14.dp))
-                        .background(if (filter == f) Biru else BiruSangatMuda)
-                        .clickable { filter = f }.padding(horizontal = 14.dp, vertical = 8.dp)) {
-                        Text(f, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
-                            color = if (filter == f) Color.White else Biru)
-                    }
-                }
+                ChipPilih("Hama", filter == "Hama", Fa.BUG) { filter = "Hama" }
+                ChipPilih("Penyakit", filter == "Penyakit", Fa.SEEDLING) { filter = "Penyakit" }
             }
             Spacer(Modifier.height(10.dp))
         }
@@ -876,7 +915,7 @@ fun OptScreen(onBack: () -> Unit) {
         item {
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("Cara Melakukan Pengamatan Lapangan", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
+                    Text("Cara Melakukan Pengamatan Lapangan", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
                     Spacer(Modifier.height(6.dp))
                     listOf(
                         "Tentukan petak pengamatan yang mewakili kondisi lahan — jangan hanya memilih tanaman yang tampak rusak.",
@@ -888,18 +927,18 @@ fun OptScreen(onBack: () -> Unit) {
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             Text("${i + 1}.", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Biru)
                             Spacer(Modifier.width(7.dp))
-                            Text(l, fontSize = 12.sp, color = TeksGelap)
+                            Text(l, fontSize = 13.sp, color = TeksGelap)
                         }
                     }
                 }
             }
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("Keselamatan dalam Penggunaan Pestisida", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
+                    Text("Keselamatan dalam Penggunaan Pestisida", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
                     Spacer(Modifier.height(6.dp))
                     listOf(
                         "Gunakan hanya pestisida terdaftar & diizinkan untuk komoditas serta sasaran hama dimaksud.",
-                        "Baca & ikuti label: dosis, volume semprot, interval, jumlah aplikasi maksimum, kompatibilitas & masa pra-panen.",
+                        "Baca & ikuti label: dosis, volume semprot, interval, jumlah aplikasi maksimum, kompatibilitas & masa prapanen.",
                         "Pakai alat pelindung diri sesuai label; jangan makan, minum, atau merokok saat mencampur & menyemprot.",
                         "Hindari menyemprot saat angin kencang, hujan, sangat panas, atau saat lebah/penyerbuk aktif di bunga.",
                         "Jangan mencampur produk tanpa dasar rekomendasi; jangan buang sisa larutan/kemasan ke sungai, irigasi, atau sumber air.",
@@ -908,14 +947,14 @@ fun OptScreen(onBack: () -> Unit) {
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(l, fontSize = 12.sp, color = TeksGelap)
+                            Text(l, fontSize = 13.sp, color = TeksGelap)
                         }
                     }
                 }
             }
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("Cara Mencegah Penyakit Tanaman", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
+                    Text("Cara Mencegah Penyakit Tanaman", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
                     Spacer(Modifier.height(6.dp))
                     listOf(
                         "Benih sehat: pilih benih berkualitas & bebas patogen.",
@@ -930,7 +969,7 @@ fun OptScreen(onBack: () -> Unit) {
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(l, fontSize = 12.sp, color = TeksGelap)
+                            Text(l, fontSize = 13.sp, color = TeksGelap)
                         }
                     }
                     Spacer(Modifier.height(6.dp))
@@ -947,7 +986,7 @@ fun OptScreen(onBack: () -> Unit) {
 
 @Composable
 fun AlurScreen(onBack: () -> Unit) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item { KepalaLayar("Alur Budidaya", "Tahapan budidaya tanaman semusim: dari benih sampai pascapanen", onBack) }
         items(AlurDB.semua, key = { it.nama }) { t ->
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
@@ -967,7 +1006,7 @@ fun AlurScreen(onBack: () -> Unit) {
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(l, fontSize = 12.sp, color = TeksGelap)
+                            Text(l, fontSize = 13.sp, color = TeksGelap)
                         }
                     }
                 }
@@ -976,7 +1015,7 @@ fun AlurScreen(onBack: () -> Unit) {
         item {
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("Standar GAP (Good Agricultural Practices)", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
+                    Text("Standar GAP (Good Agricultural Practices)", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
                     Spacer(Modifier.height(4.dp))
                     Text("Pedoman praktik pertanian yang baik untuk produk yang aman, bermutu & berkelanjutan.", fontSize = 12.sp, color = TeksAbu)
                     Spacer(Modifier.height(6.dp))
@@ -990,14 +1029,14 @@ fun AlurScreen(onBack: () -> Unit) {
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(l, fontSize = 12.sp, color = TeksGelap)
+                            Text(l, fontSize = 13.sp, color = TeksGelap)
                         }
                     }
                 }
             }
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
                 Column(Modifier.padding(20.dp)) {
-                    Text("Peralatan Budidaya", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
+                    Text("Peralatan Budidaya", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
                     Spacer(Modifier.height(6.dp))
                     listOf(
                         "Cangkul — mengolah tanah", "Sekop — memindahkan tanah & pupuk", "Garu — meratakan tanah",
@@ -1008,7 +1047,7 @@ fun AlurScreen(onBack: () -> Unit) {
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(l, fontSize = 12.sp, color = TeksGelap)
+                            Text(l, fontSize = 13.sp, color = TeksGelap)
                         }
                     }
                 }
@@ -1025,21 +1064,23 @@ fun RiwayatNotifScreen(onBack: () -> Unit) {
     val ctx = LocalContext.current
     val store = remember { Store(ctx) }
     var daftar by remember { mutableStateOf(store.riwayatNotif()) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    var konfirmasiHapus by remember { mutableStateOf(false) }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             KepalaLayar("Riwayat Notifikasi", "Notifikasi pengingat pupuk yang pernah terkirim ke HP ini", onBack)
             if (daftar.isNotEmpty()) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.End) {
-                    Text("Hapus riwayat", fontSize = 13.sp, color = Color(0xFFB3261E), fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clickable { store.hapusRiwayatNotif(); daftar = emptyList() }.padding(6.dp))
+                    Text("Hapus Riwayat", fontSize = 13.sp, color = Merah, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable { konfirmasiHapus = true }.padding(6.dp))
                 }
             }
         }
         if (daftar.isEmpty()) {
             item {
-                Text("Belum ada notifikasi terkirim. Notifikasi pengingat pupuk yang masuk akan tercatat otomatis di sini.",
-                    color = TeksAbu, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
+                Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
+                    Kosong(Fa.BELL, "Belum ada notifikasi terkirim — notifikasi pengingat pupuk yang masuk akan tercatat otomatis di sini.")
+                }
             }
         }
         items(daftar, key = { it.waktu }) { r ->
@@ -1059,5 +1100,11 @@ fun RiwayatNotifScreen(onBack: () -> Unit) {
             }
         }
         item { Spacer(Modifier.height(16.dp)) }
+    }
+    if (konfirmasiHapus) {
+        DialogHapus("Hapus Riwayat?",
+            "Seluruh riwayat notifikasi akan dihapus.",
+            onBatal = { konfirmasiHapus = false },
+            onHapus = { store.hapusRiwayatNotif(); daftar = emptyList(); konfirmasiHapus = false })
     }
 }

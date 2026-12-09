@@ -4,6 +4,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import id.autodosingagro.R
+import java.util.Locale
+
+/** Locale Indonesia untuk format angka & tanggal (koma desimal, nama bulan Indonesia). */
+val LocaleID: Locale = Locale("in", "ID")
+
+/** Format desimal ala Indonesia, mis. 2,5. */
+fun Double.fmtID(desimal: Int): String = String.format(LocaleID, "%.${desimal}f", this)
+
+/** Baca angka dari input pengguna; menerima koma desimal Indonesia, mis. "2,5". */
+fun String.toDoubleID(): Double? {
+    val t = trim()
+    return if (t.contains(',')) t.replace(".", "").replace(',', '.').toDoubleOrNull()
+    else t.toDoubleOrNull()
+}
 
 /** Satu jenis pupuk dalam satu kali aplikasi. Dosis dalam kg per hektar. */
 data class Pupuk(val nama: String, val kgPerHa: Double)
@@ -42,9 +56,14 @@ data class Tanaman(
     val jadwal: List<AplikasiPupuk>
 ) {
     fun fasePada(hst: Int): Fase? = fase.firstOrNull { hst in it.hstMulai..it.hstSelesai }
-        ?: if (hst > panenMax) null else fase.lastOrNull()
+        ?: if (hst > panenMax) null
+        else fase.filter { it.hstMulai <= hst }.maxByOrNull { it.hstMulai } ?: fase.firstOrNull()
 
     fun aplikasiBerikutnya(hst: Int): AplikasiPupuk? = jadwal.firstOrNull { it.hst >= hst }
+
+    /** Aplikasi terakhir yang sudah lewat sebelum umur saat ini (bila ada). */
+    fun aplikasiTerlewat(hst: Int): AplikasiPupuk? =
+        jadwal.filter { it.hst < hst }.maxByOrNull { it.hst }
 
     fun aplikasiSaatIni(hst: Int): AplikasiPupuk? =
         jadwal.filter { it.hst <= hst }.maxByOrNull { it.hst } ?: jadwal.firstOrNull()
@@ -128,7 +147,7 @@ object TanamanDB {
             fase = listOf(
                 Fase("Vegetatif Awal", 0, 20, "Tanaman beradaptasi, tunas & daun baru tumbuh.", "Siram teratur, pasang ajir sejak dini."),
                 Fase("Vegetatif / Cabang", 21, 40, "Percabangan Y terbentuk, kuncup bunga muncul.", "Buang tunas air di bawah cabang Y (perempelan)."),
-                Fase("Berbunga & Berbuah", 41, 70, "Bunga mekar, buah hijau membesar.", "Kebutuhan K naik untuk kualitas buah, waspada trips & antraknosa."),
+                Fase("Berbunga & Berbuah", 41, 70, "Bunga mekar, buah hijau membesar.", "Kebutuhan K naik untuk kualitas buah, waspada thrips & antraknosa."),
                 Fase("Panen Bertahap", 71, 120, "Buah memerah, dipetik berkali-kali.", "Petik buah merah tiap 3–5 hari, lanjutkan NPK ringan tiap 2 minggu.")
             ),
             jadwal = listOf(
@@ -321,7 +340,7 @@ object PupukDB {
     // Jenis pupuk di Kalkulator Dosis — 6 jenis sesuai dokumen sistem (keputusan user 2026-11-26):
     // NPK, KCl, UREA, SP36, KNO3, MKP.
     val semua: List<PupukPilihan> = listOf(
-        PupukPilihan("NPK", 150.0, true, "Pupuk majemuk N-P-K seimbang, praktis untuk susulan — di jadwal tertulis sbg NPK 16-16-16.", faktorKocor = 0.67),
+        PupukPilihan("NPK", 150.0, true, "Pupuk majemuk N-P-K seimbang, praktis untuk susulan — di jadwal tertulis sebagai NPK 16-16-16.", faktorKocor = 0.67),
         PupukPilihan("KCl", 50.0, true, "Sumber K — untuk bunga, buah, umbi & ketahanan tanaman.", faktorKocor = 0.7),
         PupukPilihan("Urea", 100.0, true, "Sumber N utama untuk daun & pertumbuhan vegetatif. Kocor jangan sampai kena daun — bisa gosong.", faktorKocor = 0.8),
         PupukPilihan("SP-36", 100.0, false, "Sumber P untuk akar & awal pertumbuhan — sukar larut, berikan TABUR sebagai pupuk dasar, bukan kocor.", faktorKocor = 1.0),
@@ -343,13 +362,13 @@ fun formatDosis(kgPerHa: Double, luasM2: Double?, jumlahTanaman: Int?, populasiP
     val hasil = mutableListOf<String>()
     if (luasM2 != null && luasM2 > 0) {
         val kg = kgPerHa * luasM2 / 10000.0
-        hasil.add(if (kg >= 1.0) "%.2f kg".format(kg) else "%.0f gram".format(kg * 1000))
+        hasil.add(if (kg >= 1.0) "${kg.fmtID(2)} kg" else "${(kg * 1000).fmtID(0)} gram")
     }
     if (jumlahTanaman != null && jumlahTanaman > 0 && populasiPerHa > 0) {
         val gramPerTanaman = kgPerHa * 1000.0 / populasiPerHa
-        hasil.add("%.1f gram/tanaman".format(gramPerTanaman))
+        hasil.add("${gramPerTanaman.fmtID(1)} gram/tanaman")
     }
-    if (hasil.isEmpty()) return "%.0f kg/ha".format(kgPerHa)
+    if (hasil.isEmpty()) return "${kgPerHa.fmtID(0)} kg/ha"
     return hasil.joinToString("  •  ")
 }
 
@@ -459,7 +478,7 @@ object OptDB {
         Opt("Kutu Daun", "Hama", R.drawable.opt_kutu_daun, "Cabai, mentimun & sayuran",
             "Daun muda menggulung & keriting, tanaman kerdil, pucuk melemah; embun madu membuat daun lengket & ditumbuhi cendawan jelaga; beberapa spesies menularkan virus. Serangga kecil lunak berbentuk buah pir (hijau, kuning, atau kehitaman), berkoloni di pucuk & bawah daun, punya sepasang sifunkuli (tabung kecil) di belakang abdomen.",
             "Kendalikan gulma inang, hindari nitrogen berlebihan (pucuk terlalu lunak), lestarikan kumbang koksi, larva lalat bunga, lacewing & parasitoid.",
-            "Pantau pucuk & bawah daun (catat koloni, semut & musuh alami). Serangan ringan: pangkas bagian padat koloni atau semprot air terarah. Serangan berat: produk terdaftar sesuai komoditas & target, ikuti label serta masa pra-panen.",
+            "Pantau pucuk & bawah daun (catat koloni, semut & musuh alami). Serangan ringan: pangkas bagian padat koloni atau semprot air terarah. Serangan berat: produk terdaftar sesuai komoditas & target, ikuti label serta masa prapanen.",
             ilmiah = "Aphis gossypii (kutu daun kapas/melon)",
             catatan = "Semut sering melindungi kutu daun karena embun madunya — keberadaan semut petunjuk untuk memeriksa koloni."),
         Opt("Kutu Kebul", "Hama", R.drawable.opt_kutu_kebul, "Cabai, tomat, kedelai & hortikultura",
@@ -499,7 +518,7 @@ object OptDB {
             "Gunakan varietas padi tahan blas; pupuk nitrogen secara berimbang; kelola air sawah dengan baik; lakukan pengamatan rutin.",
             "Gunakan fungisida sesuai rekomendasi jika diperlukan.",
             ilmiah = "Penyebab: Jamur Magnaporthe oryzae"),
-        Opt("Rebah Semai (Damping-off)", "Penyakit", R.drawable.opt_rebah_semai, "Bibit sayuran & hortikultura",
+        Opt("Rebah Semai (Damping-off)", "Penyakit", R.drawable.opt_rebah_semai, "Bibit Sayuran & Hortikultura",
             "Menyerang sebelum atau sesudah kecambah muncul: batang pangkal bibit membusuk dan akhirnya rebah. Batang pangkal menyempit berwarna coklat/hitam; bibit tiba-tiba roboh meski sebelumnya tampak sehat; permukaan tanah berjamur/berbau lembap busuk; kecambah gagal muncul karena busuk sebelum menembus permukaan tanah. Jamur penyebabnya hidup di tanah, sisa tanaman, atau air yang tergenang.",
             "Media semai steril (cocopeat, sekam bakar, tanah dikukus); drainase baik & hindari genangan; penyiraman secukupnya; beri jarak antar bibit; benih berkualitas & tidak kadaluarsa; jaga kebersihan tray, alat & lingkungan persemaian.",
             "Semprotkan fungisida hayati seperti Trichoderma harzianum untuk menekan jamur patogen.",
@@ -576,7 +595,7 @@ object AlurDB {
                 "Pemasangan ajir/lanjaran: penyangga agar batang tidak mudah roboh & membantu mengatur pertumbuhan."
             )),
         TahapBudidaya("7. Pengendalian OPT", R.drawable.alur_kendali_opt,
-            "Mengendalikan hama (ulat, kutu daun, trips, lalat buah), penyakit (antraknosa, layu fusarium, embun tepung) & gulma dengan prinsip Pengendalian Hama Terpadu (PHT).",
+            "Mengendalikan hama (ulat, kutu daun, thrips, lalat buah), penyakit (antraknosa, layu fusarium, embun tepung) & gulma dengan prinsip Pengendalian Hama Terpadu (PHT).",
             listOf(
                 "Mekanis: ambil/buang hama & bagian tanaman sakit. Kultur teknis: rotasi, sanitasi, atur jarak tanam.",
                 "Biologis: musuh alami/agens hayati. Fisik: perangkap atau penghalang.",

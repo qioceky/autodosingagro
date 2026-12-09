@@ -38,14 +38,16 @@ data class Transaksi(
     val hasilKg: Double         // khusus Panen, 0 bila Biaya
 )
 
-class Store(context: Context) {
+data class AktivitasItem(val teks: String, val centang: Boolean = false)
+
+class Store(private val context: Context) {
     private val prefs = context.getSharedPreferences("autodosing", Context.MODE_PRIVATE)
 
     fun loadTanamanSaya(): List<TanamanSaya> {
         val raw = prefs.getString("tanaman_saya", null) ?: return emptyList()
         return try {
             val arr = JSONArray(raw)
-            (0 until arr.length()).map { i ->
+            (0 until arr.length()).mapNotNull { i -> try {
                 val o = arr.getJSONObject(i)
                 TanamanSaya(
                     id = o.getLong("id"),
@@ -55,7 +57,7 @@ class Store(context: Context) {
                     luasM2 = o.optDouble("luasM2", 0.0),
                     jumlahTanaman = o.optInt("jumlahTanaman", 0)
                 )
-            }
+            } catch (e: Exception) { null } }
         } catch (e: Exception) { emptyList() }
     }
 
@@ -75,7 +77,7 @@ class Store(context: Context) {
         val raw = prefs.getString("log_tumbuh", null) ?: return emptyList()
         return try {
             val arr = JSONArray(raw)
-            (0 until arr.length()).map { i ->
+            (0 until arr.length()).mapNotNull { i -> try {
                 val o = arr.getJSONObject(i)
                 LogTumbuh(
                     id = o.getLong("id"),
@@ -86,7 +88,7 @@ class Store(context: Context) {
                     kondisi = o.optString("kondisi", "Sehat"),
                     catatan = o.optString("catatan", "")
                 )
-            }
+            } catch (e: Exception) { null } }
         } catch (e: Exception) { emptyList() }
     }
 
@@ -106,7 +108,7 @@ class Store(context: Context) {
         val raw = prefs.getString("transaksi", null) ?: return emptyList()
         return try {
             val arr = JSONArray(raw)
-            (0 until arr.length()).map { i ->
+            (0 until arr.length()).mapNotNull { i -> try {
                 val o = arr.getJSONObject(i)
                 Transaksi(
                     id = o.getLong("id"),
@@ -117,7 +119,7 @@ class Store(context: Context) {
                     nominal = o.optLong("nominal", 0),
                     hasilKg = o.optDouble("hasilKg", 0.0)
                 )
-            }
+            } catch (e: Exception) { null } }
         } catch (e: Exception) { emptyList() }
     }
 
@@ -137,7 +139,7 @@ class Store(context: Context) {
         val raw = prefs.getString("tanaman_kustom", null) ?: return emptyList()
         return try {
             val arr = JSONArray(raw)
-            (0 until arr.length()).map { i ->
+            (0 until arr.length()).mapNotNull { i -> try {
                 val o = arr.getJSONObject(i)
                 val faseArr = o.getJSONArray("fase")
                 val fase = (0 until faseArr.length()).map { j ->
@@ -158,13 +160,14 @@ class Store(context: Context) {
                 Tanaman(
                     id = o.getString("id"), nama = o.getString("nama"),
                     latin = o.optString("latin", ""), kategori = o.optString("kategori", "Tanaman Kustom"),
-                    ikon = o.optInt("ikon", R.drawable.ic_kedelai), foto = o.optInt("foto", 0),
+                    ikon = idDariNama(o.optString("ikonNama"), o.optInt("ikon", 0), R.drawable.ic_kedelai),
+                    foto = idDariNama(o.optString("fotoNama"), o.optInt("foto", 0), 0),
                     fotoPath = o.optString("fotoPath", ""),
                     panenMin = o.optInt("panenMin", 60), panenMax = o.optInt("panenMax", 90),
                     jarakTanam = o.optString("jarak", "-"), populasiPerHa = o.optInt("populasi", 20000),
                     deskripsi = o.optString("deskripsi", ""), fase = fase, jadwal = jadwal
                 )
-            }
+            } catch (e: Exception) { null } }
         } catch (e: Exception) { emptyList() }
     }
 
@@ -173,7 +176,8 @@ class Store(context: Context) {
         list.forEach { t ->
             arr.put(JSONObject().apply {
                 put("id", t.id); put("nama", t.nama); put("latin", t.latin); put("kategori", t.kategori)
-                put("ikon", t.ikon); put("foto", t.foto); put("fotoPath", t.fotoPath); put("panenMin", t.panenMin); put("panenMax", t.panenMax)
+                put("ikonNama", namaDariId(t.ikon)); put("fotoNama", namaDariId(t.foto))
+                put("fotoPath", t.fotoPath); put("panenMin", t.panenMin); put("panenMax", t.panenMax)
                 put("jarak", t.jarakTanam); put("populasi", t.populasiPerHa); put("deskripsi", t.deskripsi)
                 val fa = JSONArray(); t.fase.forEach { f -> fa.put(JSONObject().apply {
                     put("nama", f.nama); put("mulai", f.hstMulai); put("selesai", f.hstSelesai)
@@ -244,17 +248,51 @@ class Store(context: Context) {
     fun namaPengguna(): String = prefs.getString("nama", "") ?: ""
     fun simpanNama(nama: String) { prefs.edit().putString("nama", nama).apply() }
 
-    /** Aktifitas harian custom (catatan pengguna). null = belum pernah diatur. */
-    fun aktifitasHarian(): List<String>? {
+    /** Aktivitas harian custom (catatan pengguna + centang). null = belum pernah diatur. */
+    fun aktifitasHarian(): List<AktivitasItem>? {
         val raw = prefs.getString("aktifitas_harian", null) ?: return null
         return try {
             val arr = org.json.JSONArray(raw)
-            List(arr.length()) { arr.getString(it) }
+            (0 until arr.length()).mapNotNull { i -> try {
+                val o = arr.optJSONObject(i)
+                if (o != null) AktivitasItem(o.getString("teks"), o.optBoolean("centang", false))
+                else AktivitasItem(arr.getString(i), false) // format lama: string polos
+            } catch (e: Exception) { null } }
         } catch (e: Exception) { null }
     }
-    fun simpanAktifitasHarian(list: List<String>) {
+    fun simpanAktifitasHarian(list: List<AktivitasItem>) {
         val arr = org.json.JSONArray()
-        list.forEach { arr.put(it) }
+        list.forEach { arr.put(org.json.JSONObject().apply { put("teks", it.teks); put("centang", it.centang) }) }
         prefs.edit().putString("aktifitas_harian", arr.toString()).apply()
+    }
+
+    // Nama resource drawable (stabil antar versi, tidak seperti ID mentah)
+    private fun namaDariId(id: Int): String = try {
+        if (id == 0) "" else context.resources.getResourceEntryName(id)
+    } catch (e: Exception) { "" }
+    private fun idDariNama(nama: String, idLama: Int, bawaan: Int): Int {
+        if (nama.isNotBlank()) {
+            val id = context.resources.getIdentifier(nama, "drawable", context.packageName)
+            if (id != 0) return id
+        }
+        // data lama menyimpan ID mentah: pakai hanya bila masih valid
+        if (idLama != 0) {
+            val valid = try { context.resources.getResourceTypeName(idLama) == "drawable" } catch (e: Exception) { false }
+            if (valid) return idLama
+        }
+        return bawaan
+    }
+
+    /** Penanda notifikasi pengingat yang sudah terkirim (anti berulang di hari yang sama). */
+    fun sudahNotif(kunci: String): Boolean =
+        prefs.getStringSet("notif_terkirim", emptySet())?.contains(kunci) == true
+    fun tandaiNotif(kunci: String) {
+        val set = (prefs.getStringSet("notif_terkirim", emptySet()) ?: emptySet()).toMutableSet()
+        set.add(kunci)
+        // buang penanda lama (bukan hari ini / kemarin) agar tidak menumpuk
+        val hariIni = LocalDate.now().toString()
+        val kemarin = LocalDate.now().minusDays(1).toString()
+        set.retainAll { it.endsWith(hariIni) || it.endsWith(kemarin) }
+        prefs.edit().putStringSet("notif_terkirim", set).apply()
     }
 }

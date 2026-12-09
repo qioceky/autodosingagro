@@ -70,7 +70,7 @@ object UpdateChecker {
                 } else null
                 main.post { cb(hasil, null) }
             } catch (e: Exception) {
-                main.post { cb(null, "Gagal memeriksa pembaruan — cek koneksi internet lalu coba lagi. (${e.message ?: "jaringan"})") }
+                main.post { cb(null, "Gagal memeriksa pembaruan — periksa koneksi internet lalu coba lagi.") }
             }
         }.start()
     }

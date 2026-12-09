@@ -78,11 +78,17 @@ object PengingatPupuk {
             var waktu = LocalDateTime.of(tanggal, jam)
             if (waktu.isBefore(LocalDateTime.now())) {
                 if (tanggal != hariIni) return
-                waktu = LocalDateTime.now().plusMinutes(1) // hari ini tapi jamnya sudah lewat
+                // Hari ini tapi jamnya sudah lewat: kirim sekali saja, jangan berulang
+                // setiap aplikasi dibuka.
+                if (store.sudahNotif("$code:$tanggal")) return
+                waktu = LocalDateTime.now().plusMinutes(1)
             }
             val trigger = waktu.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
             try {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pendingIntent(context, code, judul, isi))
+                val pi = pendingIntent(context, code, judul, isi)
+                val bolehExact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+                if (bolehExact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pi)
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pi)
                 codes.add(code)
             } catch (e: Exception) { /* abaikan bila alarm gagal dipasang */ }
         }
@@ -92,14 +98,15 @@ object PengingatPupuk {
             t.jadwal.forEach { app ->
                 val tanggal = ts.tanggalTanam.plusDays(app.hst.toLong())
                 if (tanggal.isBefore(hariIni)) return@forEach
-                val code = (ts.id % 100000).toInt() * 100 + (app.hst + 500)
+                // Kode alarm unik per petak + aplikasi (hash, bukan potongan ID waktu)
+                val code = ((ts.id * 31 + app.hst) % 900_000_000L).toInt().let { if (it < 0) -it else it } + 1
                 val isi = "${t.nama} — ${app.label} (umur ${app.hst} HST): " +
                     app.pupuk.joinToString { p -> "${p.nama} ${"%.0f".format(p.kgPerHa)} kg/ha" }
                 pasang(tanggal, code, "Waktunya pupuk: ${ts.label}", isi)
                 if (h1Aktif) {
                     val tglH1 = tanggal.minusDays(1)
                     if (!tglH1.isBefore(hariIni)) {
-                        pasang(tglH1, code + 20_000_000, "Besok waktunya pupuk: ${ts.label}",
+                        pasang(tglH1, code + 900_000_001, "Besok waktunya pupuk: ${ts.label}",
                             "Siapkan dari sekarang. Besok: $isi")
                     }
                 }
@@ -127,7 +134,8 @@ object PengingatPupuk {
             .setContentIntent(bukaApp)
             .setAutoCancel(true)
             .build()
-        try { NotificationManagerCompat.from(context).notify(999001, notif) } catch (e: Exception) { }
+        if (!izinNotifAda(context)) return
+        try { NotificationManagerCompat.from(context).notify(999001, notif) } catch (e: Exception) { return }
         id.autodosingagro.data.Store(context).catatRiwayatNotif(
             "Waktunya pupuk: Contoh — Petak 1 (tes)",
             "Ini notifikasi tes. Contoh aslinya: Padi — Pemupukan Dasar (umur 0 HST): NPK 150 kg/ha")
@@ -156,8 +164,10 @@ class PupukReceiver : BroadcastReceiver() {
             .setContentIntent(bukaApp)
             .setAutoCancel(true)
             .build()
-        try { NotificationManagerCompat.from(context).notify(code, notif) } catch (e: Exception) { }
-        id.autodosingagro.data.Store(context).catatRiwayatNotif(judul, isi)
+        try { NotificationManagerCompat.from(context).notify(code, notif) } catch (e: Exception) { return }
+        val store = id.autodosingagro.data.Store(context)
+        store.tandaiNotif("$code:${LocalDate.now()}")
+        store.catatRiwayatNotif(judul, isi)
     }
 }
 

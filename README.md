@@ -33,6 +33,39 @@ Semua data tersimpan lokal di HP. Tanpa internet, tanpa akun.
 > Dosis adalah acuan umum praktik ATPH. Kebutuhan nyata menyesuaikan uji
 > tanah, varietas & kondisi lahan — konsultasikan dengan guru/penyuluh setempat.
 
+## v1.27.0
+
+Rilis: 9 Desember 2026
+
+### Perbaikan Bug
+- Tombol kembali sistem kini menavigasi mundur (layar turunan → Beranda)
+  dan tidak lagi keluar aplikasi.
+- Notifikasi pengingat tidak berulang setiap aplikasi dibuka di hari
+  pemupukan; alarm memakai jadwal exact bila izin tersedia.
+- Satu data rusak tidak lagi menghapus seluruh daftar tersimpan;
+  foto/ikon tanaman kustom disimpan sebagai nama resource agar aman
+  setelah pembaruan aplikasi.
+- Isian formulir dan posisi layar tidak hilang saat memutar HP atau
+  berpindah tab.
+- Semua aksi hapus kini meminta konfirmasi; menghapus petak ikut
+  menghapus catatan pertumbuhan dan transaksi usahanya.
+- Input desimal koma (mis. 2,5) diterima; tanggal tanam masa depan dan
+  jumlah tanaman tidak valid ditolak dengan pesan yang jelas.
+- Centang Aktivitas Harian tersimpan; bilah progres dummy 50% pada
+  kartu Kategori Tanaman dihapus; nama pengguna tampil kembali di
+  header Beranda; foto galeri dibaca hemat memori dengan rotasi EXIF.
+
+### Perubahan
+- Ikon Menu Utama selaras hijau seperti Jenis Tanaman.
+- Microcopy diseragamkan: ejaan (Aktivitas, Diagnosis, thrips,
+  prapanen), istilah umur tanaman, kapitalisasi label, pesan galat
+  tanggal satu pola, angka desimal koma dan nama bulan Indonesia.
+- Konsistensi tampilan: judul layar selaras tab, chip filter OPT
+  memakai gaya chip yang sama, tombol utama biru, elevasi kartu
+  seragam, keadaan kosong berikon dengan aksi, ruang bawah layar
+  turunan dipangkas, kategori Hortikultura dapat dipilih untuk
+  tanaman kustom, dan catatan pupuk jadwal di luar kalkulator.
+
 ## v1.26.0
 
 Rilis: 3 Desember 2026
