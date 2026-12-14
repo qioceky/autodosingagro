@@ -637,7 +637,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
-            JudulHalaman("Pengaturan", "Pengingat pupuk, pembaruan aplikasi & tentang dosis")
+            JudulHalaman("Pengaturan", "Pengingat pupuk, AgroTech-G, pembaruan & tentang dosis")
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
 
@@ -744,6 +744,81 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                                 if (android.os.Build.VERSION.SDK_INT >= 33)
                                     mintaIzin.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                             }, shape = RoundedCornerShape(14.dp)) { Text("Minta Izin Notifikasi", fontSize = 12.sp) }
+                        }
+                    }
+                }
+
+                Kartu(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(20.dp)) {
+                        val storeAgro = remember { Store(context) }
+                        var apiKeyAgro by remember { mutableStateOf(storeAgro.agroApiKey()) }
+                        var modelAgro by remember { mutableStateOf(storeAgro.agroModel()) }
+                        var cariAgro by remember { mutableStateOf(storeAgro.agroCariDefault()) }
+                        var tampilKey by remember { mutableStateOf(false) }
+                        var hapusChat by remember { mutableStateOf(false) }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            FaIcon(Fa.LEAF, size = 15.sp, color = HijauIkon)
+                            Spacer(Modifier.width(8.dp))
+                            Text("AgroTech-G", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text("Chatbot pertanian: mencari di internet lalu merangkum jawabannya, bisa menganalisa foto tanaman. Memakai API key Gemini milikmu sendiri, tersimpan hanya di HP ini. Pertanyaan, gambar lampiran, dan konteks petak terkirim ke Google saat kamu bertanya.",
+                            fontSize = 12.sp, color = TeksAbu)
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedTextField(
+                            value = apiKeyAgro,
+                            onValueChange = { apiKeyAgro = it; storeAgro.setAgroApiKey(it) },
+                            label = { Text("API key Gemini") },
+                            placeholder = { Text("Tempel API key di sini") },
+                            singleLine = true,
+                            visualTransformation = if (tampilKey)
+                                androidx.compose.ui.text.input.VisualTransformation.None
+                            else androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                            trailingIcon = {
+                                FaIcon(Fa.EYE, size = 15.sp, color = TeksAbu,
+                                    modifier = Modifier.clickable { tampilKey = !tampilKey }.padding(6.dp))
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(14.dp)
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(if (apiKeyAgro.isBlank()) "Belum ada API key — AgroTech-G berjalan mode offline dari data aplikasi."
+                             else "API key tersimpan. AgroTech-G siap online.",
+                            fontSize = 12.sp, color = if (apiKeyAgro.isBlank()) TeksAbu else HijauIkon)
+                        Spacer(Modifier.height(10.dp))
+                        Text("Model", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TeksGelap)
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ChipPilih("Flash — cepat & hemat", modelAgro == "gemini-2.5-flash") {
+                                modelAgro = "gemini-2.5-flash"; storeAgro.setAgroModel(modelAgro)
+                            }
+                            ChipPilih("Pro — lebih dalam", modelAgro == "gemini-2.5-pro") {
+                                modelAgro = "gemini-2.5-pro"; storeAgro.setAgroModel(modelAgro)
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Cari di internet (bawaan)", fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold, color = TeksGelap)
+                                Text("Jawaban dirangkum dari hasil pencarian Google lengkap dengan sumbernya. Matikan untuk hemat kuota.",
+                                    fontSize = 12.sp, color = TeksAbu)
+                            }
+                            Switch(checked = cariAgro,
+                                onCheckedChange = { cariAgro = it; storeAgro.setAgroCariDefault(it) },
+                                colors = SwitchDefaults.colors(checkedTrackColor = HijauIkon))
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(onClick = { hapusChat = true }, shape = RoundedCornerShape(14.dp)) {
+                            FaIcon(Fa.TRASH, size = 12.sp, color = Merah)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Hapus Riwayat Chat", fontSize = 12.sp, color = Merah)
+                        }
+                        if (hapusChat) {
+                            DialogHapus("Hapus Riwayat Chat?",
+                                "Seluruh percakapan dengan AgroTech-G akan dihapus dari HP ini.",
+                                onBatal = { hapusChat = false },
+                                onHapus = { storeAgro.hapusChatAgro(); hapusChat = false })
                         }
                     }
                 }

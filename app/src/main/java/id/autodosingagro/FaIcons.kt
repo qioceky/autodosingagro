@@ -85,6 +85,12 @@ object Fa {
     const val WIND = "\uF72E"
     const val PIN = "\uF3C5"
     const val CAMERA = "\uF030"
+    const val MIC = "\uF130"
+    const val PAPER_PLANE = "\uF1D8"
+    const val GLOBE = "\uF0AC"
+    const val VOLUME = "\uF028"
+    const val BOOKMARK = "\uF02E"
+    const val PAPERCLIP = "\uF0C6"
 }
 
 private object FaTypeface {

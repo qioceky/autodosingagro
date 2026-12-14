@@ -161,6 +161,11 @@ fun App() {
                         },
                         onBack = { layar = null }
                     )
+                    layar == "agrotech-g" -> AgroTechGScreen(
+                        tanamanSaya = tanamanSaya,
+                        onBack = { layar = null },
+                        onKePengaturan = { layar = null; tab = Tab.INFO }
+                    )
                     layar == "jadwal" -> JadwalScreen(tanamanSaya = tanamanSaya, pengingatAktif = pengingatAktif, onBack = { layar = null })
                     layar == "riwayat-notif" -> RiwayatNotifScreen(onBack = { layar = null })
                     layar == "opt" -> OptScreen(onBack = { layar = null })
@@ -221,6 +226,18 @@ fun App() {
         if (!layarTurunan) {
             Box(Modifier.align(Alignment.BottomCenter)) {
                 BottomNav(tab = tab, onTab = { tab = it; detailId = null; layar = null })
+            }
+            // Tombol melayang AgroTech-G di 4 layar utama (bukan Kalkulator Dosis)
+            if (tab != Tab.DOSIS) {
+                Box(
+                    Modifier.align(Alignment.BottomEnd)
+                        .padding(end = 18.dp, bottom = 104.dp)
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .background(HijauIkon)
+                        .clickable { layar = "agrotech-g" },
+                    contentAlignment = Alignment.Center
+                ) { FaIcon(Fa.LEAF, size = 24.sp, color = Color.White) }
             }
         }
     }

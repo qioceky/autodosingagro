@@ -40,6 +40,16 @@ data class Transaksi(
 
 data class AktivitasItem(val teks: String, val centang: Boolean = false)
 
+/** Satu pesan chat AgroTech-G. sumber = daftar (judul, url) hasil pencarian. */
+data class PesanChat(
+    val dariSaya: Boolean,
+    val teks: String,
+    val sumber: List<Pair<String, String>>,
+    val adaGambar: Boolean,
+    val waktu: Long,
+    val tersimpan: Boolean
+)
+
 class Store(private val context: Context) {
     private val prefs = context.getSharedPreferences("autodosing", Context.MODE_PRIVATE)
 
@@ -284,6 +294,47 @@ class Store(private val context: Context) {
     /** Penanda notifikasi pengingat yang sudah terkirim (anti berulang di hari yang sama). */
     fun sudahNotif(kunci: String): Boolean =
         prefs.getStringSet("notif_terkirim", emptySet())?.contains(kunci) == true
+    /* ---- AgroTech-G (chatbot) ---- */
+    fun agroApiKey(): String = prefs.getString("agro_api_key", "") ?: ""
+    fun setAgroApiKey(v: String) { prefs.edit().putString("agro_api_key", v.trim()).apply() }
+    fun agroModel(): String = prefs.getString("agro_model", "gemini-2.5-flash") ?: "gemini-2.5-flash"
+    fun setAgroModel(v: String) { prefs.edit().putString("agro_model", v).apply() }
+    fun agroCariDefault(): Boolean = prefs.getBoolean("agro_cari_default", true)
+    fun setAgroCariDefault(v: Boolean) { prefs.edit().putBoolean("agro_cari_default", v).apply() }
+
+    fun loadChatAgro(): List<PesanChat> {
+        val raw = prefs.getString("chat_agrotech_g", null) ?: return emptyList()
+        return try {
+            val arr = org.json.JSONArray(raw)
+            (0 until arr.length()).mapNotNull { i -> try {
+                val o = arr.getJSONObject(i)
+                val sumberArr = o.optJSONArray("sumber")
+                val sumber = mutableListOf<Pair<String, String>>()
+                if (sumberArr != null) for (j in 0 until sumberArr.length()) {
+                    val so = sumberArr.getJSONObject(j)
+                    sumber.add(so.optString("judul") to so.optString("url"))
+                }
+                PesanChat(o.optBoolean("dariSaya"), o.optString("teks"), sumber,
+                    o.optBoolean("adaGambar"), o.optLong("waktu"), o.optBoolean("tersimpan"))
+            } catch (e: Exception) { null } }
+        } catch (e: Exception) { emptyList() }
+    }
+    fun simpanChatAgro(list: List<PesanChat>) {
+        val arr = org.json.JSONArray()
+        list.takeLast(100).forEach { p ->
+            val sumberArr = org.json.JSONArray()
+            p.sumber.forEach { (judul, url) ->
+                sumberArr.put(org.json.JSONObject().apply { put("judul", judul); put("url", url) })
+            }
+            arr.put(org.json.JSONObject().apply {
+                put("dariSaya", p.dariSaya); put("teks", p.teks); put("sumber", sumberArr)
+                put("adaGambar", p.adaGambar); put("waktu", p.waktu); put("tersimpan", p.tersimpan)
+            })
+        }
+        prefs.edit().putString("chat_agrotech_g", arr.toString()).apply()
+    }
+    fun hapusChatAgro() { prefs.edit().remove("chat_agrotech_g").apply() }
+
     fun tandaiNotif(kunci: String) {
         val set = (prefs.getStringSet("notif_terkirim", emptySet()) ?: emptySet()).toMutableSet()
         set.add(kunci)
