@@ -789,11 +789,11 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                         Text("Model", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TeksGelap)
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ChipPilih("Flash — cepat & hemat", modelAgro == "gemini-2.5-flash") {
-                                modelAgro = "gemini-2.5-flash"; storeAgro.setAgroModel(modelAgro)
+                            ChipPilih("Flash — cepat & hemat", modelAgro == "gemini-3.5-flash-lite") {
+                                modelAgro = "gemini-3.5-flash-lite"; storeAgro.setAgroModel(modelAgro)
                             }
-                            ChipPilih("Pro — lebih dalam", modelAgro == "gemini-2.5-pro") {
-                                modelAgro = "gemini-2.5-pro"; storeAgro.setAgroModel(modelAgro)
+                            ChipPilih("Pro — lebih dalam", modelAgro == "gemini-3.5-pro") {
+                                modelAgro = "gemini-3.5-pro"; storeAgro.setAgroModel(modelAgro)
                             }
                         }
                         Spacer(Modifier.height(8.dp))

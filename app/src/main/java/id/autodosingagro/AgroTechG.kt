@@ -133,13 +133,14 @@ private fun jawabanOffline(pertanyaan: String, tanamanSaya: List<TanamanSaya>): 
 
 private data class HasilGemini(val teks: String, val sumber: List<Pair<String, String>>)
 
+private class GalatGemini(val kode: Int, pesan: String) : Exception(pesan)
+
 private fun tanyaGemini(
     apiKey: String, model: String, cariInternet: Boolean,
     sistem: String, riwayat: List<PesanChat>, pertanyaan: String,
     gambar: Bitmap?, onHasil: (Result<HasilGemini>) -> Unit
 ) {
-    Thread {
-        val hasil = try {
+    fun cobaSekali(modelDipakai: String): Result<HasilGemini> = try {
             val contents = JSONArray()
             riwayat.takeLast(10).forEach { p ->
                 contents.put(JSONObject().apply {
@@ -166,7 +167,7 @@ private fun tanyaGemini(
                 if (cariInternet) put("tools", JSONArray().put(
                     JSONObject().put("google_search", JSONObject())))
             }
-            val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent")
+            val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$modelDipakai:generateContent")
                 .openConnection() as HttpURLConnection
             conn.requestMethod = "POST"
             conn.connectTimeout = 20000
@@ -182,13 +183,14 @@ private fun tanyaGemini(
                 val pesan = try {
                     JSONObject(teksRespons).getJSONObject("error").optString("message")
                 } catch (e: Exception) { "" }
-                throw Exception(
+                throw GalatGemini(kode,
                     when {
                         kode == 400 && pesan.contains("API key", true) ->
                             "API key tidak valid. Periksa lagi API key Gemini di Pengaturan."
-                        kode == 403 -> "API key ditolak (403). Pastikan API key Gemini aktif dan benar."
-                        kode == 429 -> "Kuota API key habis / terlalu sering bertanya (429). Tunggu sebentar lalu coba lagi."
-                        else -> "Server Gemini menjawab $kode" + if (pesan.isNotBlank()) ": $pesan" else ""
+                        kode == 403 -> "API key ditolak. Pastikan API key Gemini aktif dan benar."
+                        kode == 404 -> "Model Gemini yang dipilih tidak tersedia lagi."
+                        kode == 429 -> "Kuota API key habis / terlalu sering bertanya. Tunggu sebentar lalu coba lagi."
+                        else -> "Server Gemini menjawab $kode. Coba lagi nanti."
                     }
                 )
             }
@@ -213,6 +215,13 @@ private fun tanyaGemini(
             Result.success(HasilGemini(teks.toString().trim(), sumber))
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    Thread {
+        var hasil = cobaSekali(model)
+        // Model pilihan ditolak server (404): coba ulang sekali dengan model Flash terbaru.
+        val galat = hasil.exceptionOrNull()
+        if (galat is GalatGemini && galat.kode == 404 && model != "gemini-3.5-flash-lite") {
+            hasil = cobaSekali("gemini-3.5-flash-lite")
         }
         Handler(Looper.getMainLooper()).post { onHasil(hasil) }
     }.start()
@@ -345,7 +354,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
     }
 
     Column(Modifier.fillMaxSize().background(Latar)) {
-        Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 8.dp),
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             FaIcon(Fa.CHEV_L, size = 20.sp, color = Biru,
                 modifier = Modifier.clickable { onBack() }.padding(end = 12.dp))

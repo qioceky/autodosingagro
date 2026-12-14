@@ -297,7 +297,12 @@ class Store(private val context: Context) {
     /* ---- AgroTech-G (chatbot) ---- */
     fun agroApiKey(): String = prefs.getString("agro_api_key", "") ?: ""
     fun setAgroApiKey(v: String) { prefs.edit().putString("agro_api_key", v.trim()).apply() }
-    fun agroModel(): String = prefs.getString("agro_model", "gemini-2.5-flash") ?: "gemini-2.5-flash"
+    fun agroModel(): String = when (val m = prefs.getString("agro_model", "gemini-3.5-flash-lite")) {
+        // model seri 2.5 sudah tidak tersedia untuk pengguna baru (404 dari server)
+        "gemini-2.5-flash", null -> "gemini-3.5-flash-lite"
+        "gemini-2.5-pro" -> "gemini-3.5-pro"
+        else -> m
+    }
     fun setAgroModel(v: String) { prefs.edit().putString("agro_model", v).apply() }
     fun agroCariDefault(): Boolean = prefs.getBoolean("agro_cari_default", true)
     fun setAgroCariDefault(v: Boolean) { prefs.edit().putBoolean("agro_cari_default", v).apply() }
