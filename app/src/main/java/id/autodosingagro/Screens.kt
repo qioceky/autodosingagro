@@ -801,7 +801,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                             Column(Modifier.weight(1f)) {
                                 Text("Cari di internet (bawaan)", fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold, color = TeksGelap)
-                                Text("Jawaban dirangkum dari hasil pencarian Google lengkap dengan sumbernya. Matikan untuk hemat kuota.",
+                                Text("Jawaban dirangkum dari hasil pencarian internet lengkap dengan sumbernya, tanpa kuota tambahan. Matikan untuk jawaban yang lebih cepat.",
                                     fontSize = 12.sp, color = TeksAbu)
                             }
                             Switch(checked = cariAgro,

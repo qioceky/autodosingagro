@@ -135,6 +135,48 @@ private data class HasilGemini(val teks: String, val sumber: List<Pair<String, S
 
 private class GalatGemini(val kode: Int, pesan: String) : Exception(pesan)
 
+/** Satu hasil pencarian internet: judul, cuplikan, url. */
+private data class HasilCari(val judul: String, val cuplikan: String, val url: String)
+
+private fun bersihkanHtml(teks: String): String = teks
+    .replace(Regex("<[^>]+>"), "")
+    .replace("&amp;", "&").replace("&quot;", "\"").replace("&#x27;", "'")
+    .replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ")
+    .trim()
+
+/** Pencarian internet gratis lewat DuckDuckGo (tanpa API key, tanpa kuota grounding). */
+private fun cariInternetGratis(kueri: String): List<HasilCari> {
+    val url = "https://html.duckduckgo.com/html/?q=" +
+        java.net.URLEncoder.encode(kueri, "UTF-8") + "&kl=id-id"
+    val conn = URL(url).openConnection() as HttpURLConnection
+    conn.connectTimeout = 15000
+    conn.readTimeout = 20000
+    conn.setRequestProperty("User-Agent",
+        "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+    conn.setRequestProperty("Accept-Language", "id-ID,id;q=0.9")
+    if (conn.responseCode !in 200..299) return emptyList()
+    val html = conn.inputStream.bufferedReader().readText()
+    val polaTautan = Regex("""class="result__a" href="([^"]+)"[^>]*>(.*?)</a>""", RegexOption.DOT_MATCHES_ALL)
+    val polaCuplikan = Regex("""class="result__snippet"[^>]*>(.*?)</a>""", RegexOption.DOT_MATCHES_ALL)
+    val tautan = polaTautan.findAll(html).toList()
+    val cuplikan = polaCuplikan.findAll(html).toList()
+    val hasil = mutableListOf<HasilCari>()
+    tautan.forEachIndexed { i, m ->
+        var href = m.groupValues[1].replace("&amp;", "&")
+        val uddg = Regex("""[?&]uddg=([^&]+)""").find(href)?.groupValues?.get(1)
+        if (uddg != null) href = try {
+            java.net.URLDecoder.decode(uddg, "UTF-8")
+        } catch (e: Exception) { href }
+        if (href.startsWith("//")) href = "https:$href"
+        val judul = bersihkanHtml(m.groupValues[2])
+        val isi = cuplikan.getOrNull(i)?.let { bersihkanHtml(it.groupValues[1]) } ?: ""
+        if (judul.isNotBlank() && href.startsWith("http") && hasil.none { it.url == href }) {
+            hasil.add(HasilCari(judul, isi, href))
+        }
+    }
+    return hasil.take(6)
+}
+
 private fun tanyaGemini(
     apiKey: String, model: String, cariInternet: Boolean,
     sistem: String, riwayat: List<PesanChat>, pertanyaan: String,
@@ -157,15 +199,32 @@ private fun tanyaGemini(
                     put("data", Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP))
                 }))
             }
-            parts.put(JSONObject().put("text", pertanyaan.ifBlank { "Analisa gambar ini dan beri saran tindakannya." }))
+            // Pencarian internet jalur gratis: hasil DuckDuckGo dirangkum Gemini.
+            var sumberCari: List<Pair<String, String>> = emptyList()
+            var catatanCari = ""
+            var teksPertanyaan = pertanyaan.ifBlank { "Analisa gambar ini dan beri saran tindakannya." }
+            if (cariInternet && pertanyaan.isNotBlank()) {
+                val hasilCari = try { cariInternetGratis(pertanyaan) } catch (e: Exception) { emptyList() }
+                if (hasilCari.isNotEmpty()) {
+                    sumberCari = hasilCari.map { it.judul to it.url }
+                    teksPertanyaan = "Hasil pencarian internet untuk pertanyaan pengguna:\n" +
+                        hasilCari.mapIndexed { i, h ->
+                            "[${i + 1}] ${h.judul}\n${h.cuplikan}\nSumber: ${h.url}"
+                        }.joinToString("\n\n") +
+                        "\n\nPertanyaan pengguna: $pertanyaan" +
+                        "\n\nRangkum jawaban berdasarkan hasil pencarian di atas. " +
+                        "Bila hasil pencarian tidak menjawab, katakan terus terang."
+                } else {
+                    catatanCari = "\n\n(Catatan: pencarian internet sedang tidak tersedia, jawaban ini tanpa pencarian.)"
+                }
+            }
+            parts.put(JSONObject().put("text", teksPertanyaan))
             contents.put(JSONObject().apply { put("role", "user"); put("parts", parts) })
 
             val body = JSONObject().apply {
                 put("systemInstruction", JSONObject().put("parts",
                     JSONArray().put(JSONObject().put("text", sistem))))
                 put("contents", contents)
-                if (cariInternet) put("tools", JSONArray().put(
-                    JSONObject().put("google_search", JSONObject())))
             }
             val conn = URL("https://generativelanguage.googleapis.com/v1beta/models/$modelDipakai:generateContent")
                 .openConnection() as HttpURLConnection
@@ -189,7 +248,7 @@ private fun tanyaGemini(
                             "API key tidak valid. Periksa lagi API key Gemini di Pengaturan."
                         kode == 403 -> "API key ditolak. Pastikan API key Gemini aktif dan benar."
                         kode == 404 -> "Model Gemini yang dipilih tidak tersedia lagi."
-                        kode == 429 -> "Kuota API key habis / terlalu sering bertanya. Tunggu sebentar lalu coba lagi."
+                        kode == 429 -> "Kuota API key Gemini habis / terlalu sering bertanya. Tunggu sebentar (kuota gratis reset harian) lalu coba lagi."
                         else -> "Server Gemini menjawab $kode. Coba lagi nanti."
                     }
                 )
@@ -203,16 +262,7 @@ private fun tanyaGemini(
                 teks.append(partsJawaban.optJSONObject(i)?.optString("text") ?: "")
             }
             if (teks.isBlank()) throw Exception("Jawaban Gemini kosong. Coba ulangi pertanyaannya.")
-            val sumber = mutableListOf<Pair<String, String>>()
-            val chunks = kandidat.optJSONObject("groundingMetadata")?.optJSONArray("groundingChunks")
-            if (chunks != null) for (i in 0 until chunks.length()) {
-                val web = chunks.optJSONObject(i)?.optJSONObject("web") ?: continue
-                val uri = web.optString("uri")
-                if (uri.isNotBlank() && sumber.none { it.second == uri }) {
-                    sumber.add((web.optString("title").ifBlank { uri }) to uri)
-                }
-            }
-            Result.success(HasilGemini(teks.toString().trim(), sumber))
+            Result.success(HasilGemini(teks.toString().trim() + catatanCari, sumberCari))
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -353,7 +403,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
         daftar.take(6)
     }
 
-    Column(Modifier.fillMaxSize().background(Latar)) {
+    Column(Modifier.fillMaxSize().background(Latar).imePadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             FaIcon(Fa.CHEV_L, size = 20.sp, color = Biru,
