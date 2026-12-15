@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.autodosingagro.data.BahanBelajar
 import id.autodosingagro.data.OptDB
 import id.autodosingagro.data.PesanChat
 import id.autodosingagro.data.Store
@@ -494,6 +495,41 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
     val kamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp ->
         if (bmp != null) gambarLampiran = bmp
     }
+    // Unggah bahan pelajaran langsung dari chat: logika sama dengan Pengaturan.
+    val unggahBahanChat = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val daftar = store.loadBahanBelajar()
+            if (daftar.size >= 10) {
+                simpan(pesan + PesanChat(false,
+                    "Bahan belajar sudah mencapai batas 10 berkas. Hapus bahan lama di Pengaturan, lalu coba lagi.",
+                    emptyList(), false, System.currentTimeMillis(), false))
+            } else {
+                simpan(pesan + PesanChat(false, "Membaca berkas bahan pelajaran…",
+                    emptyList(), false, System.currentTimeMillis(), false))
+                Thread {
+                    val nama = namaBerkas(context, uri)
+                    val hasil = try {
+                        Result.success(ekstrakTeksBahan(context, uri, nama))
+                    } catch (e: Exception) { Result.failure<String>(e) }
+                    Handler(Looper.getMainLooper()).post {
+                        val teksHasil = hasil.fold(
+                            onSuccess = { teks ->
+                                store.saveBahanBelajar(daftar + BahanBelajar(
+                                    System.currentTimeMillis(), nama, teks,
+                                    System.currentTimeMillis()))
+                                "Bahan \"$nama\" tersimpan (${teks.length} karakter terbaca) " +
+                                    "dan siap jadi acuan. Tanya saja soal isinya, aku akan " +
+                                    "mengambil potongan yang relevan dan menyebutkan sumbernya."
+                            },
+                            onFailure = { e -> e.message ?: "Berkas tidak terbaca." })
+                        simpan(pesan + PesanChat(false, teksHasil,
+                            emptyList(), false, System.currentTimeMillis(), false))
+                    }
+                }.start()
+            }
+        }
+    }
     val suara = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { hasil ->
         if (hasil.resultCode == Activity.RESULT_OK) {
             val teks = hasil.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
@@ -933,6 +969,12 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                         text = { Text("Foto dengan kamera") },
                         leadingIcon = { FaIcon(Fa.CAMERA, size = 16.sp, color = HijauIkon) },
                         onClick = { menuLampiran = false; kamera.launch(null) })
+                    DropdownMenuItem(
+                        text = { Text("Unggah bahan pelajaran") },
+                        leadingIcon = { FaIcon(Fa.NOTE, size = 16.sp, color = HijauIkon) },
+                        onClick = { menuLampiran = false; unggahBahanChat.launch(arrayOf(
+                            "application/pdf", "text/plain",
+                            "application/vnd.openxmlformats-officedocument.wordprocessingml.document")) })
                 }
             }
             FaIcon(Fa.MIC, size = 19.sp, color = HijauIkon,
