@@ -166,8 +166,8 @@ fun buatPdfPetak(
     tulis("Tanggal tanam: ${ts.tanggalTanam.format(fmtTanggal)}" +
         if (hst < 0) " (rencana, mulai dalam ${-hst} hari)" else " (umur $hst HST)", catIsi, 2f)
     tulis("Fase saat ini: " + if (hst < 0) "Belum tanam"
-        else (t.fasePada(hst)?.nama ?: "Menjelang / lewat panen"), catIsi, 2f)
-    if (ts.luasM2 > 0) tulis("Luas petak: ${ts.luasM2.fmtID(2)} m2", catIsi, 2f)
+        else (t.fasePada(hst)?.nama ?: "Menjelang atau lewat panen"), catIsi, 2f)
+    if (ts.luasM2 > 0) tulis("Luas petak: ${ts.luasM2.fmtID(2)} m²", catIsi, 2f)
     if (ts.jumlahTanaman > 0) tulis("Jumlah tanaman: ${String.format(LocaleID, "%,d", ts.jumlahTanaman)}", catIsi, 2f)
     tulis("Perkiraan panen: umur ${t.panenMin}-${t.panenMax} HST", catIsi, 12f)
 
@@ -194,9 +194,8 @@ fun buatPdfPetak(
     val totalBiaya = trPetak.filter { it.jenis == "Biaya" }.sumOf { it.nominal }
     val totalPanen = trPetak.filter { it.jenis == "Panen" }.sumOf { it.nominal }
     val totalKg = trPetak.filter { it.jenis == "Panen" }.sumOf { it.hasilKg }
-    tulis("Total biaya: ${formatRp(totalBiaya)}", catIsi, 2f)
-    tulis("Total hasil panen: ${formatRp(totalPanen)}" +
-        if (totalKg > 0) " (${totalKg.fmtID(1)} kg)" else "", catIsi, 2f)
+    tulis(teksTotalBiaya(totalBiaya), catIsi, 2f)
+    tulis(teksTotalPanen(totalPanen, totalKg), catIsi, 2f)
     tulis("Selisih (panen - biaya): ${formatRp(totalPanen - totalBiaya)}", catIsi, 6f)
     if (trPetak.isEmpty()) tulis("Belum ada transaksi usaha tani untuk petak ini.", catIsi, 2f)
     else trPetak.forEach { tr ->

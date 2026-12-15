@@ -435,7 +435,7 @@ class Store(private val context: Context) {
         e.apply()
     }
 
-    /** Hapus riwayat chat konteks satu petak saja. Panggil dari UI saat petak dihapus. */
+    /** Hapus riwayat percakapan konteks satu petak saja. Panggil dari UI saat petak dihapus. */
     fun hapusChatPetak(petakId: Long) {
         if (petakId == 0L) return
         prefs.edit().remove("chat_agrotech_g_petak_$petakId").apply()

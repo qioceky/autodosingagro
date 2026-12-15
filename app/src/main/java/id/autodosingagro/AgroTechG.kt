@@ -39,6 +39,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -60,6 +62,7 @@ import id.autodosingagro.data.PesanChat
 import id.autodosingagro.data.Store
 import id.autodosingagro.data.TanamanDB
 import id.autodosingagro.data.TanamanSaya
+import id.autodosingagro.data.labelUmurHst
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -84,11 +87,11 @@ private fun konteksPetak(tanamanSaya: List<TanamanSaya>): String {
             t?.fasePada(hst)?.let { sb.append(", fase ${it.nama}") }
         }
         t?.aplikasiBerikutnya(hst)?.let { app ->
-            sb.append(", pemupukan berikutnya umur ${app.hst} HST (${app.label}: " +
+            sb.append(", pemupukan berikutnya ${labelUmurHst(app.hst)} (${app.label}: " +
                 app.pupuk.joinToString(", ") { p -> "${p.nama} ${p.kgPerHa} kg/ha" } + ")")
         }
         if (ts.jumlahTanaman > 0) sb.append(", ${ts.jumlahTanaman} tanaman")
-        if (ts.luasM2 > 0) sb.append(", luas ${ts.luasM2} m2")
+        if (ts.luasM2 > 0) sb.append(", luas ${ts.luasM2.fmtID(2)} m²")
         sb.append("\n")
     }
     return sb.toString()
@@ -104,7 +107,7 @@ private fun instruksiSistem(
     "Bila pengguna melampirkan foto tanaman, jawab terstruktur dengan tiga bagian: Terlihat, Dugaan, Tindakan. Bila foto kurang jelas, katakan terus terang dan minta foto lebih dekat, jangan mengarang diagnosis pasti. " +
     "Untuk dosis pestisida, ingatkan selalu mengikuti label kemasan dan keselamatan. " +
     (if (konteks != null)
-        "Percakapan ini khusus membahas petak \"${konteks.label}\"; utamakan petak itu dalam jawabanmu. "
+        "Percakapan ini khusus membahas petak \"${konteks.label}\". Utamakan petak itu dalam jawabanmu. "
      else "") +
     (if (bahanAcuan.isNotBlank())
         "Berikut potongan bahan belajar milik pengguna yang relevan. Bila jawabanmu memakai bahan ini, " +
@@ -137,7 +140,7 @@ private fun jawabanOffline(pertanyaan: String, tanamanSaya: List<TanamanSaya>, k
                       else "${ts.label} (${t.nama}, umur $hst HST): ")
             if (berikut != null) {
                 val sisa = berikut.hst - hst
-                sb.append("pemupukan berikutnya ${berikut.label} pada umur ${berikut.hst} HST" +
+                sb.append("pemupukan berikutnya ${berikut.label} pada ${labelUmurHst(berikut.hst)}" +
                     (if (sisa == 0) " — hari ini" else " ($sisa hari lagi)") +
                     ": " + berikut.pupuk.joinToString(", ") { p -> "${p.nama} ${p.kgPerHa} kg/ha" } + ".\n")
             } else sb.append("jadwal pemupukan sudah selesai, mendekati panen.\n")
@@ -164,8 +167,8 @@ private fun jawabanOffline(pertanyaan: String, tanamanSaya: List<TanamanSaya>, k
         }
     }
     if (sb.isEmpty()) {
-        sb.append("Saya sedang mode offline (belum ada API key / tidak ada internet), jadi saya hanya bisa menjawab dari data aplikasi: " +
-            "jadwal pupuk petakmu, data 13 tanaman, serta hama dan penyakit. Coba tanya misalnya \"kapan petak saya dipupuk lagi?\" " +
+        sb.append("Aku sedang mode offline (belum ada API key atau tidak ada internet), jadi aku hanya bisa menjawab dari data aplikasi: " +
+            "jadwal pupuk petakmu, data ${TanamanDB.semua.size} tanaman, serta hama dan penyakit. Coba tanya misalnya \"kapan petakku dipupuk lagi?\" " +
             "Untuk jawaban dari internet, isi API key Gemini di Pengaturan.")
     } else {
         sb.append("\n\n(Catatan: jawaban dari data aplikasi — mode offline.)")
@@ -176,7 +179,7 @@ private fun jawabanOffline(pertanyaan: String, tanamanSaya: List<TanamanSaya>, k
 private const val MODEL_FLASH = "gemini-3.5-flash-lite"
 
 /** Placeholder lama unggah bahan: tidak boleh ikut terkirim ke Gemini. */
-private const val TEKS_MEMBACA_BAHAN = "Membaca berkas bahan pelajaran…"
+private const val TEKS_MEMBACA_BAHAN = "Membaca berkas Bahan Belajar…"
 
 /**
  * Normalisasi riwayat sebelum dikirim ke Gemini: buang pesan kosong dan
@@ -328,7 +331,7 @@ private fun tanyaGemini(
                 // Foto tanpa pertanyaan tertulis: tidak ada kueri untuk dicari,
                 // katakan terus terang alih-alih pencarian mati diam-diam.
                 catatanCari = "\n\n(Catatan: pencarian internet tidak dijalankan karena tidak ada " +
-                    "pertanyaan tertulis; jawaban berdasarkan foto saja. Tulis pertanyaanmu " +
+                    "pertanyaan tertulis. Jawaban berdasarkan foto saja. Tulis pertanyaanmu " +
                     "bila ingin sekalian dicarikan di internet.)"
             }
             parts.put(JSONObject().put("text", teksPertanyaan))
@@ -369,7 +372,7 @@ private fun tanyaGemini(
                             "API key tidak valid. Periksa lagi API key Gemini di Pengaturan."
                         kode == 403 -> "API key ditolak. Pastikan API key Gemini aktif dan benar."
                         kode == 404 -> "Model Gemini yang dipilih tidak tersedia lagi."
-                        kode == 429 -> "Kuota API key Gemini habis / terlalu sering bertanya. Tunggu sebentar (kuota gratis reset harian) lalu coba lagi."
+                        kode == 429 -> "Kuota API key Gemini habis atau terlalu sering bertanya. Tunggu sebentar (kuota gratis reset harian) lalu coba lagi."
                         else -> "Server Gemini menjawab $kode. Coba lagi nanti."
                     }
                 )
@@ -690,8 +693,8 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
         if (apiKey.isBlank()) {
             var teksOffline = jawabanOffline(pertanyaan, tanamanSaya, konteksTerpilihAsal)
             if (gambar != null) {
-                teksOffline += "\n\nFoto terlampir belum bisa dianalisa dalam mode offline. " +
-                    "Isi API key Gemini di Pengaturan untuk analisa foto."
+                teksOffline += "\n\nFoto terlampir belum bisa dianalisis dalam mode offline. " +
+                    "Isi API key Gemini di Pengaturan untuk analisis foto."
             }
             if (bahanAcuan.isNotBlank()) {
                 teksOffline += "\n\nDari bahan belajarmu:\n" + bahanAcuan.take(900)
@@ -752,7 +755,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
     val kamera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp ->
         if (bmp != null) gambarLampiran = bmp
     }
-    // Unggah bahan pelajaran langsung dari chat: logika sama dengan Pengaturan.
+    // Unggah Bahan Belajar langsung dari chat: logika sama dengan Pengaturan.
     // Hasilnya masuk konteks saat unggah dimulai, bukan konteks aktif saat
     // selesai; placeholder "Membaca berkas…" hanya tampilan sementara dan
     // tidak masuk riwayat (jadi tidak terkirim ke Gemini).
@@ -857,7 +860,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
         daftar.addAll(listOf(
             "Harga cabai hari ini berapa?",
             "Cara mengatasi ulat grayak",
-            "Kapan petak saya dipupuk lagi?",
+            "Kapan petakku dipupuk lagi?",
             "Tanda tanaman kekurangan nitrogen"
         ))
         daftar.take(6)
@@ -881,7 +884,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                     fontSize = 13.sp, color = TeksAbu)
             }
             if (pesan.isNotEmpty()) {
-                TombolIkonChat(Fa.TRASH, "Hapus riwayat chat", TeksAbu, size = 17.sp) {
+                TombolIkonChat(Fa.TRASH, "Hapus riwayat percakapan", TeksAbu, size = 17.sp) {
                     hapusRiwayat = true
                 }
             }
@@ -928,7 +931,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 Column(Modifier.padding(16.dp)) {
                     Text("AgroTech-G belum terhubung ke internet", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(Modifier.height(4.dp))
-                    Text("Isi API key Gemini di Pengaturan supaya AgroTech-G bisa mencari di internet, merangkum jawaban, dan menganalisa foto tanaman. Sementara itu, pertanyaan dijawab dari data aplikasi.",
+                    Text("Isi API key Gemini di Pengaturan supaya AgroTech-G bisa mencari di internet, merangkum jawaban, dan menganalisis foto tanaman. Sementara itu, pertanyaan dijawab dari data aplikasi.",
                         fontSize = 13.sp, color = TeksAbu)
                     Spacer(Modifier.height(8.dp))
                     Button(onClick = onKePengaturan, shape = RoundedCornerShape(14.dp),
@@ -942,10 +945,13 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
         }
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
+        // Padding bawah mengikuti tinggi overlay terukur, bukan angka tetap,
+        // agar pesan terakhir selalu bisa digeser melewati chip/kolom ketik.
+        var tinggiOverlay by remember { mutableStateOf(216.dp) }
+        val densitas = LocalDensity.current
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp,
-                bottom = (if (modeSuara) 320.dp else if (gambarLampiran != null) 310.dp else 216.dp) +
-                    if (pertanyaanGagal != null && !menunggu) 76.dp else 0.dp),
+            contentPadding = PaddingValues(start = 18.dp, end = 18.dp, top = 8.dp,
+                bottom = tinggiOverlay + 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (pesan.isEmpty()) {
                 item {
@@ -953,7 +959,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                         Column(Modifier.padding(20.dp)) {
                             Text("Halo! Aku AgroTech-G 🌿", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Spacer(Modifier.height(6.dp))
-                            Text("Tanya apa saja soal pertanian dan petakmu. Untuk data terkini aku cari di internet lalu kurangkum dengan sumbernya. Kamu juga bisa melampirkan foto tanaman bermasalah untuk kuanalisa.",
+                            Text("Tanya apa saja soal pertanian dan petakmu. Untuk data terkini aku cari di internet lalu kurangkum dengan sumbernya. Kamu juga bisa melampirkan foto tanaman bermasalah untuk kuanalisis.",
                                 fontSize = 13.sp, color = TeksAbu, lineHeight = 19.sp)
                         }
                     }
@@ -981,7 +987,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                         if (bmp != null) {
                             Image(bmp.asImageBitmap(), contentDescription = "Gambar terlampir",
                                 modifier = Modifier.fillMaxWidth().height(180.dp)
-                                    .clip(RoundedCornerShape(12.dp)),
+                                    .clip(RoundedCornerShape(14.dp)),
                                 contentScale = ContentScale.Crop)
                             Spacer(Modifier.height(8.dp))
                         } else if (p.adaGambar) {
@@ -1177,7 +1183,8 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
             }
         }
 
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+            .onSizeChanged { tinggiOverlay = with(densitas) { it.height.toDp() } }) {
         if (modeSuara) {
             Surface(Modifier.fillMaxWidth().padding(horizontal = 18.dp),
                 shape = RoundedCornerShape(24.dp), color = Color.White, shadowElevation = 10.dp) {
@@ -1272,13 +1279,13 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                             fontWeight = FontWeight.Bold, color = TeksGelap)
                         Text(when {
                             cariInternet && masukan.isBlank() ->
-                                "Ketuk tombol kirim untuk menganalisa foto ini. Pencarian " +
+                                "Ketuk tombol kirim untuk menganalisis foto ini. Pencarian " +
                                     "internet butuh pertanyaan tertulis, jadi tanpa pertanyaan " +
-                                    "foto dianalisa tanpa pencarian."
+                                    "foto dianalisis tanpa pencarian."
                             cariInternet ->
-                                "Ketuk tombol kirim untuk menganalisa foto ini. Bila pertanyaanmu " +
+                                "Ketuk tombol kirim untuk menganalisis foto ini. Bila pertanyaanmu " +
                                     "butuh data terkini, sekalian dicarikan di internet."
-                            else -> "Ketuk tombol kirim untuk menganalisa foto ini."
+                            else -> "Ketuk tombol kirim untuk menganalisis foto ini."
                         }, fontSize = 13.sp, color = TeksAbu)
                     }
                     TombolIkonChat(Fa.XMARK, "Hapus gambar terlampir", Merah,
@@ -1336,7 +1343,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
             verticalAlignment = Alignment.CenterVertically) {
             var menuLampiran by remember { mutableStateOf(false) }
             Box {
-                TombolIkonChat(Fa.PAPERCLIP, "Lampirkan foto atau bahan pelajaran",
+                TombolIkonChat(Fa.PAPERCLIP, "Lampirkan foto atau Bahan Belajar",
                     HijauIkon, size = 19.sp) { menuLampiran = true }
                 DropdownMenu(expanded = menuLampiran, onDismissRequest = { menuLampiran = false }) {
                     DropdownMenuItem(
@@ -1349,7 +1356,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                         onClick = { menuLampiran = false; kamera.launch(null) })
                     DropdownMenuItem(
                         text = { Text(if (memprosesBahan) "Membaca berkas bahan…"
-                            else "Unggah bahan pelajaran") },
+                            else "Unggah Bahan Belajar") },
                         leadingIcon = { FaIcon(Fa.NOTE, size = 16.sp, color = HijauIkon) },
                         enabled = !memprosesBahan,
                         onClick = { menuLampiran = false; unggahBahanChat.launch(arrayOf(
@@ -1404,7 +1411,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
     }
 
     if (hapusRiwayat) {
-        DialogHapus("Hapus Riwayat Chat?",
+        DialogHapus("Hapus Riwayat Percakapan?",
             if (konteksId == 0L) "Percakapan konteks Umum akan dihapus dari HP ini. Riwayat petak lain tetap tersimpan."
             else "Percakapan petak ini akan dihapus dari HP ini. Riwayat konteks lain tetap tersimpan.",
             onBatal = { hapusRiwayat = false },

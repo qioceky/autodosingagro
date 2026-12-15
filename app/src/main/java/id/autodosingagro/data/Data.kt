@@ -10,7 +10,11 @@ import java.util.Locale
 val LocaleID: Locale = Locale("in", "ID")
 
 /** Format desimal ala Indonesia, mis. 2,5. */
-fun Double.fmtID(desimal: Int): String = String.format(LocaleID, "%.${desimal}f", this)
+/** Format adaptif: nol ekor dibuang, mis. 150,0 -> "150", 2,50 -> "2,5". */
+fun Double.fmtID(desimal: Int): String {
+    val s = String.format(LocaleID, "%.${desimal}f", this)
+    return if (s.contains(',')) s.trimEnd('0').trimEnd(',') else s
+}
 
 /** Baca angka dari input pengguna; menerima koma desimal Indonesia, mis. "2,5".
  *  Titik ribuan ala Indonesia dibaca sebagai ribuan ("1.000" = 1000), sedangkan
@@ -127,11 +131,11 @@ object TanamanDB {
             populasiPerHa = 160000,
             deskripsi = "Tanaman pangan utama. Dosis acuan: Urea 225 kg/ha, SP-36 100 kg/ha, KCl 100 kg/ha, dibagi 3 kali aplikasi.",
             fase = listOf(
-                Fase("Persemaian & Tanam", 0, 7, "Bibit pindah tanam, akar mulai pulih.", "Jaga air macak-macak, sulam bibit yang mati."),
-                Fase("Vegetatif / Anakan", 8, 45, "Jumlah anakan bertambah cepat, daun hijau memanjang.", "Penyiangan 1–2 kali, jaga air 2–5 cm, waspada keong dan wereng."),
-                Fase("Generatif / Bunting", 46, 65, "Malai mulai terbentuk di dalam batang.", "Jangan sampai kekeringan, waspada penggerek batang."),
-                Fase("Berbunga & Pengisian Gabah", 66, 95, "Malai keluar, gabah terisi susu sampai menguning.", "Air tetap cukup, waspada walang sangit dan burung."),
-                Fase("Pematangan & Panen", 96, 120, "Gabah menguning 85–90%.", "Keringkan lahan 7–10 hari sebelum panen.")
+                Fase("Persemaian dan Tanam", 0, 7, "Bibit pindah tanam, akar mulai pulih.", "Jaga air macak-macak, sulam bibit yang mati."),
+                Fase("Vegetatif atau Anakan", 8, 45, "Jumlah anakan bertambah cepat, daun hijau memanjang.", "Penyiangan 1–2 kali, jaga air 2–5 cm, waspada keong dan wereng."),
+                Fase("Generatif atau Bunting", 46, 65, "Malai mulai terbentuk di dalam batang.", "Jangan sampai kekeringan, waspada penggerek batang."),
+                Fase("Berbunga dan Pengisian Gabah", 66, 95, "Malai keluar, gabah terisi susu sampai menguning.", "Air tetap cukup, waspada walang sangit dan burung."),
+                Fase("Pematangan dan Panen", 96, 120, "Gabah menguning 85–90%.", "Keringkan lahan 7–10 hari sebelum panen.")
             ),
             jadwal = listOf(
                 AplikasiPupuk("Dasar", 7, listOf(Pupuk("Urea", 75.0), Pupuk("SP-36", 100.0), Pupuk("KCl", 50.0)), "Berikan 7–10 HST, tabur merata saat air macak-macak."),
@@ -165,7 +169,7 @@ object TanamanDB {
             fase = listOf(
                 Fase("Perkecambahan", 0, 7, "Kotiledon muncul ke permukaan.", "Tanah lembap, jangan tergenang."),
                 Fase("Vegetatif", 8, 35, "Daun trifoliat bertambah, bintil akar aktif.", "Penyiangan hati-hati, drainase lancar."),
-                Fase("Berbunga & Polong", 36, 60, "Bunga ungu atau putih, polong mulai terisi.", "Air cukup saat pengisian polong."),
+                Fase("Berbunga dan Polong", 36, 60, "Bunga ungu atau putih, polong mulai terisi.", "Air cukup saat pengisian polong."),
                 Fase("Panen", 61, 90, "Daun menguning dan rontok, polong cokelat.", "Panen pagi hari agar polong tidak pecah.")
             ),
             jadwal = listOf(
@@ -179,8 +183,8 @@ object TanamanDB {
             deskripsi = "Dosis acuan: pupuk kandang 10 ton/ha sebagai dasar, lalu NPK susulan bertahap. Panen bertahap berkali-kali mulai ±75 HST.",
             fase = listOf(
                 Fase("Vegetatif Awal", 0, 20, "Tanaman beradaptasi, tunas dan daun baru tumbuh.", "Siram teratur, pasang ajir sejak dini."),
-                Fase("Vegetatif / Cabang", 21, 40, "Percabangan Y terbentuk, kuncup bunga muncul.", "Buang tunas air di bawah cabang Y (perempelan)."),
-                Fase("Berbunga & Berbuah", 41, 70, "Bunga mekar, buah hijau membesar.", "Kebutuhan K naik untuk kualitas buah, waspada thrips dan antraknosa."),
+                Fase("Vegetatif atau Cabang", 21, 40, "Percabangan Y terbentuk, kuncup bunga muncul.", "Buang tunas air di bawah cabang Y (perempelan)."),
+                Fase("Berbunga dan Berbuah", 41, 70, "Bunga mekar, buah hijau membesar.", "Kebutuhan K naik untuk kualitas buah, waspada thrips dan antraknosa."),
                 Fase("Panen Bertahap", 71, 120, "Buah memerah, dipetik berkali-kali.", "Petik buah merah tiap 3–5 hari, lanjutkan NPK ringan tiap 2 minggu.")
             ),
             jadwal = listOf(
@@ -197,14 +201,14 @@ object TanamanDB {
             populasiPerHa = 33000,
             deskripsi = "Lebih bandel dan berumur panjang dari cabai merah. Dosis mirip, sedikit lebih ringan di awal.",
             fase = listOf(
-                Fase("Vegetatif Awal", 0, 20, "Pertumbuhan daun & akar.", "Siram teratur, ajir sejak dini."),
+                Fase("Vegetatif Awal", 0, 20, "Pertumbuhan daun dan akar.", "Siram teratur, ajir sejak dini."),
                 Fase("Percabangan", 21, 45, "Cabang banyak, bunga mulai muncul.", "Perempelan tunas air seperlunya."),
                 Fase("Berbuah", 46, 69, "Buah hijau bertambah banyak.", "K cukup, waspada lalat buah."),
                 Fase("Panen Bertahap", 70, 150, "Panen berkali-kali selama tanaman sehat.", "NPK ringan tiap 2–3 minggu selama masa panen.")
             ),
             jadwal = listOf(
                 AplikasiPupuk("Dasar", -7, listOf(Pupuk("Pupuk Kandang", 8000.0), Pupuk("SP-36", 250.0)), "Campur ke bedengan 7 hari sebelum tanam."),
-                AplikasiPupuk("Susulan 1", 15, listOf(Pupuk("NPK 16-16-16", 125.0)), "Kocor / tugal."),
+                AplikasiPupuk("Susulan 1", 15, listOf(Pupuk("NPK 16-16-16", 125.0)), "Kocor atau tugal."),
                 AplikasiPupuk("Susulan 2", 30, listOf(Pupuk("NPK 16-16-16", 125.0), Pupuk("KCl", 75.0)), ""),
                 AplikasiPupuk("Susulan 3", 50, listOf(Pupuk("NPK 16-16-16", 125.0)), "Saat buah lebat."),
                 AplikasiPupuk("Susulan 4", 70, listOf(Pupuk("NPK 16-16-16", 100.0), Pupuk("KCl", 75.0)), "Awal masa panen.")
@@ -235,7 +239,7 @@ object TanamanDB {
             deskripsi = "Dosis acuan per ha: kandang 5 ton, SP-36 200, KCl 200 (dibagi 2), ZA/Urea bertahap. Umbi peka genangan.",
             fase = listOf(
                 Fase("Tumbuh Awal", 0, 14, "Tunas daun keluar dari umbi bibit.", "Siram pagi-sore, tanah selalu lembap tidak becek."),
-                Fase("Vegetatif / Anakan", 15, 35, "Jumlah daun dan anakan umbi bertambah.", "Penyiangan hati-hati, waspada ulat dan bercak ungu."),
+                Fase("Vegetatif atau Anakan", 15, 35, "Jumlah daun dan anakan umbi bertambah.", "Penyiangan hati-hati, waspada ulat dan bercak ungu."),
                 Fase("Pembentukan Umbi", 36, 54, "Umbi mulai membesar, daun mulai rebah sebagian.", "Kurangi air bertahap, K untuk pembesaran umbi."),
                 Fase("Panen", 55, 70, "60–70% daun rebah dan menguning.", "Cabut, jemur umbi + daunnya 5–7 hari.")
             ),
@@ -252,32 +256,32 @@ object TanamanDB {
             deskripsi = "Umur pendek, panen cepat mulai ±35 HST. Dosis acuan: kandang 5 ton/ha + NPK bertahap tiap 10 hari.",
             fase = listOf(
                 Fase("Perkecambahan", 0, 7, "Benih berkecambah, daun lembaga membuka.", "Tanah lembap terus."),
-                Fase("Vegetatif / Merambat", 8, 20, "Sulur mulai merambat ke ajir atau lanjaran.", "Arahkan sulur ke lanjaran, siram cukup."),
-                Fase("Berbunga & Berbuah", 21, 34, "Bunga betina jadi buah muda.", "Air jangan kurang, kekurangan air = buah pahit dan bengkok."),
+                Fase("Vegetatif atau Merambat", 8, 20, "Sulur mulai merambat ke ajir atau lanjaran.", "Arahkan sulur ke lanjaran, siram cukup."),
+                Fase("Berbunga dan Berbuah", 21, 34, "Bunga betina jadi buah muda.", "Air jangan kurang, kekurangan air = buah pahit dan bengkok."),
                 Fase("Panen Bertahap", 35, 60, "Buah dipetik muda tiap 2 hari.", "Sering petik merangsang buah baru.")
             ),
             jadwal = listOf(
                 AplikasiPupuk("Dasar", -3, listOf(Pupuk("Pupuk Kandang", 5000.0), Pupuk("SP-36", 150.0)), "Campur ke lubang atau bedengan sebelum tanam."),
-                AplikasiPupuk("Susulan 1", 10, listOf(Pupuk("NPK 16-16-16", 100.0)), "Kocor / tugal."),
+                AplikasiPupuk("Susulan 1", 10, listOf(Pupuk("NPK 16-16-16", 100.0)), "Kocor atau tugal."),
                 AplikasiPupuk("Susulan 2", 20, listOf(Pupuk("NPK 16-16-16", 100.0)), "Saat mulai berbunga."),
                 AplikasiPupuk("Susulan 3", 30, listOf(Pupuk("NPK 16-16-16", 75.0), Pupuk("KCl", 50.0)), "Pengisian buah pertama.")
             )
         ),
         Tanaman(
-            id = "paria", nama = "Paria / Pare", latin = "Momordica charantia", kategori = "Hortikultura",
+            id = "paria", nama = "Paria atau Pare", latin = "Momordica charantia", kategori = "Hortikultura",
             ikon = R.drawable.ic_paria, foto = R.drawable.foto_paria, panenMin = 55, panenMax = 90, jarakTanam = "100 × 60 cm (lanjaran)",
             populasiPerHa = 16000,
             deskripsi = "Sayuran buah merambat, panen bertahap mulai ±55 HST. Dosis acuan: kandang 10 ton/ha + NPK bertahap, KCl saat berbuah.",
             fase = listOf(
                 Fase("Perkecambahan", 0, 7, "Benih berkecambah, daun lembaga membuka.", "Tanah lembap terus, jangan tergenang."),
-                Fase("Vegetatif / Merambat", 8, 25, "Sulur memanjang, daun melebar.", "Pasang lanjaran atau paranet, arahkan sulur, pangkas tunas air berlebih."),
+                Fase("Vegetatif atau Merambat", 8, 25, "Sulur memanjang, daun melebar.", "Pasang lanjaran atau paranet, arahkan sulur, pangkas tunas air berlebih."),
                 Fase("Berbunga", 26, 40, "Bunga jantan dan betina muncul bergantian.", "Air cukup, waspada lalat buah mulai fase ini."),
                 Fase("Berbuah", 41, 54, "Buah muda membesar dan bergerigi khas pare.", "Bungkus buah muda untuk cegah lalat buah."),
                 Fase("Panen Bertahap", 55, 90, "Buah dipetik saat gerigi masih rapat, belum menguning.", "Petik tiap 2–3 hari agar tanaman terus berbuah.")
             ),
             jadwal = listOf(
                 AplikasiPupuk("Dasar", -3, listOf(Pupuk("Pupuk Kandang", 10000.0), Pupuk("SP-36", 150.0)), "Campur ke lubang tanam sebelum tanam."),
-                AplikasiPupuk("Susulan 1", 14, listOf(Pupuk("NPK 16-16-16", 100.0)), "Kocor / tugal saat sulur aktif."),
+                AplikasiPupuk("Susulan 1", 14, listOf(Pupuk("NPK 16-16-16", 100.0)), "Kocor atau tugal saat sulur aktif."),
                 AplikasiPupuk("Susulan 2", 28, listOf(Pupuk("NPK 16-16-16", 100.0), Pupuk("KCl", 50.0)), "Awal berbunga."),
                 AplikasiPupuk("Susulan 3", 42, listOf(Pupuk("NPK 16-16-16", 75.0), Pupuk("KCl", 50.0)), "Pengisian buah pertama.")
             )
@@ -292,7 +296,7 @@ object TanamanDB {
                 Fase("Vegetatif", 8, 30, "Sulur menjalar cepat, daun lebar.", "Atur arah sulur, beri alas jerami agar buah tidak kontak tanah basah."),
                 Fase("Berbunga", 31, 50, "Bunga besar kuning, bunga betina punya bakal buah di pangkalnya.", "Bantu penyerbukan pagi hari bila lebah sedikit."),
                 Fase("Pembesaran Buah", 51, 84, "Buah membesar, kulit mengeras dan berubah krem.", "Batasi 2–3 buah per tanaman agar besar maksimal."),
-                Fase("Pematangan & Panen", 85, 110, "Tangkai mengering, kulit keras dan warna krem merata.", "Panen dengan tangkai, simpan di tempat kering — makin lama disimpan makin manis.")
+                Fase("Pematangan dan Panen", 85, 110, "Tangkai mengering, kulit keras dan warna krem merata.", "Panen dengan tangkai, simpan di tempat kering — makin lama disimpan makin manis.")
             ),
             jadwal = listOf(
                 AplikasiPupuk("Dasar", -3, listOf(Pupuk("Pupuk Kandang", 10000.0), Pupuk("SP-36", 150.0)), "Campur ke lubang tanam sebelum tanam."),
@@ -311,7 +315,7 @@ object TanamanDB {
                 Fase("Vegetatif", 8, 25, "Sulur menjalar, daun menjari.", "Atur sulur searah bedengan, mulsa membantu menekan gulma."),
                 Fase("Berbunga", 26, 40, "Bunga betina muncul di ketiak daun.", "Penyerbukan pagi hari. Batasi buah 2–3 per tanaman."),
                 Fase("Pembesaran Buah", 41, 69, "Buah membesar cepat, butuh air dan K banyak.", "Air jangan putus. Beri alas agar buah tidak busuk."),
-                Fase("Pematangan & Panen", 70, 90, "Sulur di pangkal buah mengering, bunyi buah nyaring saat diketuk.", "Kurangi air 5–7 hari sebelum panen agar manis.")
+                Fase("Pematangan dan Panen", 70, 90, "Sulur di pangkal buah mengering, bunyi buah nyaring saat diketuk.", "Kurangi air 5–7 hari sebelum panen agar manis.")
             ),
             jadwal = listOf(
                 AplikasiPupuk("Dasar", -3, listOf(Pupuk("Pupuk Kandang", 15000.0), Pupuk("SP-36", 200.0)), "Campur ke lubang atau bedengan sebelum tanam."),
@@ -330,7 +334,7 @@ object TanamanDB {
                 Fase("Vegetatif", 8, 22, "Batang memanjang, sulur keluar.", "Ikat ke lanjaran, pangkas cabang bawah."),
                 Fase("Berbunga", 23, 35, "Bunga betina di cabang lateral.", "Bantu penyerbukan. Pilih 1–2 buah terbaik per tanaman."),
                 Fase("Pembesaran Buah", 36, 59, "Buah membesar, jaring (net) mulai terbentuk.", "Gantung buah dengan jaring atau tali. Air stabil agar tidak pecah."),
-                Fase("Pematangan & Panen", 60, 80, "Aroma harum, tangkai mulai retak (slip).", "Kurangi air menjelang panen agar manis maksimal.")
+                Fase("Pematangan dan Panen", 60, 80, "Aroma harum, tangkai mulai retak (slip).", "Kurangi air menjelang panen agar manis maksimal.")
             ),
             jadwal = listOf(
                 AplikasiPupuk("Dasar", -3, listOf(Pupuk("Pupuk Kandang", 10000.0), Pupuk("SP-36", 200.0)), "Campur ke bedengan sebelum tanam."),
@@ -352,7 +356,7 @@ object TanamanDB {
             ),
             jadwal = listOf(
                 AplikasiPupuk("Dasar", -3, listOf(Pupuk("Pupuk Kandang", 10000.0), Pupuk("SP-36", 100.0)), "Campur merata ke bedengan sebelum tanam."),
-                AplikasiPupuk("Susulan 1", 10, listOf(Pupuk("NPK 16-16-16", 75.0)), "Kocor / tabur antar baris."),
+                AplikasiPupuk("Susulan 1", 10, listOf(Pupuk("NPK 16-16-16", 75.0)), "Kocor atau tabur antar baris."),
                 AplikasiPupuk("Susulan 2", 20, listOf(Pupuk("NPK 16-16-16", 75.0)), "Pembentukan daun — berhenti pupuk ±7 hari sebelum panen.")
             )
         )
@@ -402,7 +406,7 @@ fun formatDosis(kgPerHa: Double, luasM2: Double?, jumlahTanaman: Int?, populasiP
         hasil.add("${formatBeratGram(gramPerTanaman)}/tanaman")
     }
     if (hasil.isEmpty()) return "${kgPerHa.fmtID(0)} kg/ha"
-    return hasil.joinToString("  •  ")
+    return hasil.joinToString(" • ")
 }
 
 /** Kalender tanam: bulan-bulan (1-12) yang umumnya cocok untuk mulai tanam + catatan musim. */
@@ -411,8 +415,8 @@ object KalenderDB {
         "padi" to ("Musim hujan dan awal kemarau — butuh air banyak" to listOf(10, 11, 12, 1, 3, 4, 5)),
         "jagung" to ("Awal musim hujan atau akhir kemarau" to listOf(2, 3, 4, 8, 9, 10)),
         "kedelai" to ("Kemarau awal, tanah lembap tidak tergenang (sering setelah panen padi)" to listOf(3, 4, 5, 6)),
-        "cabai-merah" to ("Akhir musim hujan / awal kemarau — hindari puncak hujan (rawan penyakit)" to listOf(3, 4, 5, 8, 9)),
-        "cabai-rawit" to ("Akhir musim hujan / awal kemarau, lebih bandel dari cabai merah" to listOf(3, 4, 5, 8, 9, 10)),
+        "cabai-merah" to ("Akhir musim hujan atau awal kemarau — hindari puncak hujan (rawan penyakit)" to listOf(3, 4, 5, 8, 9)),
+        "cabai-rawit" to ("Akhir musim hujan atau awal kemarau, lebih bandel dari cabai merah" to listOf(3, 4, 5, 8, 9, 10)),
         "tomat" to ("Musim kemarau — buah tidak mudah busuk dan penyakit daun lebih ringan" to listOf(4, 5, 6, 7, 8)),
         "bawang-merah" to ("Musim kemarau — umbi peka genangan dan hujan" to listOf(4, 5, 6, 7, 8, 9)),
         "mentimun" to ("Sepanjang tahun, terbaik awal hujan dan awal kemarau" to listOf(2, 3, 4, 5, 8, 9, 10, 11)),
@@ -437,28 +441,28 @@ object GejalaDB {
             "Kekurangan nitrogen (N), atau akar tergenang sehingga penyerapan hara terganggu.",
             "Beri pupuk sumber N (sesuai jadwal: NPK/KNO3) sebagai susulan. Perbaiki drainase, jangan biarkan lahan becek."),
         Gejala("Daun kuning di antara tulang daun", "\uF06C",
-            "Kekurangan magnesium (Mg) atau besi (Fe) — sering di tanah masam / terlalu sering dipupuk K tinggi.",
+            "Kekurangan magnesium (Mg) atau besi (Fe) — sering di tanah masam atau terlalu sering dipupuk K tinggi.",
             "Tabur kapur dolomit bila tanah masam. Beri NPK seimbang, hindari KCl berlebihan sementara."),
-        Gejala("Bercak cokelat / hitam pada daun", "\uF06E",
-            "Penyakit bercak daun / antraknosa (jamur) — menyebar cepat di musim hujan dan daun basah lama.",
+        Gejala("Bercak cokelat atau hitam pada daun", "\uF06E",
+            "Penyakit bercak daun atau antraknosa (jamur) — menyebar cepat di musim hujan dan daun basah lama.",
             "Buang dan musnahkan daun atau buah sakit (jangan dikompos di lahan), atur jarak dan sirkulasi, fungisida sesuai label bila serangan meluas."),
-        Gejala("Daun berlubang / bekas gigitan", "\uF188",
+        Gejala("Daun berlubang atau bekas gigitan", "\uF188",
             "Hama pengunyah: ulat grayak, ulat buah, atau belalang.",
             "Cek bagian bawah daun pagi atau sore, ambil manual bila sedikit. Bila ambang terlampaui pakai pestisida selektif sesuai label dan bergilir bahan aktif."),
         Gejala("Tanaman layu", "\uF2C9",
             "Bila hanya siang dan pulih sore: kekurangan air. Bila layu terus dan pangkal batang berlendir atau berbau: layu bakteri. Bila batang cokelat kering: layu fusarium (jamur tanah).",
             "Siram cukup dan cek kelembapan. Tanaman layu bakteri atau fusarium: cabut + musnahkan jauh dari lahan, jangan tanam sefamili di petak itu dulu, perbaiki drainase."),
-        Gejala("Daun keriting & mengecil", "\uF188",
-            "Sering virus yang dibawa kutu daun / thrips / kutu kebul, atau kelebihan herbisida.",
+        Gejala("Daun keriting dan mengecil", "\uF188",
+            "Sering virus yang dibawa kutu daun, thrips, atau kutu kebul, atau kelebihan herbisida.",
             "Tanaman terinfeksi parah dicabut. Kendalikan serangga vektor (perangkap kuning, pestisida selektif), cabut gulma inang di sekitar lahan."),
         Gejala("Bunga banyak rontok", "\uF043",
-            "Air tidak stabil (kering lalu basah berlebihan), kekurangan K / boron, atau suhu ekstrem.",
-            "Jaga penyiraman teratur, beri KNO3 / MKP lewat kocor sesuai kalkulator, pasang mulsa agar kelembapan stabil."),
+            "Air tidak stabil (kering lalu basah berlebihan), kekurangan K atau boron, atau suhu ekstrem.",
+            "Jaga penyiraman teratur, beri KNO3 atau MKP lewat kocor sesuai kalkulator, pasang mulsa agar kelembapan stabil."),
         Gejala("Ujung buah busuk (tomat atau cabai)", "\uF5D1",
             "Busuk ujung buah (blossom end rot) — kekurangan kalsium di buah, biasanya karena air tidak stabil, bukan selalu karena tanah miskin Ca.",
             "Stabilkan penyiraman, beri dolomit atau sumber kalsium saat olah tanah, hindari pupuk N berlebihan yang memacu daun."),
         Gejala("Pertumbuhan kerdil", "\uF4D8",
-            "Tanah padat / masam, pupuk dasar kurang, atau akar terganggu (genangan, nematoda).",
+            "Tanah padat atau masam, pupuk dasar kurang, atau akar terganggu (genangan, nematoda).",
             "Gemburkan tanah, cek pH (target 5,5–7), tambah pupuk kandang atau kompos matang, lalu susulan NPK sesuai jadwal umur tanaman.")
     )
 }
@@ -502,13 +506,13 @@ object OptDB {
             "Periksa pucuk atau whorl rutin sejak muda. Ambil dan musnahkan kelompok telur dan larva pada serangan awal skala kecil. Manfaatkan musuh alami dan agens hayati terdaftar (parasitoid, Bacillus thuringiensis). Bila ambang tercapai: insektisida terdaftar efektif pada larva muda, arahkan ke pucuk, patuhi label dan rotasi cara kerja.",
             ilmiah = "Spodoptera frugiperda",
             catatan = "Larva instar awal jauh lebih mudah dikendalikan daripada larva besar yang bersembunyi di pucuk. Jangan mengandalkan kalender penyemprotan."),
-        Opt("Thrips pada Cabai", "Hama", R.drawable.opt_thrips, "Cabai & sayuran lain",
+        Opt("Thrips pada Cabai", "Hama", R.drawable.opt_thrips, "Cabai dan sayuran lain",
             "Daun muda mengeriting, menebal, berubah bentuk atau berwarna perunggu atau perak. Pucuk dan bunga rusak, buah muda berjaringan parut atau bercak (dapat mirip tungau atau gangguan fisiologis). Serangga sangat kecil dan ramping (±1 mm), betina cokelat tua-kehitaman bersayap sempit berumbai. Nimfa pucat kekuningan tak bersayap. Bersembunyi di bunga, pucuk dan bawah daun.",
             "Bibit sehat, sanitasi gulma inang, singkirkan bagian terserang berat. Perangkap perekat membantu pemantauan.",
             "Periksa pucuk, bunga dan bawah daun — ketuk di atas kertas putih untuk melihat yang jatuh. Konservasi predator dan agens hayati legal. Bila perlu: insektisida terdaftar sesuai label, rotasikan cara kerja, arahkan ke tempat hama bersembunyi.",
             ilmiah = "Thrips parvispinus (salah satu thrips penting pada cabai)",
             catatan = "Thrips sangat kecil — gejala saja tidak cukup memastikan spesies. Periksa dengan lup dan minta konfirmasi petugas bila ragu."),
-        Opt("Kutu Daun", "Hama", R.drawable.opt_kutu_daun, "Cabai, mentimun & sayuran",
+        Opt("Kutu Daun", "Hama", R.drawable.opt_kutu_daun, "Cabai, mentimun, dan sayuran",
             "Daun muda menggulung dan keriting, tanaman kerdil, pucuk melemah. Embun madu membuat daun lengket dan ditumbuhi cendawan jelaga. Beberapa spesies menularkan virus. Serangga kecil lunak berbentuk buah pir (hijau, kuning, atau kehitaman), berkoloni di pucuk dan bawah daun, punya sepasang sifunkuli (tabung kecil) di belakang abdomen.",
             "Kendalikan gulma inang, hindari nitrogen berlebihan (pucuk terlalu lunak), lestarikan kumbang koksi, larva lalat bunga, lacewing dan parasitoid.",
             "Pantau pucuk dan bawah daun (catat koloni, semut dan musuh alami). Serangan ringan: pangkas bagian padat koloni atau semprot air terarah. Serangan berat: produk terdaftar sesuai komoditas dan target, ikuti label serta masa prapanen.",
@@ -536,7 +540,7 @@ object OptDB {
             "Gunakan varietas tahan. Rotasi tanaman dengan tanaman bukan inang. Perbaiki drainase lahan. Gunakan benih dan media tanam sehat.",
             "Cabut dan musnahkan tanaman yang terinfeksi berat.",
             ilmiah = "Penyebab: Jamur Fusarium oxysporum"),
-        Opt("Busuk Daun", "Penyakit", R.drawable.opt_busuk_daun, "Tomat & kentang",
+        Opt("Busuk Daun", "Penyakit", R.drawable.opt_busuk_daun, "Tomat dan kentang",
             "Bercak basah berwarna hijau tua hingga cokelat pada daun, kemudian jaringan daun mengering dan membusuk.",
             "Jaga kebersihan lahan. Hindari kelembapan berlebihan. Gunakan varietas tahan jika tersedia.",
             "Buang bagian tanaman yang terinfeksi. Gunakan fungisida yang sesuai dan terdaftar.",
@@ -551,13 +555,13 @@ object OptDB {
             "Gunakan varietas padi tahan blas. Pupuk nitrogen secara berimbang. Kelola air sawah dengan baik. Lakukan pengamatan rutin.",
             "Gunakan fungisida sesuai rekomendasi jika diperlukan.",
             ilmiah = "Penyebab: Jamur Magnaporthe oryzae"),
-        Opt("Rebah Semai (Damping-off)", "Penyakit", R.drawable.opt_rebah_semai, "Bibit Sayuran & Hortikultura",
+        Opt("Rebah Semai (Damping-off)", "Penyakit", R.drawable.opt_rebah_semai, "Bibit Sayuran dan Hortikultura",
             "Menyerang sebelum atau sesudah kecambah muncul: batang pangkal bibit membusuk dan akhirnya rebah. Batang pangkal menyempit berwarna coklat atau hitam. Bibit tiba-tiba roboh meski sebelumnya tampak sehat. Permukaan tanah berjamur atau berbau lembap busuk. Kecambah gagal muncul karena busuk sebelum menembus permukaan tanah. Jamur penyebabnya hidup di tanah, sisa tanaman, atau air yang tergenang.",
             "Media semai steril (cocopeat, sekam bakar, tanah dikukus). Drainase baik dan hindari genangan. Penyiraman secukupnya. Beri jarak antar bibit. Benih berkualitas dan tidak kadaluarsa. Jaga kebersihan tray, alat dan lingkungan persemaian.",
             "Semprotkan fungisida hayati seperti Trichoderma harzianum untuk menekan jamur patogen.",
             ilmiah = "Penyebab: Jamur tanah Pythium spp., Rhizoctonia solani, Fusarium spp.",
             catatan = "Pencegahan paling efektif — bibit yang sudah terinfeksi sulit diselamatkan."),
-        Opt("Virus Kuning (Gemini)", "Penyakit", R.drawable.opt_virus_kuning, "Cabai & tomat",
+        Opt("Virus Kuning (Gemini)", "Penyakit", R.drawable.opt_virus_kuning, "Cabai dan tomat",
             "Vein clearing atau klorosis pada tulang daun. Daun muda mengecil, menguning cerah dan menggulung ke atas (cupping). Daun menebal, mosaik klorosis, pucuk cekung dan mengkerut. Tanaman kerdil, tidak berbunga atau berbuah bila infeksi sejak vegetatif. Infeksi berat menguning total.",
             "Sanitasi dan tindakan awal. Penggunaan benih dan kultur teknis (benih tahan virus).",
             "Pengendalian vektor kutu kebul. Pengendalian hayati dan nabati.",
@@ -596,7 +600,7 @@ object AlurDB {
                 "Tanam benih sesuai kedalaman anjuran jenis tanaman. Siram secukupnya. Tempatkan di lingkungan sesuai. Amati pertumbuhan setiap hari. Pisahkan bibit tidak normal atau terserang penyakit.",
                 "Kriteria bibit siap tanam: pertumbuhan sehat dan seragam, batang kokoh, daun berwarna normal, akar berkembang baik, tidak bergejala hama atau penyakit, jumlah daun dan umur sesuai jenis tanaman (tomat dan cabai dipindah setelah beberapa daun sejati)."
             )),
-        TahapBudidaya("3. Pengolahan Tanah / Lahan", R.drawable.alur_olah_lahan,
+        TahapBudidaya("3. Pengolahan Tanah atau Lahan", R.drawable.alur_olah_lahan,
             "Mempersiapkan lahan agar sesuai untuk pertumbuhan: struktur tanah baik, aerasi dan drainase lancar, gulma berkurang.",
             listOf(
                 "Bersihkan lahan dari gulma, sampah dan sisa tanaman sakit. Olah dengan cangkul atau traktor. Gemburkan tanah.",
@@ -610,7 +614,7 @@ object AlurDB {
                 "NPK: menyediakan nitrogen, fosfor dan kalium. Dolomit: mengoreksi tanah masam + memasok Ca dan Mg.",
                 "Pilih pupuk sesuai kebutuhan tanaman dan kondisi tanah. Sebarkan merata sesuai dosis. Campurkan ke tanah bila sesuai jenisnya."
             )),
-        TahapBudidaya("5. Penanaman / Pindah Tanam", R.drawable.alur_tanam,
+        TahapBudidaya("5. Penanaman atau Pindah Tanam", R.drawable.alur_tanam,
             "Memasukkan benih atau memindahkan bibit ke lahan budidaya dengan hati-hati agar akar tidak rusak.",
             listOf(
                 "Lahan siap. Buat lubang tanam sesuai ukuran perakaran. Letakkan bibit, tutup akar dengan tanah, padatkan ringan di pangkal. Siram setelah tanam.",

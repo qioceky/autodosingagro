@@ -16,6 +16,7 @@ import id.autodosingagro.data.PengingatSekali
 import id.autodosingagro.data.Store
 import id.autodosingagro.data.TanamanDB
 import id.autodosingagro.data.fmtID
+import id.autodosingagro.data.labelUmurHst
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -103,7 +104,7 @@ object PengingatPupuk {
                 if (tanggal.isBefore(hariIni)) return@forEach
                 // Kode alarm unik per petak + aplikasi (hash, bukan potongan ID waktu)
                 val code = ((ts.id * 31 + app.hst) % 900_000_000L).toInt().let { if (it < 0) -it else it } + 1
-                val isi = "${t.nama} — ${app.label} (umur ${app.hst} HST): " +
+                val isi = "${t.nama} — ${app.label} (${labelUmurHst(app.hst)}): " +
                     app.pupuk.joinToString { p -> "${p.nama} ${p.kgPerHa.fmtID(0)} kg/ha" }
                 pasang(tanggal, code, "Waktunya pupuk: ${ts.label}", isi)
                 if (h1Aktif) {

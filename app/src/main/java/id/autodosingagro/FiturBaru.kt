@@ -44,7 +44,7 @@ fun KepalaLayar(judul: String, sub: String, onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
         FaIcon(Fa.CHEV_L, size = 20.sp, color = Biru,
             modifier = Modifier.size(48.dp)
-                .clickable(onClickLabel = "Kembali") { onBack() }.padding(14.dp))
+                .clickable(onClickLabel = "Kembali") { onBack() }.padding(11.dp))
         Column(Modifier.weight(1f)) {
             Text(judul, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
             Text(sub, fontSize = 13.sp, color = TeksAbu)
@@ -53,6 +53,12 @@ fun KepalaLayar(judul: String, sub: String, onBack: () -> Unit) {
 }
 
 fun formatRp(n: Long): String = "Rp " + String.format(LocaleID, "%,d", n)
+
+/** Teks ringkasan usaha tani bersama layar dan laporan PDF. */
+fun teksTotalBiaya(totalBiaya: Long): String = "Total biaya: ${formatRp(totalBiaya)}"
+fun teksTotalPanen(totalPanen: Long, totalKg: Double): String =
+    "Total hasil panen: ${formatRp(totalPanen)}" +
+        if (totalKg > 0) " (${totalKg.fmtID(1)} kg)" else ""
 
 /* ---------------- DIAGNOSA GEJALA ---------------- */
 
@@ -91,7 +97,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp)
                 .semantics(mergeDescendants = true) { role = Role.Button; selected = aktif }
                 .clickable(onClickLabel = if (aktif) "Tutup gejala ${g.nama}" else "Lihat gejala ${g.nama}") { pilih = if (aktif) null else g }) {
-                Column(Modifier.padding(16.dp)) {
+                Column(Modifier.padding(13.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         FaIcon(g.ikon, size = 17.sp, color = Biru)
                         Spacer(Modifier.width(10.dp))
@@ -191,7 +197,7 @@ fun UsahaScreen(
         if (tanamanSaya.isEmpty()) {
             item {
                 Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                    Kosong(Fa.WALLET, "Belum ada tanaman dipantau. Tambahkan tanaman di menu Pantau, lalu catat biaya dan panennya di sini.")
+                    Kosong(Fa.WALLET, "Belum ada tanaman dipantau. Tambahkan tanaman di tab Pantau, lalu catat biaya dan panennya di sini.")
                 }
             }
         } else {
@@ -211,8 +217,8 @@ fun UsahaScreen(
                             Text("Ringkasan ${petak?.label ?: ""}", fontWeight = FontWeight.Bold, fontSize = 17.sp)
                         }
                         Spacer(Modifier.height(8.dp))
-                        Text("Total biaya: ${formatRp(totalBiaya)}", fontSize = 13.sp)
-                        Text("Total hasil panen: ${formatRp(totalPanenRp)} (${totalKg.fmtID(1)} kg)", fontSize = 13.sp)
+                        Text(teksTotalBiaya(totalBiaya), fontSize = 13.sp)
+                        Text(teksTotalPanen(totalPanenRp, totalKg), fontSize = 13.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.TREND, size = 13.sp, color = if (laba >= 0) Hijau else Merah)
                             Spacer(Modifier.width(6.dp))
@@ -298,7 +304,7 @@ fun UsahaScreen(
                         FaIcon(Fa.TRASH, size = 13.sp, color = TeksAbu,
                             modifier = Modifier.size(48.dp)
                                 .clickable(onClickLabel = "Hapus catatan ${tr.keterangan}") { hapusTrx = tr }
-                                .padding(17.dp))
+                                .padding(14.dp))
                     }
                 }
             }
@@ -492,7 +498,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                         FaIcon(Fa.TRASH, size = 15.sp, color = TeksAbu,
                             modifier = Modifier.size(48.dp)
                                 .clickable(onClickLabel = "Hapus foto pilihan") { fotoUri = null }
-                                .padding(16.dp))
+                                .padding(13.dp))
                     }
                 }
                 Field("Panen mulai (HST) *", panenMin, { panenMin = it }, angka = true, hint = "contoh: 25")
@@ -535,16 +541,16 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                                 populasiPerHa = pop ?: 20000,
                                 deskripsi = deskripsi.trim().ifBlank { "Tanaman kustom buatan pengguna." },
                                 fase = listOf(
-                                    Fase("Persemaian & Awal Tanam", 0, (m * 0.15).toInt().coerceAtLeast(1),
-                                        "Benih berkecambah / bibit baru pindah tanam, daun pertama muncul.",
+                                    Fase("Persemaian dan Awal Tanam", 0, (m * 0.15).toInt().coerceAtLeast(1),
+                                        "Benih berkecambah atau bibit baru pindah tanam, daun pertama muncul.",
                                         "Jaga kelembapan media, lindungi dari hujan deras dan hama awal."),
                                     Fase("Pertumbuhan Vegetatif", (m * 0.15).toInt().coerceAtLeast(1), (m * 0.45).toInt(),
                                         "Daun dan batang tumbuh cepat, tanaman meninggi dan merimbun.",
                                         "Pupuk susulan sumber N, penyiangan, penyiraman teratur."),
                                     Fase("Generatif", (m * 0.45).toInt(), (m * 0.8).toInt(),
-                                        "Muncul bunga / bakal buah / umbi mulai terbentuk dan membesar.",
+                                        "Muncul bunga, bakal buah, atau umbi mulai terbentuk dan membesar.",
                                         "Tekankan pupuk K, jaga air stabil, pantau hama buah dan penyakit."),
-                                    Fase("Pematangan & Panen", (m * 0.8).toInt(), m,
+                                    Fase("Pematangan dan Panen", (m * 0.8).toInt(), m,
                                         "Hasil mulai matang dan siap dipanen bertahap atau serentak.",
                                         "Kurangi pupuk N, panen tepat waktu agar kualitas terbaik.")
                                 ),
@@ -575,10 +581,10 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
 fun BarisGrafik(label: String, nilai: Int, maks: Int, warna: Color) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, fontSize = 13.sp, color = TeksGelap, modifier = Modifier.width(118.dp))
-        Box(Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(7.dp)).background(Color(0xFFE8EEF2))) {
+        Box(Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFFE8EEF2))) {
             if (nilai > 0 && maks > 0) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(nilai.toFloat() / maks)
-                    .clip(RoundedCornerShape(7.dp)).background(warna))
+                    .clip(RoundedCornerShape(8.dp)).background(warna))
             }
         }
         Spacer(Modifier.width(8.dp))
@@ -603,12 +609,12 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(
-                            if (pengingatAktif) "Notifikasi pengingat aktif" else "Notifikasi pengingat mati",
+                            if (pengingatAktif) "Pengingat pupuk aktif" else "Pengingat pupuk mati",
                             fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap
                         )
                         Text(
-                            if (pengingatAktif) "Kamu akan diingatkan jam $jamTeks di hari pemupukan$h1Teks. Atur di menu Pengaturan."
-                            else "Aktifkan Pengingat Pupuk di menu Pengaturan agar diingatkan di hari pemupukan.",
+                            if (pengingatAktif) "Kamu akan diingatkan jam $jamTeks di hari pemupukan$h1Teks. Atur di tab Pengaturan."
+                            else "Aktifkan pengingat pupuk di tab Pengaturan agar diingatkan di hari pemupukan.",
                             fontSize = 13.sp, color = TeksAbu
                         )
                     }
@@ -646,7 +652,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.CHART, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
-                            Text("Ringkasan & Grafik Tanamanmu", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
+                            Text("Ringkasan dan Grafik Tanamanmu", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
                         }
                         Spacer(Modifier.height(12.dp))
                         Row(Modifier.fillMaxWidth()) {
@@ -678,7 +684,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
         if (tanamanSaya.isEmpty()) {
             item {
                 Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                    Kosong(Fa.CALENDAR, "Belum ada tanaman dipantau. Tambahkan tanaman di menu Pantau, jadwal pupuknya otomatis tampil di sini.")
+                    Kosong(Fa.CALENDAR, "Belum ada tanaman dipantau. Tambahkan tanaman di tab Pantau, jadwal pupuknya otomatis tampil di sini.")
                 }
             }
         }
@@ -775,14 +781,15 @@ fun KartuCuaca() {
                 FaIcon(Fa.PIN, size = 13.sp, color = Biru)
                 Spacer(Modifier.width(6.dp))
                 Text(kota.nama, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
-                    modifier = Modifier.weight(1f))
+                    modifier = Modifier.weight(1f), maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 Text("Ganti kota", fontSize = 13.sp, color = BiruTeks, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.heightIn(min = 48.dp)
                         .clickable(onClickLabel = "Ganti kota cuaca") { dialogKota = true }
                         .padding(horizontal = 8.dp, vertical = 14.dp))
                 FaIcon(Fa.UPDATE, size = 13.sp, color = Biru,
                     modifier = Modifier.size(48.dp)
-                        .clickable(onClickLabel = "Segarkan cuaca") { segarkan() }.padding(17.dp))
+                        .clickable(onClickLabel = "Segarkan cuaca") { segarkan() }.padding(14.dp))
             }
             if (c == null) {
                 Spacer(Modifier.height(8.dp))
@@ -863,7 +870,7 @@ fun KartuCuaca() {
         ) {
                 Column {
                     OutlinedTextField(value = kata, onValueChange = { kata = it; pesanKota = "" },
-                        label = { Text("Nama kota / kabupaten") }, singleLine = true,
+                        label = { Text("Nama kota atau kabupaten") }, singleLine = true,
                         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp))
                     if (pesanKota.isNotBlank()) Text(pesanKota, fontSize = 13.sp, color = Merah,
                         modifier = Modifier.padding(top = 8.dp))
@@ -930,13 +937,13 @@ fun OptScreen(onBack: () -> Unit) {
                     }
                     Spacer(Modifier.height(8.dp))
                     Text("Gejala", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = BiruKartu)
-                    Text(o.gejala, fontSize = 13.sp, color = TeksGelap)
+                    Text(o.gejala, fontSize = 13.sp, color = TeksGelap, lineHeight = 19.sp)
                     Spacer(Modifier.height(6.dp))
                     Text("Pencegahan", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = BiruKartu)
                     Text(o.pencegahan, fontSize = 13.sp, color = TeksGelap)
                     Spacer(Modifier.height(6.dp))
                     Text("Pengendalian", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = BiruKartu)
-                    Text(o.pengendalian, fontSize = 13.sp, color = TeksGelap)
+                    Text(o.pengendalian, fontSize = 13.sp, color = TeksGelap, lineHeight = 19.sp)
                     if (o.catatan.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
                         Text("Catatan lapangan", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = BiruKartu)
@@ -960,7 +967,7 @@ fun OptScreen(onBack: () -> Unit) {
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             Text("${i + 1}.", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Biru)
                             Spacer(Modifier.width(7.dp))
-                            Text(l, fontSize = 13.sp, color = TeksGelap)
+                            Text(l, fontSize = 13.sp, color = TeksGelap, lineHeight = 19.sp)
                         }
                     }
                 }
@@ -980,7 +987,7 @@ fun OptScreen(onBack: () -> Unit) {
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(l, fontSize = 13.sp, color = TeksGelap)
+                            Text(l, fontSize = 13.sp, color = TeksGelap, lineHeight = 19.sp)
                         }
                     }
                 }
@@ -1002,14 +1009,14 @@ fun OptScreen(onBack: () -> Unit) {
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(l, fontSize = 13.sp, color = TeksGelap)
+                            Text(l, fontSize = 13.sp, color = TeksGelap, lineHeight = 19.sp)
                         }
                     }
                     Spacer(Modifier.height(6.dp))
                     Text("Pengendalian sebaiknya melalui Pengendalian Hama Terpadu (PHT): gabungan metode yang efektif, ekonomis dan ramah lingkungan.", fontSize = 13.sp, color = TeksAbu)
                 }
             }
-            Text("Materi hama dan penyakit: dokumen ringkasan hama dan penyakit tanaman. Foto penyakit dan alur budidaya: dari dokumen materi. Foto hama: Wikimedia Commons (lisensi CC — rincian di Pengaturan). Untuk serangan berat di lapangan, konsultasikan ke guru atau penyuluh/POPT sebelum memakai pestisida kimia.",
+            Text("Materi hama dan penyakit: dokumen ringkasan hama dan penyakit tanaman. Foto penyakit dan alur budidaya: dari dokumen materi. Foto hama: Wikimedia Commons (lisensi CC — rincian di Pengaturan). Untuk serangan berat di lapangan, konsultasikan ke guru, penyuluh, atau POPT sebelum memakai pestisida kimia.",
                 fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
         }
     }
@@ -1033,13 +1040,13 @@ fun AlurScreen(onBack: () -> Unit) {
                     }
                     Text(t.nama, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
                     Spacer(Modifier.height(4.dp))
-                    Text(t.ringkasan, fontSize = 13.sp, color = TeksGelap)
+                    Text(t.ringkasan, fontSize = 13.sp, color = TeksGelap, lineHeight = 19.sp)
                     Spacer(Modifier.height(6.dp))
                     t.langkah.forEach { l ->
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(l, fontSize = 13.sp, color = TeksGelap)
+                            Text(l, fontSize = 13.sp, color = TeksGelap, lineHeight = 19.sp)
                         }
                     }
                 }
@@ -1062,7 +1069,7 @@ fun AlurScreen(onBack: () -> Unit) {
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(l, fontSize = 13.sp, color = TeksGelap)
+                            Text(l, fontSize = 13.sp, color = TeksGelap, lineHeight = 19.sp)
                         }
                     }
                 }
@@ -1080,7 +1087,7 @@ fun AlurScreen(onBack: () -> Unit) {
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(l, fontSize = 13.sp, color = TeksGelap)
+                            Text(l, fontSize = 13.sp, color = TeksGelap, lineHeight = 19.sp)
                         }
                     }
                 }
@@ -1128,7 +1135,7 @@ fun RiwayatNotifScreen(onBack: () -> Unit) {
                             modifier = Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(4.dp))
-                    Text(r.isi, fontSize = 13.sp, color = TeksGelap)
+                    Text(r.isi, fontSize = 13.sp, color = TeksGelap, lineHeight = 19.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(r.waktuTeks(), fontSize = 13.sp, color = TeksAbu)
                 }

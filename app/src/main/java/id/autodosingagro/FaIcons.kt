@@ -18,6 +18,9 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import id.autodosingagro.data.Tanaman
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.LineHeightStyle
 
 /**
  * Ikon Font Awesome Free Solid 6.5.2 — font dibundel lokal di
@@ -118,12 +121,22 @@ fun FaIcon(
 ) {
     val context = LocalContext.current
     val typeface = remember { FaTypeface.get(context) }
+    // Glyph FA lebih tinggi dari line-height bawaan Material3; tanpa
+    // lineHeight longgar + font padding, atas/bawah ikon terpotong.
     Text(
         icon,
         modifier = modifier,
         fontFamily = FontFamily(typeface),
         fontSize = size,
-        color = color
+        lineHeight = size * 1.2f,
+        color = color,
+        style = TextStyle(
+            platformStyle = PlatformTextStyle(includeFontPadding = true),
+            lineHeightStyle = LineHeightStyle(
+                alignment = LineHeightStyle.Alignment.Center,
+                trim = LineHeightStyle.Trim.None
+            )
+        )
     )
 }
 

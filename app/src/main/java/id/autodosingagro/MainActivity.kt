@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -46,8 +47,8 @@ import java.time.format.DateTimeFormatter
 
 val BiruGelap = Color(0xFF0E2A47)
 val BiruKartu = Color(0xFF123A63)
-val Biru = Color(0xFF3A8DDE)
-val BiruTerang = Color(0xFF6FB3E8)
+val Biru = Color(0xFF1F6FB2)
+val BiruTerang = Color(0xFF2E74B8)
 val BiruMuda = Color(0xFFD9EAFB)
 val BiruSangatMuda = Color(0xFFEFF6FE)
 val Hijau = Color(0xFF3FBF6B)
@@ -61,11 +62,11 @@ val BiruTeks = Color(0xFF1668B4)
 /** Oranye khusus teks kecil agar terbaca (Oranye terang hanya untuk grafik/ikon). */
 val OranyeTeks = Color(0xFF8A5A00)
 val Oranye = Color(0xFFF5A623)
-val Garis = Color(0xFFE4F3E8)
+val Garis = Color(0xFFA9CBB6)
 val Merah = Color(0xFFB3261E)
 val HijauGelap = Color(0xFF14532D)
 val HijauPastel = Color(0xFFE2F5E9)
-val HijauIkon = Color(0xFF2E9E57)
+val HijauIkon = Color(0xFF1E7A43)
 
 val fmtTanggal: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM yyyy", LocaleID)
 
@@ -86,6 +87,17 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+/** Geser isi ke atas sekaligus mengembalikan ruang layout-nya, pengganti
+ *  offset negatif bertumpuk yang menyisakan ruang kosong tak terlihat. */
+fun Modifier.ringkasAtas(kurang: androidx.compose.ui.unit.Dp): Modifier =
+    this.then(androidx.compose.ui.layout.layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints)
+        val geser = kurang.roundToPx()
+        layout(placeable.width, (placeable.height - geser).coerceAtLeast(0)) {
+            placeable.placeRelative(0, -geser)
+        }
+    })
 
 /** Kartu Soft Clean: putih, sudut 24dp, bayangan lembut (timbul). */
 @Composable
@@ -196,7 +208,7 @@ fun App() {
     var pengingatH1 by remember { mutableStateOf(store.pengingatH1()) }
     var aktifitas by remember { mutableStateOf(store.aktifitasHarian() ?: listOf(
         AktivitasItem("Periksa kelembapan tanah dan kondisi daun pagi ini"),
-        AktivitasItem("Catat tinggi tanaman dan jumlah daun di menu Pantau"),
+        AktivitasItem("Catat tinggi tanaman dan jumlah daun di tab Pantau"),
         AktivitasItem("Buka Kalkulator Dosis untuk menghitung kebutuhan pupuk petakmu")
     )) }
     LaunchedEffect(tanamanSaya, pengingatAktif, pengingatJam, pengingatH1) { PengingatPupuk.jadwalkanUlang(context) }
@@ -437,20 +449,22 @@ fun BerandaScreen(
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Auto Dosing Agro Technology", color = Color.White,
-                            fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Text("Pemantau pertumbuhan tanaman",
-                            color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                     FaIcon(Fa.BELL, size = 19.sp, color = Color.White,
                         modifier = Modifier.size(48.dp)
                             .clickable(onClickLabel = "Riwayat notifikasi") { onLayar("riwayat-notif") }
-                            .padding(14.dp))
+                            .padding(11.dp))
                 }
             }
         }
         item {
             AnimasiMasuk(0) {
-                Box(Modifier.padding(horizontal = 18.dp).offset(y = (-42).dp)) {
+                Box(Modifier.padding(horizontal = 18.dp).ringkasAtas(42.dp)) {
                     KartuCuaca()
                 }
             }
@@ -480,7 +494,7 @@ fun BerandaScreen(
                 val selisihLog = hariIniL.toEpochDay() - acuan.toEpochDay()
                 if (selisihLog >= 7) kegiatan.add(Kegiatan(Fa.NOTE, "Catat pertumbuhan ${ts.label} — sudah $selisihLog hari belum dicatat (tinggi dan jumlah daun)"))
             }
-            Column(Modifier.padding(horizontal = 18.dp).offset(y = (-30).dp)) {
+            Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
                 Kartu(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -496,7 +510,7 @@ fun BerandaScreen(
                         Spacer(Modifier.height(8.dp))
                         if (kegiatan.isEmpty()) {
                             if (tanamanSaya.isEmpty())
-                                Kosong(Fa.SEEDLING, "Belum ada tanaman dipantau. Tambahkan tanaman di menu Pantau, kegiatan pupuk dan panenmu tampil di sini.", "Ke Menu Pantau") { onPantau() }
+                                Kosong(Fa.SEEDLING, "Belum ada tanaman dipantau. Tambahkan tanaman di tab Pantau, kegiatan pupuk dan panenmu tampil di sini.", "Ke Tab Pantau") { onPantau() }
                             else
                                 Kosong(Fa.SQ_CHECK, "Tidak ada kegiatan wajib hari ini — tanamanmu aman. Periksa lagi besok, atau lihat jadwal lengkap di Jadwal Pupuk.")
                         } else {
@@ -518,7 +532,7 @@ fun BerandaScreen(
             }
         }
         item {
-            Column(Modifier.padding(horizontal = 18.dp).offset(y = (-26).dp)) {
+            Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
                 Text("Menu Utama", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
                 Spacer(Modifier.height(12.dp))
                 // ikon, label, warna pastel wadah, warna ikon, aksi (selaras hijau)
@@ -554,7 +568,7 @@ fun BerandaScreen(
                                     }
                                     Spacer(Modifier.height(8.dp))
                                     Text(m.label, fontSize = 13.sp, textAlign = TextAlign.Center,
-                                        fontWeight = FontWeight.Bold, color = TeksGelap, lineHeight = 15.sp)
+                                        fontWeight = FontWeight.Bold, color = TeksGelap, lineHeight = 17.sp)
                                 }
                             }
                         }
@@ -565,7 +579,7 @@ fun BerandaScreen(
         }
         if (tanamanSaya.isNotEmpty()) {
             item {
-                Column(Modifier.padding(horizontal = 18.dp).offset(y = (-18).dp)) {
+                Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
                     Text("Tanaman yang Sedang Dipantau", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
                     Spacer(Modifier.height(8.dp))
                     tanamanSaya.take(4).forEach { ts ->
@@ -576,7 +590,8 @@ fun BerandaScreen(
                                 TanamanIcon(t, size = 40.dp, color = Hijau)
                                 Spacer(Modifier.width(11.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text(ts.label, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
+                                    Text(ts.label, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap,
+                                        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                     Text(if (hst < 0) "Rencana tanam • Mulai dalam ${-hst} hari (${ts.tanggalTanam.format(fmtTanggal)})"
                                          else "Umur $hst HST • ${t.fasePada(hst)?.nama ?: "Menjelang Panen"} • Panen ±${t.panenMin}–${t.panenMax} HST",
                                         fontSize = 13.sp, color = TeksAbu)
@@ -595,7 +610,7 @@ fun BerandaScreen(
             }
         }
         item {
-            Column(Modifier.padding(start = 18.dp).offset(y = (-12).dp)) {
+            Column(Modifier.padding(start = 18.dp).padding(top = 12.dp)) {
                 Row(Modifier.fillMaxWidth().padding(end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Kategori Tanaman", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                         modifier = Modifier.weight(1f))
@@ -606,11 +621,18 @@ fun BerandaScreen(
                 }
                 Spacer(Modifier.height(12.dp))
                 val stateKategori = androidx.compose.foundation.lazy.rememberLazyListState()
+                // Auto-geser berhenti lama sesudah pengguna menggeser sendiri.
+                var sentuhTerakhir by remember { mutableStateOf(0L) }
+                LaunchedEffect(stateKategori.isScrollInProgress) {
+                    if (stateKategori.isScrollInProgress)
+                        sentuhTerakhir = System.currentTimeMillis()
+                }
                 LaunchedEffect(Unit) {
                     var idx = 0
                     while (true) {
                         kotlinx.coroutines.delay(2600)
-                        if (!stateKategori.isScrollInProgress) {
+                        val jedaManual = System.currentTimeMillis() - sentuhTerakhir < 15000
+                        if (!stateKategori.isScrollInProgress && !jedaManual) {
                             idx = (idx + 1) % TanamanDB.semua.size
                             try { stateKategori.animateScrollToItem(idx) } catch (e: Exception) { }
                         }
@@ -624,7 +646,7 @@ fun BerandaScreen(
                                 TanamanIcon(t, size = 46.dp, color = Biru)
                                 Spacer(Modifier.height(8.dp))
                                 Text(t.nama, color = TeksGelap, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-                                Text("${t.jadwal.size} Jadwal Pupuk • Panen ${t.panenMin}–${t.panenMax} HST",
+                                Text("Jadwal pupuk ${t.jadwal.size} tahap • Panen ${t.panenMin}–${t.panenMax} HST",
                                     color = TeksAbu, fontSize = 13.sp)
                             }
                         }
@@ -633,8 +655,7 @@ fun BerandaScreen(
             }
         }
         item {
-            Column(Modifier.padding(horizontal = 18.dp)) {
-                
+            Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
                 var teksBaru by remember { mutableStateOf("") }
                 var dialogAktifitas by remember { mutableStateOf(false) }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
