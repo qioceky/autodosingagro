@@ -32,7 +32,7 @@ import java.time.LocalDate
 
 @Composable
 fun JudulHalaman(judul: String, sub: String) {
-    Column(Modifier.fillMaxWidth().padding(18.dp)) {
+    Column(Modifier.fillMaxWidth().statusBarsPadding().padding(18.dp)) {
         Text(judul, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
         Spacer(Modifier.height(2.dp))
         Text(sub, fontSize = 13.sp, color = TeksAbu)
@@ -114,7 +114,7 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
     var konfirmasiHapus by remember { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
-            Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.statusBarsPadding().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                 FaIcon(Fa.CHEV_L, size = 20.sp, color = Biru,
                     modifier = Modifier.clickable { onBack() }.padding(end = 14.dp))
                 Box(Modifier.size(50.dp).clip(RoundedCornerShape(14.dp)).background(BiruSangatMuda),

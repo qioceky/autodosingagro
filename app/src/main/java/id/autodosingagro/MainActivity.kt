@@ -207,7 +207,7 @@ fun App() {
     // Kalkulator Dosis: navbar tampil diam, konten diberi ruang bawah.
     val layarTurunan = layar != null || detailId != null
     Box(Modifier.fillMaxSize().background(Latar)) {
-        Box(Modifier.fillMaxSize().padding(bottom = if (!layarTurunan && tab == Tab.DOSIS) 100.dp else 0.dp)) {
+        Box(Modifier.fillMaxSize().then(if (layarTurunan) Modifier.navigationBarsPadding() else Modifier).padding(bottom = if (!layarTurunan && tab == Tab.DOSIS) 100.dp else 0.dp)) {
                 when {
                     layar == "tambah-tanaman" -> TambahTanamanScreen(
                         onSimpan = { t ->
@@ -279,7 +279,7 @@ fun App() {
                 }
         }
         if (!layarTurunan) {
-            Box(Modifier.align(Alignment.BottomCenter)) {
+            Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding()) {
                 BottomNav(tab = tab, onTab = { tab = it; detailId = null; layar = null })
             }
             // Tombol melayang AgroTech-G di 4 layar utama (bukan Kalkulator Dosis)
