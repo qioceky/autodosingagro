@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AutoDosingAgro" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#2E6DB0</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#E4F3E8</item>
+        <item name="android:windowSplashScreenBackground">#E4F3E8</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+    </style>
+</resources>

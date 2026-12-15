@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.autodosingagro.data.*
 import java.time.LocalDate
+import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 
 val BiruGelap = Color(0xFF0E2A47)
@@ -116,6 +117,11 @@ fun DialogHapus(judul: String, pesan: String, onBatal: () -> Unit, onHapus: () -
 
 @Composable
 fun App() {
+    var tampilSplash by remember { mutableStateOf(true) }
+    if (tampilSplash) {
+        SplashScreen { tampilSplash = false }
+        return
+    }
     val context = LocalContext.current
     val store = remember { Store(context) }
     remember { TanamanDB.kustom = store.loadKustom(); true }
@@ -588,5 +594,61 @@ fun BerandaScreen(
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
+}
+
+/** Splash pembuka gaya A: latar hijau lembut, logo 3D membesar + berputar pelan,
+    nama naik, tagline memudar, lalu masuk Beranda. */
+@Composable
+fun SplashScreen(onSelesai: () -> Unit) {
+    val skala = remember { androidx.compose.animation.core.Animatable(0.6f) }
+    val putar = remember { androidx.compose.animation.core.Animatable(-24f) }
+    val alphaLogo = remember { androidx.compose.animation.core.Animatable(0f) }
+    val alphaNama = remember { androidx.compose.animation.core.Animatable(0f) }
+    val geserNama = remember { androidx.compose.animation.core.Animatable(24f) }
+    val alphaTagline = remember { androidx.compose.animation.core.Animatable(0f) }
+    val alphaSemua = remember { androidx.compose.animation.core.Animatable(1f) }
+    LaunchedEffect(Unit) {
+        launch { alphaLogo.animateTo(1f, androidx.compose.animation.core.tween(450)) }
+        launch { skala.animateTo(1f, androidx.compose.animation.core.tween(750,
+            easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+        launch { putar.animateTo(0f, androidx.compose.animation.core.tween(900,
+            easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+        kotlinx.coroutines.delay(420)
+        launch { alphaNama.animateTo(1f, androidx.compose.animation.core.tween(450)) }
+        launch { geserNama.animateTo(0f, androidx.compose.animation.core.tween(450,
+            easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+        kotlinx.coroutines.delay(300)
+        alphaTagline.animateTo(1f, androidx.compose.animation.core.tween(400))
+        kotlinx.coroutines.delay(520)
+        alphaSemua.animateTo(0f, androidx.compose.animation.core.tween(280))
+        onSelesai()
+    }
+    Column(
+        Modifier.fillMaxSize().background(Latar)
+            .androidx.compose.ui.graphics.graphicsLayer(alpha = alphaSemua.value),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(R.mipmap.ic_launcher_foreground),
+            contentDescription = "Logo Auto Dosing Agro Technology",
+            modifier = Modifier.size(190.dp).clip(CircleShape)
+                .androidx.compose.ui.graphics.graphicsLayer(
+                    scaleX = skala.value, scaleY = skala.value,
+                    rotationZ = putar.value, alpha = alphaLogo.value)
+        )
+        Spacer(Modifier.height(26.dp))
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.androidx.compose.ui.graphics.graphicsLayer(
+                alpha = alphaNama.value, translationY = geserNama.value)
+        ) {
+            Text("Auto Dosing", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+            Text("Agro Technology", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+        }
+        Spacer(Modifier.height(10.dp))
+        Text("Pantau pertumbuhan & hitung dosis pupuk", fontSize = 14.sp, color = TeksAbu,
+            modifier = Modifier.androidx.compose.ui.graphics.graphicsLayer(alpha = alphaTagline.value))
     }
 }
