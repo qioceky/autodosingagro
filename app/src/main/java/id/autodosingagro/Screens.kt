@@ -498,9 +498,11 @@ fun PantauScreen(
                         FaIcon(Fa.TRASH, size = 15.sp, color = TeksAbu,
                             modifier = Modifier.clickable { hapusPetak = ts })
                     }
-                    Text("${t.nama} • Tanam ${ts.tanggalTanam.format(fmtTanggal)} • Umur $hst HST",
+                    Text(if (hst < 0) "${t.nama} • Rencana tanam ${ts.tanggalTanam.format(fmtTanggal)} • Mulai dalam ${-hst} hari"
+                         else "${t.nama} • Tanam ${ts.tanggalTanam.format(fmtTanggal)} • Umur $hst HST",
                         fontSize = 12.sp, color = TeksAbu)
-                    Text("Fase: ${fase?.nama ?: "Menjelang / lewat panen"} • Progres ${(t.progres(hst) * 100).toInt()}%",
+                    Text(if (hst < 0) "Fase: Belum tanam • Progres 0%"
+                         else "Fase: ${fase?.nama ?: "Menjelang / lewat panen"} • Progres ${(t.progres(hst) * 100).toInt()}%",
                         fontSize = 12.sp, color = Biru, fontWeight = FontWeight.SemiBold)
                     LinearProgressIndicator(progress = { t.progres(hst) }, color = Hijau,
                         trackColor = Garis, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
@@ -585,7 +587,7 @@ fun PantauScreen(
             PilihanTanaman(tanamanId) { tanamanId = it }
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Field("Nama petak / label", label, { label = it }, hint = "contoh: Cabai Petak 1")
-                Field("Tanggal tanam (TTTT-BB-HH)", tanggal, { tanggal = it }, hint = "2026-11-10")
+                Field("Tanggal tanam (TTTT-BB-HH)", tanggal, { tanggal = it }, hint = "2026-11-10 — boleh masa depan untuk rencana")
                 Field("Luas petak (m²)", luas, { luas = it }, angka = true)
                 Field("Jumlah tanaman", jumlah, { jumlah = it }, angka = true)
                 if (pesan.isNotBlank()) Text(pesan, color = Merah, fontSize = 13.sp)
@@ -593,7 +595,6 @@ fun PantauScreen(
                     val tgl = try { LocalDate.parse(tanggal.trim()) } catch (e: Exception) { null }
                     if (label.isBlank()) pesan = "Isi nama petak dulu."
                     else if (tgl == null) pesan = "Tanggal tanam tidak valid — pakai format TTTT-BB-HH, misalnya 2026-11-10."
-                    else if (tgl.isAfter(LocalDate.now())) pesan = "Tanggal tanam tidak boleh di masa depan."
                     else {
                         onTambah(TanamanSaya(System.currentTimeMillis(), label.trim(), tanamanId, tgl,
                             (luas.toDoubleID() ?: 0.0).coerceAtLeast(0.0),

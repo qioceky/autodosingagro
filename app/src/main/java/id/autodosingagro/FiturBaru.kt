@@ -221,7 +221,7 @@ fun UsahaScreen(
                             val teks = buildString {
                                 append("REKAP — Auto Dosing Agro Technology\n")
                                 append("Petak: ${petak?.label} (${t?.nama})\n")
-                                append("Umur: ${petak?.hst()} HST • Fase: ${t?.fasePada(petak?.hst() ?: 0)?.nama ?: "-"}\n")
+                                append(if ((petak?.hst() ?: 0) < 0) "Rencana tanam: mulai dalam ${-(petak?.hst() ?: 0)} hari\n" else "Umur: ${petak?.hst()} HST • Fase: ${t?.fasePada(petak?.hst() ?: 0)?.nama ?: "-"}\n")
                                 append("Total biaya: ${formatRp(totalBiaya)}\n")
                                 append("Hasil panen: ${totalKg.fmtID(1)} kg = ${formatRp(totalPanenRp)}\n")
                                 append((if (laba >= 0) "Laba: " else "Rugi: ") + formatRp(kotlin.math.abs(laba)))
@@ -667,7 +667,8 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                         Spacer(Modifier.width(10.dp))
                         Column {
                             Text(ts.label, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
-                            Text("${t.nama} • Tanam ${ts.tanggalTanam.format(fmtTanggal)} • Umur ${ts.hst()} HST",
+                            Text(if (ts.hst() < 0) "${t.nama} • Rencana tanam ${ts.tanggalTanam.format(fmtTanggal)} • Mulai dalam ${-ts.hst()} hari"
+                                 else "${t.nama} • Tanam ${ts.tanggalTanam.format(fmtTanggal)} • Umur ${ts.hst()} HST",
                                 fontSize = 12.sp, color = TeksAbu)
                         }
                     }

@@ -325,7 +325,11 @@ fun BerandaScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-                        FaIcon(Fa.SEEDLING, size = 22.sp, color = Biru)
+                        androidx.compose.foundation.Image(
+                            painter = androidx.compose.ui.res.painterResource(R.drawable.logo_agro),
+                            contentDescription = "Logo Auto Dosing Agro Technology",
+                            modifier = Modifier.size(44.dp)
+                        )
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
@@ -464,7 +468,8 @@ fun BerandaScreen(
                                 Spacer(Modifier.width(11.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(ts.label, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TeksGelap)
-                                    Text("Umur $hst HST • ${t.fasePada(hst)?.nama ?: "Menjelang Panen"} • Panen ±${t.panenMin}–${t.panenMax} HST",
+                                    Text(if (hst < 0) "Rencana tanam • Mulai dalam ${-hst} hari (${ts.tanggalTanam.format(fmtTanggal)})"
+                                         else "Umur $hst HST • ${t.fasePada(hst)?.nama ?: "Menjelang Panen"} • Panen ±${t.panenMin}–${t.panenMax} HST",
                                         fontSize = 11.sp, color = TeksAbu)
                                     Spacer(Modifier.height(5.dp))
                                     LinearProgressIndicator(

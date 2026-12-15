@@ -57,8 +57,12 @@ private fun konteksPetak(tanamanSaya: List<TanamanSaya>): String {
     tanamanSaya.forEach { ts ->
         val t = TanamanDB.byId(ts.tanamanId)
         val hst = ts.hst()
-        sb.append("- ${ts.label}: ${t?.nama ?: ts.tanamanId}, umur $hst HST")
-        t?.fasePada(hst)?.let { sb.append(", fase ${it.nama}") }
+        if (hst < 0) {
+            sb.append("- ${ts.label}: ${t?.nama ?: ts.tanamanId}, RENCANA tanam pada ${ts.tanggalTanam} (mulai dalam ${-hst} hari, belum tanam)")
+        } else {
+            sb.append("- ${ts.label}: ${t?.nama ?: ts.tanamanId}, umur $hst HST")
+            t?.fasePada(hst)?.let { sb.append(", fase ${it.nama}") }
+        }
         t?.aplikasiBerikutnya(hst)?.let { app ->
             sb.append(", pemupukan berikutnya umur ${app.hst} HST (${app.label}: " +
                 app.pupuk.joinToString(", ") { p -> "${p.nama} ${p.kgPerHa} kg/ha" } + ")")
@@ -92,7 +96,8 @@ private fun jawabanOffline(pertanyaan: String, tanamanSaya: List<TanamanSaya>): 
             val t = TanamanDB.byId(ts.tanamanId) ?: return@forEach
             val hst = ts.hst()
             val berikut = t.aplikasiBerikutnya(hst)
-            sb.append("${ts.label} (${t.nama}, umur $hst HST): ")
+            sb.append(if (hst < 0) "${ts.label} (${t.nama}, rencana tanam ${ts.tanggalTanam}, mulai dalam ${-hst} hari): "
+                      else "${ts.label} (${t.nama}, umur $hst HST): ")
             if (berikut != null) {
                 val sisa = berikut.hst - hst
                 sb.append("pemupukan berikutnya ${berikut.label} pada umur ${berikut.hst} HST" +
