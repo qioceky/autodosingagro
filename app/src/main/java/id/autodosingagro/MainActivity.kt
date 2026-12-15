@@ -111,13 +111,57 @@ fun Kosong(ikon: String, teks: String, aksiLabel: String? = null, onAksi: (() ->
 /** Dialog konfirmasi hapus seragam. */
 @Composable
 fun DialogHapus(judul: String, pesan: String, onBatal: () -> Unit, onHapus: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onBatal,
-        title = { Text(judul, fontWeight = FontWeight.Bold) },
-        text = { Text(pesan) },
-        confirmButton = { TextButton(onClick = onHapus) { Text("Hapus", color = Merah, fontWeight = FontWeight.Bold) } },
-        dismissButton = { TextButton(onClick = onBatal) { Text("Batal") } }
-    )
+    // Dialog gaya A: kartu membulat di tengah, ikon pastel, tombol sejajar, animasi masuk
+    val skala = remember { androidx.compose.animation.core.Animatable(0.92f) }
+    val alpha = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) {
+        launch { alpha.animateTo(1f, androidx.compose.animation.core.tween(200)) }
+        launch { skala.animateTo(1f, androidx.compose.animation.core.tween(240,
+            easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onBatal) {
+        Surface(
+            shape = RoundedCornerShape(24.dp), color = Color.White, shadowElevation = 12.dp,
+            modifier = Modifier.fillMaxWidth()
+                .graphicsLayer(scaleX = skala.value, scaleY = skala.value, alpha = alpha.value)
+        ) {
+            Column(
+                Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    Modifier.size(64.dp).clip(CircleShape).background(Color(0xFFFDE8E8)),
+                    contentAlignment = Alignment.Center
+                ) { FaIcon(Fa.TRASH, size = 26.sp, color = Merah) }
+                Spacer(Modifier.height(16.dp))
+                Text(judul, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Spacer(Modifier.height(8.dp))
+                Text(pesan, fontSize = 13.sp, color = TeksAbu,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Spacer(Modifier.height(22.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Surface(
+                        modifier = Modifier.weight(1f).height(48.dp).tekanSkala { onBatal() },
+                        shape = RoundedCornerShape(50), color = Color.White,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Garis)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text("Batal", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+                        }
+                    }
+                    Surface(
+                        modifier = Modifier.weight(1f).height(48.dp).tekanSkala { onHapus() },
+                        shape = RoundedCornerShape(50), color = Merah
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text("Hapus", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
