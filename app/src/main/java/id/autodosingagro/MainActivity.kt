@@ -632,9 +632,9 @@ fun SplashScreen(onSelesai: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         androidx.compose.foundation.Image(
-            painter = androidx.compose.ui.res.painterResource(R.mipmap.ic_launcher_foreground),
+            painter = androidx.compose.ui.res.painterResource(R.drawable.logo_agro),
             contentDescription = "Logo Auto Dosing Agro Technology",
-            modifier = Modifier.size(190.dp).clip(CircleShape)
+            modifier = Modifier.size(210.dp)
                 .graphicsLayer(
                     scaleX = skala.value, scaleY = skala.value,
                     rotationZ = putar.value, alpha = alphaLogo.value)
