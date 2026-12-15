@@ -466,7 +466,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 Text("AgroTech-G", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
                 Text(if (apiKey.isBlank()) "Mode offline — isi API key di Pengaturan untuk cari internet"
                      else "Online · ${if (model.contains("pro")) "Gemini Pro" else "Gemini Flash"}" +
-                          if (cariInternet) " · pencarian aktif" else "",
+                          if (cariInternet) " · pencarian siaga" else "",
                     fontSize = 13.sp, color = TeksAbu)
             }
             if (pesan.isNotEmpty()) {
@@ -492,9 +492,10 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
             Spacer(Modifier.height(8.dp))
         }
 
-        LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+        LazyColumn(state = listState, modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 216.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (pesan.isEmpty()) {
                 item {
                     Kartu(Modifier.fillMaxWidth()) {
@@ -520,13 +521,10 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                     alpha = alphaMasuk.value, translationY = geserMasuk.value),
                     horizontalArrangement = if (p.dariSaya) Arrangement.End else Arrangement.Start) {
                     Column(
-                        Modifier.fillMaxWidth(if (p.dariSaya) 0.82f else 0.92f)
-                            .clip(RoundedCornerShape(
-                                topStart = 18.dp, topEnd = 18.dp,
-                                bottomStart = if (p.dariSaya) 18.dp else 4.dp,
-                                bottomEnd = if (p.dariSaya) 4.dp else 18.dp))
+                        Modifier.fillMaxWidth(if (p.dariSaya) 0.88f else 0.97f)
+                            .clip(RoundedCornerShape(24.dp))
                             .background(if (p.dariSaya) HijauIkon else Color.White)
-                            .padding(14.dp)
+                            .padding(16.dp)
                     ) {
                         val bmp = gambarPesan[p.waktu]
                         if (bmp != null) {
@@ -572,12 +570,11 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                             }
                             Spacer(Modifier.height(8.dp))
                             if (ttsPesanWaktu == p.waktu) {
-                                Text(if (ttsJeda) "Dijeda: " + (ttsKalimat.getOrNull(ttsIndeks) ?: "")
-                                     else "Membaca: " + (ttsKalimat.getOrNull(ttsIndeks) ?: ""),
-                                    fontSize = 13.sp, color = HijauIkon, fontWeight = FontWeight.SemiBold)
-                                Spacer(Modifier.height(6.dp))
+                                Text(if (ttsJeda) "Dijeda" else "Sedang dibacakan",
+                                    fontSize = 12.sp, color = HijauIkon, fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.height(2.dp))
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 FaIcon(
                                     if (ttsPesanWaktu == p.waktu && !ttsJeda) Fa.PAUSE
                                     else if (ttsPesanWaktu == p.waktu) Fa.PLAY else Fa.VOLUME,
@@ -602,13 +599,13 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                                                 ucapKalimat(tts, 0)
                                             }
                                         }
-                                    }.padding(4.dp))
+                                    }.size(48.dp).padding(13.dp))
                                 if (ttsPesanWaktu == p.waktu) {
                                     FaIcon(Fa.STOP, size = 15.sp, color = Merah,
                                         modifier = Modifier.clickable {
                                             try { tts?.stop() } catch (e: Exception) { }
                                             ttsPesanWaktu = null; ttsJeda = false; ttsIndeks = 0
-                                        }.padding(4.dp))
+                                        }.size(48.dp).padding(13.dp))
                                 }
                                 FaIcon(Fa.BOOKMARK, size = 15.sp,
                                     color = if (p.tersimpan) HijauIkon else TeksAbu,
@@ -616,7 +613,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                                         simpan(pesan.mapIndexed { j, m ->
                                             if (j == i) m.copy(tersimpan = !m.tersimpan) else m
                                         })
-                                    }.padding(4.dp))
+                                    }.size(48.dp).padding(13.dp))
                                 FaIcon(Fa.SHARE, size = 15.sp, color = TeksAbu,
                                     modifier = Modifier.clickable {
                                         val isi = p.teks + if (p.sumber.isNotEmpty())
@@ -629,7 +626,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                                                     putExtra(Intent.EXTRA_TEXT, isi)
                                                 }, "Bagikan jawaban AgroTech-G"))
                                         } catch (e: Exception) { }
-                                    }.padding(4.dp))
+                                    }.size(48.dp).padding(13.dp))
                             }
                         }
                     }
@@ -661,7 +658,10 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
             }
         }
 
-        LazyRow(Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+        Box {
+        LazyRow(Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(start = 18.dp, end = 48.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(chipSaran.size) { ke ->
                 val saran = chipSaran[ke]
@@ -674,6 +674,10 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                     }
                 }
             }
+        }
+        Box(Modifier.align(Alignment.CenterEnd).width(48.dp).height(40.dp)
+            .background(androidx.compose.ui.graphics.Brush.horizontalGradient(
+                listOf(Color.Transparent, Latar))))
         }
         Spacer(Modifier.height(8.dp))
 
@@ -703,23 +707,61 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                     color = if (cariInternet) Color.White else TeksAbu)
             }
             Spacer(Modifier.weight(1f))
-            Text("Pertanyaan terkirim ke Google", fontSize = 13.sp, color = TeksAbu)
+            Text("Jawaban oleh Gemini - pencarian hanya bila perlu", fontSize = 12.sp, color = TeksAbu)
         }
         Spacer(Modifier.height(8.dp))
 
         Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically) {
             var menuLampiran by remember { mutableStateOf(false) }
-            Box {
-                FaIcon(Fa.PAPERCLIP, size = 19.sp, color = HijauIkon,
-                    modifier = Modifier.clickable { menuLampiran = true }.padding(8.dp))
-                DropdownMenu(expanded = menuLampiran, onDismissRequest = { menuLampiran = false }) {
-                    DropdownMenuItem(text = { Text("Pilih dari galeri") }, onClick = {
-                        menuLampiran = false; galeri.launch("image/*")
-                    })
-                    DropdownMenuItem(text = { Text("Foto dengan kamera") }, onClick = {
-                        menuLampiran = false; kamera.launch(null)
-                    })
+            FaIcon(Fa.PAPERCLIP, size = 19.sp, color = HijauIkon,
+                modifier = Modifier.size(48.dp).clickable { menuLampiran = true }.padding(12.dp))
+            if (menuLampiran) {
+                androidx.compose.ui.window.Dialog(onDismissRequest = { menuLampiran = false }) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                        Surface(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                            color = Color.White, shadowElevation = 12.dp,
+                            modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(20.dp)) {
+                                Box(Modifier.align(Alignment.CenterHorizontally).width(44.dp).height(5.dp)
+                                    .clip(RoundedCornerShape(50)).background(Garis))
+                                Spacer(Modifier.height(16.dp))
+                                Text("Lampirkan Foto", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+                                Spacer(Modifier.height(10.dp))
+                                listOf(
+                                    Triple(Fa.IMAGE, "Pilih dari galeri", "Foto tanaman dari galeri HP"),
+                                    Triple(Fa.CAMERA, "Foto dengan kamera", "Ambil foto tanaman sekarang")
+                                ).forEachIndexed { idx, (ikon, judul, sub) ->
+                                    Row(Modifier.fillMaxWidth().height(64.dp)
+                                        .clip(RoundedCornerShape(16.dp))
+                                        .clickable {
+                                            menuLampiran = false
+                                            if (idx == 0) galeri.launch("image/*") else kamera.launch(null)
+                                        }.padding(horizontal = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically) {
+                                        Box(Modifier.size(48.dp).clip(CircleShape).background(HijauPastel),
+                                            contentAlignment = Alignment.Center) {
+                                            FaIcon(ikon, size = 19.sp, color = HijauIkon)
+                                        }
+                                        Spacer(Modifier.width(12.dp))
+                                        Column {
+                                            Text(judul, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+                                            Text(sub, fontSize = 13.sp, color = TeksAbu)
+                                        }
+                                    }
+                                }
+                                Spacer(Modifier.height(8.dp))
+                                Surface(modifier = Modifier.fillMaxWidth().height(48.dp)
+                                    .tekanSkala { menuLampiran = false },
+                                    shape = RoundedCornerShape(50), color = Color.White,
+                                    border = androidx.compose.foundation.BorderStroke(1.dp, Garis)) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text("Batal", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
             FaIcon(Fa.MIC, size = 19.sp, color = HijauIkon,
@@ -754,6 +796,8 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 contentAlignment = Alignment.Center) {
                 FaIcon(Fa.PAPER_PLANE, size = 18.sp, color = Color.White)
             }
+        }
+        } // overlay bawah transparan
         }
     }
 
