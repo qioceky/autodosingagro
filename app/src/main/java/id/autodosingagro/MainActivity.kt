@@ -621,29 +621,25 @@ fun BerandaScreen(
                     }
                 }
                 if (dialogAktifitas) {
-                    AlertDialog(
-                        onDismissRequest = { dialogAktifitas = false },
-                        title = { Text("Tambah Catatan Kegiatan", fontWeight = FontWeight.Bold) },
-                        text = {
-                            OutlinedTextField(
-                                value = teksBaru, onValueChange = { teksBaru = it },
-                                label = { Text("Kegiatanmu") },
-                                placeholder = { Text("contoh: Siram cabai sore ini") },
-                                singleLine = true, shape = RoundedCornerShape(14.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        },
-                        confirmButton = {
-                            TextButton(onClick = {
-                                val t = teksBaru.trim()
-                                if (t.isNotEmpty()) { onAktifitasChange(aktifitas + AktivitasItem(t)); teksBaru = "" }
-                                dialogAktifitas = false
-                            }) { Text("Tambah") }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { dialogAktifitas = false }) { Text("Batal") }
+                    DialogA(
+                        judul = "Tambah Catatan Kegiatan", ikon = Fa.PEN,
+                        warnaIkon = HijauIkon, pastelIkon = HijauPastel,
+                        teksBatal = "Batal", teksAksi = "Tambah", warnaAksi = Biru,
+                        onBatal = { dialogAktifitas = false },
+                        onAksi = {
+                            val t = teksBaru.trim()
+                            if (t.isNotEmpty()) { onAktifitasChange(aktifitas + AktivitasItem(t)); teksBaru = "" }
+                            dialogAktifitas = false
                         }
-                    )
+                    ) {
+                        OutlinedTextField(
+                            value = teksBaru, onValueChange = { teksBaru = it },
+                            label = { Text("Kegiatanmu") },
+                            placeholder = { Text("contoh: Siram cabai sore ini") },
+                            singleLine = true, shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
                 Spacer(Modifier.height(16.dp))
             }
@@ -731,4 +727,60 @@ fun Modifier.tekanSkala(onClick: () -> Unit): Modifier {
         androidx.compose.animation.core.tween(140), label = "tekan")
     return this.graphicsLayer(scaleX = skala, scaleY = skala)
         .clickable(interactionSource = sumber, indication = null) { onClick() }
+}
+
+/** Dialog gaya A generik: kartu membulat, ikon pastel, tombol sejajar, animasi masuk. */
+@Composable
+fun DialogA(
+    judul: String, ikon: String, warnaIkon: Color, pastelIkon: Color,
+    teksBatal: String, teksAksi: String, warnaAksi: Color,
+    onBatal: () -> Unit, onAksi: () -> Unit,
+    content: @Composable () -> Unit = {}
+) {
+    val skala = remember { androidx.compose.animation.core.Animatable(0.92f) }
+    val alpha = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) {
+        launch { alpha.animateTo(1f, androidx.compose.animation.core.tween(200)) }
+        launch { skala.animateTo(1f, androidx.compose.animation.core.tween(240,
+            easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onBatal) {
+        Surface(
+            shape = RoundedCornerShape(24.dp), color = Color.White, shadowElevation = 12.dp,
+            modifier = Modifier.fillMaxWidth()
+                .graphicsLayer(scaleX = skala.value, scaleY = skala.value, alpha = alpha.value)
+        ) {
+            Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.size(64.dp).clip(CircleShape).background(pastelIkon),
+                    contentAlignment = Alignment.Center) {
+                    FaIcon(ikon, size = 26.sp, color = warnaIkon)
+                }
+                Spacer(Modifier.height(16.dp))
+                Text(judul, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Spacer(Modifier.height(14.dp))
+                content()
+                Spacer(Modifier.height(22.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Surface(
+                        modifier = Modifier.weight(1f).height(48.dp).tekanSkala { onBatal() },
+                        shape = RoundedCornerShape(50), color = Color.White,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, Garis)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(teksBatal, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+                        }
+                    }
+                    Surface(
+                        modifier = Modifier.weight(1f).height(48.dp).tekanSkala { onAksi() },
+                        shape = RoundedCornerShape(50), color = warnaAksi
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(teksAksi, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

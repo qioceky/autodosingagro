@@ -36,7 +36,7 @@ import java.time.LocalDate
 
 @Composable
 fun KepalaLayar(judul: String, sub: String, onBack: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
         FaIcon(Fa.CHEV_L, size = 20.sp, color = Biru,
             modifier = Modifier.clickable { onBack() }.padding(end = 14.dp))
         Column {
@@ -437,7 +437,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                     items(pilihanKategori) { k -> ChipPilih(k, kategori == k) { kategori = k } }
                 }
                 LabelInput("Foto / Ikon tanaman")
-                Text("Pakai foto bawaan, foto tanamanmu sendiri dari galeri, atau ikon garis.",
+                Text("Pakai foto bawaan atau foto tanamanmu sendiri dari galeri.",
                     fontSize = 13.sp, color = TeksAbu)
                 val pilihanFoto = listOf(
                     R.drawable.foto_padi, R.drawable.foto_jagung, R.drawable.foto_kedelai,
@@ -479,17 +479,6 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                             fontSize = 13.sp, color = TeksGelap, modifier = Modifier.weight(1f))
                         FaIcon(Fa.TRASH, size = 15.sp, color = TeksAbu,
                             modifier = Modifier.clickable { fotoUri = null })
-                    }
-                }
-                LabelInput("atau ikon garis")
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(pilihanIkon) { res ->
-                        Box(
-                            Modifier.size(48.dp).clip(RoundedCornerShape(14.dp))
-                                .background(if (ikon == res && fotoRes == 0 && fotoUri == null) BiruSangatMuda else Color.White)
-                                .clickable { ikon = res; fotoRes = 0; fotoUri = null },
-                            contentAlignment = Alignment.Center
-                        ) { IkonTanamanRes(res, "ikon", size = 28.dp, color = Biru) }
                     }
                 }
                 Field("Panen mulai (HST) *", panenMin, { panenMin = it }, angka = true, hint = "contoh: 25")
@@ -831,21 +820,17 @@ fun KartuCuaca() {
         var kata by remember { mutableStateOf("") }
         var hasil by remember { mutableStateOf<List<KotaCuaca>>(emptyList()) }
         var dicari by remember { mutableStateOf(false) }
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { dialogKota = false },
-            title = { Text("Pilih Kota / Daerah", fontWeight = FontWeight.Bold) },
-            text = {
+        DialogA(
+            judul = "Pilih Kota / Daerah", ikon = Fa.PIN,
+            warnaIkon = Biru, pastelIkon = BiruSangatMuda,
+            teksBatal = "Tutup", teksAksi = "Cari", warnaAksi = Biru,
+            onBatal = { dialogKota = false },
+            onAksi = { if (kata.isNotBlank()) { dicari = true; CuacaApi.cariKota(kata.trim()) { r -> hasil = r; dicari = false } } }
+        ) {
                 Column {
                     OutlinedTextField(value = kata, onValueChange = { kata = it },
                         label = { Text("Nama kota / kabupaten") }, singleLine = true,
                         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp))
-                    Spacer(Modifier.height(8.dp))
-                    Button(onClick = {
-                        if (kata.isNotBlank()) { dicari = true; CuacaApi.cariKota(kata.trim()) { r -> hasil = r; dicari = false } }
-                    }, shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Biru)) {
-                        Text("Cari", fontSize = 13.sp)
-                    }
                     if (dicari) Text("Mencari…", fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(top = 8.dp))
                     hasil.forEach { k ->
                         Text(k.nama, fontSize = 13.sp, color = TeksGelap,
@@ -854,11 +839,7 @@ fun KartuCuaca() {
                             }.padding(vertical = 10.dp))
                     }
                 }
-            },
-            confirmButton = {
-                OutlinedButton(onClick = { dialogKota = false }, shape = RoundedCornerShape(14.dp)) { Text("Tutup") }
-            }
-        )
+        }
     }
 }
 

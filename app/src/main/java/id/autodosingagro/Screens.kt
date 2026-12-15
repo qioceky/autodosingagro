@@ -714,23 +714,18 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                                 val stateJam = androidx.compose.material3.rememberTimePickerState(
                                     initialHour = pengingatJam / 60, initialMinute = pengingatJam % 60, is24Hour = true
                                 )
-                                androidx.compose.material3.AlertDialog(
-                                    onDismissRequest = { tampilPemilihJam = false },
-                                    title = { Text("Pilih Jam Pengingat", fontWeight = FontWeight.Bold) },
-                                    text = {
-                                        androidx.compose.material3.TimePicker(state = stateJam)
-                                    },
-                                    confirmButton = {
-                                        Button(onClick = {
-                                            onPengingatJamChange(stateJam.hour * 60 + stateJam.minute)
-                                            tampilPemilihJam = false
-                                        }, shape = RoundedCornerShape(14.dp)) { Text("Simpan") }
-                                    },
-                                    dismissButton = {
-                                        OutlinedButton(onClick = { tampilPemilihJam = false },
-                                            shape = RoundedCornerShape(14.dp)) { Text("Batal") }
+                                DialogA(
+                                    judul = "Pilih Jam Pengingat", ikon = Fa.CLOCK,
+                                    warnaIkon = Biru, pastelIkon = BiruSangatMuda,
+                                    teksBatal = "Batal", teksAksi = "Simpan", warnaAksi = Biru,
+                                    onBatal = { tampilPemilihJam = false },
+                                    onAksi = {
+                                        onPengingatJamChange(stateJam.hour * 60 + stateJam.minute)
+                                        tampilPemilihJam = false
                                     }
-                                )
+                                ) {
+                                    androidx.compose.material3.TimePicker(state = stateJam)
+                                }
                             }
                             Spacer(Modifier.height(6.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
