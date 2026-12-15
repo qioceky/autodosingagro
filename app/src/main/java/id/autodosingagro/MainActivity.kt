@@ -23,6 +23,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -42,13 +45,13 @@ val BiruTerang = Color(0xFF6FB3E8)
 val BiruMuda = Color(0xFFD9EAFB)
 val BiruSangatMuda = Color(0xFFEFF6FE)
 val Hijau = Color(0xFF3FBF6B)
-val HijauMuda = Color(0xFFE7F6EC)
+val HijauMuda = Color(0xFFE4F3E8)
 val HijauTua = Color(0xFF1B5E20)
 val Latar = Color(0xFFE4F3E8)
 val TeksGelap = Color(0xFF12263A)
 val TeksAbu = Color(0xFF5B7186)
 val Oranye = Color(0xFFF5A623)
-val Garis = Color(0xFFE1EFE6)
+val Garis = Color(0xFFE4F3E8)
 val Merah = Color(0xFFB3261E)
 val HijauGelap = Color(0xFF14532D)
 val HijauPastel = Color(0xFFE2F5E9)
@@ -92,7 +95,7 @@ fun Kosong(ikon: String, teks: String, aksiLabel: String? = null, onAksi: (() ->
         Modifier.fillMaxWidth().padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(Modifier.size(46.dp).clip(CircleShape).background(HijauMuda), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(48.dp).clip(CircleShape).background(HijauMuda), contentAlignment = Alignment.Center) {
             FaIcon(ikon, size = 19.sp, color = HijauTua)
         }
         Spacer(Modifier.height(8.dp))
@@ -290,7 +293,7 @@ fun NavItem(ikon: String, label: String, aktif: Boolean, onClick: () -> Unit) {
     ) {
         FaIcon(ikon, size = 20.sp, color = if (aktif) Biru else TeksAbu)
         Spacer(Modifier.height(2.dp))
-        Text(label, fontSize = 11.sp, fontWeight = if (aktif) FontWeight.Bold else FontWeight.Normal,
+        Text(label, fontSize = 13.sp, fontWeight = if (aktif) FontWeight.Bold else FontWeight.Normal,
             color = if (aktif) Biru else TeksAbu)
     }
 }
@@ -335,7 +338,7 @@ fun BerandaScreen(
                         androidx.compose.foundation.Image(
                             painter = androidx.compose.ui.res.painterResource(R.drawable.logo_agro),
                             contentDescription = "Logo Auto Dosing Agro Technology",
-                            modifier = Modifier.size(44.dp)
+                            modifier = Modifier.size(48.dp)
                         )
                     }
                     Spacer(Modifier.width(12.dp))
@@ -343,7 +346,7 @@ fun BerandaScreen(
                         Text("Auto Dosing Agro Technology", color = Color.White,
                             fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         Text("Pantau pertumbuhan & hitung dosis pupuk",
-                            color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp)
+                            color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
                     }
                     FaIcon(Fa.BELL, size = 19.sp, color = Color.White,
                         modifier = Modifier.clickable { onLayar("riwayat-notif") }.padding(4.dp))
@@ -388,7 +391,7 @@ fun BerandaScreen(
                             Spacer(Modifier.width(8.dp))
                             Text("Kegiatan Hari Ini", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap,
                                 modifier = Modifier.weight(1f))
-                            Text("Jadwal Pupuk", fontSize = 12.sp, color = Biru, fontWeight = FontWeight.SemiBold,
+                            Text("Jadwal Pupuk", fontSize = 13.sp, color = Biru, fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.clickable { onLayar("jadwal") }.padding(4.dp))
                         }
                         Spacer(Modifier.height(8.dp))
@@ -405,11 +408,11 @@ fun BerandaScreen(
                                         FaIcon(k.ikon, size = 12.sp, color = HijauTua)
                                     }
                                     Spacer(Modifier.width(9.dp))
-                                    Text(k.teks, fontSize = 12.sp, color = TeksGelap)
+                                    Text(k.teks, fontSize = 13.sp, color = TeksGelap)
                                 }
                             }
                             if (kegiatan.size > 6) Text("+${kegiatan.size - 6} kegiatan lain — lihat menu Jadwal Pupuk",
-                                fontSize = 12.sp, color = Biru, modifier = Modifier.padding(top = 4.dp))
+                                fontSize = 13.sp, color = Biru, modifier = Modifier.padding(top = 4.dp))
                         }
                     }
                 }
@@ -451,7 +454,7 @@ fun BerandaScreen(
                                         }
                                     }
                                     Spacer(Modifier.height(8.dp))
-                                    Text(m.label, fontSize = 12.sp, textAlign = TextAlign.Center,
+                                    Text(m.label, fontSize = 13.sp, textAlign = TextAlign.Center,
                                         fontWeight = FontWeight.Bold, color = TeksGelap, lineHeight = 15.sp)
                                 }
                             }
@@ -474,10 +477,10 @@ fun BerandaScreen(
                                 TanamanIcon(t, size = 40.dp, color = Hijau)
                                 Spacer(Modifier.width(11.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text(ts.label, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TeksGelap)
+                                    Text(ts.label, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
                                     Text(if (hst < 0) "Rencana tanam • Mulai dalam ${-hst} hari (${ts.tanggalTanam.format(fmtTanggal)})"
                                          else "Umur $hst HST • ${t.fasePada(hst)?.nama ?: "Menjelang Panen"} • Panen ±${t.panenMin}–${t.panenMax} HST",
-                                        fontSize = 11.sp, color = TeksAbu)
+                                        fontSize = 13.sp, color = TeksAbu)
                                     Spacer(Modifier.height(5.dp))
                                     LinearProgressIndicator(
                                         progress = { t.progres(hst) }, color = Hijau, trackColor = Garis,
@@ -520,7 +523,7 @@ fun BerandaScreen(
                                 Spacer(Modifier.height(8.dp))
                                 Text(t.nama, color = TeksGelap, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                                 Text("${t.jadwal.size} Jadwal Pupuk • Panen ${t.panenMin}–${t.panenMax} HST",
-                                    color = TeksAbu, fontSize = 12.sp)
+                                    color = TeksAbu, fontSize = 13.sp)
                             }
                         }
                     }
@@ -542,7 +545,7 @@ fun BerandaScreen(
                     ) { FaIcon(Fa.PLUS, size = 15.sp, color = Color.White) }
                 }
                 Spacer(Modifier.height(4.dp))
-                Text("Catatan kegiatanmu sendiri — ketuk untuk centang, tambah & hapus sesukamu.", fontSize = 12.sp, color = TeksAbu)
+                Text("Catatan kegiatanmu sendiri — ketuk untuk centang, tambah & hapus sesukamu.", fontSize = 13.sp, color = TeksAbu)
                 Spacer(Modifier.height(10.dp))
                 if (aktifitas.isEmpty()) {
                     Kosong(Fa.NOTE, "Belum ada catatan — ketuk tombol + untuk menambah kegiatan pertamamu.")
@@ -649,7 +652,7 @@ fun SplashScreen(onSelesai: () -> Unit) {
             Text("Agro Technology", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
         }
         Spacer(Modifier.height(10.dp))
-        Text("Pantau pertumbuhan & hitung dosis pupuk", fontSize = 14.sp, color = TeksAbu,
+        Text("Pantau pertumbuhan & hitung dosis pupuk", fontSize = 15.sp, color = TeksAbu,
             modifier = Modifier.graphicsLayer(alpha = alphaTagline.value))
     }
 }

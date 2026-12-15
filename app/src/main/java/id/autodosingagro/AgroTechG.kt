@@ -292,7 +292,7 @@ private fun TeksJawaban(teks: String) {
             val isi = baris.removePrefix("- ").removePrefix("* ").removePrefix("• ")
             val berpoin = isi != baris
             Row {
-                if (berpoin) Text("•  ", fontSize = 14.sp, color = TeksGelap)
+                if (berpoin) Text("•  ", fontSize = 15.sp, color = TeksGelap)
                 Text(buildAnnotatedString {
                     var sisa = isi
                     while (true) {
@@ -306,7 +306,7 @@ private fun TeksJawaban(teks: String) {
                         }
                         sisa = sisa.substring(akhir + 2)
                     }
-                }, fontSize = 14.sp, color = TeksGelap, lineHeight = 20.sp)
+                }, fontSize = 15.sp, color = TeksGelap, lineHeight = 20.sp)
             }
         }
     }
@@ -413,7 +413,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
             verticalAlignment = Alignment.CenterVertically) {
             FaIcon(Fa.CHEV_L, size = 20.sp, color = Biru,
                 modifier = Modifier.clickable { onBack() }.padding(end = 12.dp))
-            Box(Modifier.size(44.dp).clip(CircleShape).background(HijauIkon), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(48.dp).clip(CircleShape).background(HijauIkon), contentAlignment = Alignment.Center) {
                 FaIcon(Fa.LEAF, size = 20.sp, color = Color.White)
             }
             Spacer(Modifier.width(10.dp))
@@ -422,7 +422,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 Text(if (apiKey.isBlank()) "Mode offline — isi API key di Pengaturan untuk cari internet"
                      else "Online · ${if (model.contains("pro")) "Gemini Pro" else "Gemini Flash"}" +
                           if (cariInternet) " · pencarian aktif" else "",
-                    fontSize = 12.sp, color = TeksAbu)
+                    fontSize = 13.sp, color = TeksAbu)
             }
             if (pesan.isNotEmpty()) {
                 FaIcon(Fa.TRASH, size = 17.sp, color = TeksAbu,
@@ -433,10 +433,10 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
         if (apiKey.isBlank()) {
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("AgroTech-G belum terhubung ke internet", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("AgroTech-G belum terhubung ke internet", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(Modifier.height(4.dp))
                     Text("Isi API key Gemini di Pengaturan supaya AgroTech-G bisa mencari di internet, merangkum jawaban, dan menganalisa foto tanaman. Sementara itu, pertanyaan dijawab dari data aplikasi.",
-                        fontSize = 12.sp, color = TeksAbu)
+                        fontSize = 13.sp, color = TeksAbu)
                     Spacer(Modifier.height(8.dp))
                     Button(onClick = onKePengaturan, shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = HijauIkon)) {
@@ -454,7 +454,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 item {
                     Kartu(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(20.dp)) {
-                            Text("Halo! Saya AgroTech-G 🌿", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text("Halo! Saya AgroTech-G 🌿", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Spacer(Modifier.height(6.dp))
                             Text("Tanya apa saja soal pertanian — saya cari di internet lalu saya rangkum jawabannya lengkap dengan sumber. Kamu juga bisa melampirkan foto tanaman yang bermasalah untuk saya analisa, atau bertanya soal petakmu sendiri.",
                                 fontSize = 13.sp, color = TeksAbu, lineHeight = 19.sp)
@@ -486,20 +486,20 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 FaIcon(Fa.IMAGE, size = 13.sp, color = if (p.dariSaya) Color.White else TeksAbu)
                                 Spacer(Modifier.width(6.dp))
-                                Text("Gambar terlampir", fontSize = 12.sp,
+                                Text("Gambar terlampir", fontSize = 13.sp,
                                     color = if (p.dariSaya) Color.White else TeksAbu)
                             }
                             Spacer(Modifier.height(6.dp))
                         }
                         if (p.dariSaya) {
-                            Text(p.teks, fontSize = 14.sp, color = Color.White, lineHeight = 20.sp)
+                            Text(p.teks, fontSize = 15.sp, color = Color.White, lineHeight = 20.sp)
                         } else {
                             TeksJawaban(p.teks)
                             if (p.sumber.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
-                                Text("Sumber:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TeksAbu)
+                                Text("Sumber:", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TeksAbu)
                                 p.sumber.forEach { (judul, url) ->
-                                    Text("• $judul", fontSize = 12.sp, color = Biru,
+                                    Text("• $judul", fontSize = 13.sp, color = Biru,
                                         modifier = Modifier.clickable {
                                             try {
                                                 context.startActivity(Intent(Intent.ACTION_VIEW,
@@ -561,7 +561,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White)
                     .clickable(enabled = !menunggu) { kirim(saran) }
                     .padding(horizontal = 14.dp, vertical = 8.dp)) {
-                    Text(saran, fontSize = 12.sp, color = HijauGelap, fontWeight = FontWeight.SemiBold)
+                    Text(saran, fontSize = 13.sp, color = HijauGelap, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -573,7 +573,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                     modifier = Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)),
                     contentScale = ContentScale.Crop)
                 Spacer(Modifier.width(10.dp))
-                Text("Gambar siap dikirim", fontSize = 12.sp, color = TeksAbu, modifier = Modifier.weight(1f))
+                Text("Gambar siap dikirim", fontSize = 13.sp, color = TeksAbu, modifier = Modifier.weight(1f))
                 FaIcon(Fa.XMARK, size = 16.sp, color = Merah,
                     modifier = Modifier.clickable { gambarLampiran = null }.padding(6.dp))
             }
@@ -589,11 +589,11 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 verticalAlignment = Alignment.CenterVertically) {
                 FaIcon(Fa.GLOBE, size = 12.sp, color = if (cariInternet) Color.White else TeksAbu)
                 Spacer(Modifier.width(6.dp))
-                Text("Cari di internet", fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                Text("Cari di internet", fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                     color = if (cariInternet) Color.White else TeksAbu)
             }
             Spacer(Modifier.weight(1f))
-            Text("Pertanyaan terkirim ke Google", fontSize = 11.sp, color = TeksAbu)
+            Text("Pertanyaan terkirim ke Google", fontSize = 13.sp, color = TeksAbu)
         }
         Spacer(Modifier.height(8.dp))
 
@@ -625,7 +625,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 }.padding(8.dp))
             OutlinedTextField(
                 value = masukan, onValueChange = { masukan = it },
-                placeholder = { Text("Tanya AgroTech-G…", fontSize = 14.sp) },
+                placeholder = { Text("Tanya AgroTech-G…", fontSize = 15.sp) },
                 modifier = Modifier.weight(1f),
                 shape = RoundedCornerShape(24.dp),
                 colors = OutlinedTextFieldDefaults.colors(

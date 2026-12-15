@@ -16,6 +16,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -94,9 +97,9 @@ fun TanamanScreen(onDetail: (String) -> Unit, onTambahBaru: () -> Unit = {}) {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(t.nama, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
-                        Text(t.latin, fontSize = 12.sp, fontStyle = FontStyle.Italic, color = TeksAbu)
+                        Text(t.latin, fontSize = 13.sp, fontStyle = FontStyle.Italic, color = TeksAbu)
                         Text("${t.kategori} • Panen ${t.panenMin}–${t.panenMax} HST • ${t.jadwal.size}× pemupukan",
-                            fontSize = 12.sp, color = Biru)
+                            fontSize = 13.sp, color = Biru)
                     }
                     FaIcon(Fa.CHEV_R, size = 14.sp, color = TeksAbu)
                 }
@@ -119,7 +122,7 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
                 Spacer(Modifier.width(10.dp))
                 Column {
                     Text(tanaman.nama, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
-                    Text("${tanaman.latin} • ${tanaman.kategori}", fontSize = 12.sp, fontStyle = FontStyle.Italic, color = TeksAbu)
+                    Text("${tanaman.latin} • ${tanaman.kategori}", fontSize = 13.sp, fontStyle = FontStyle.Italic, color = TeksAbu)
                 }
             }
         }
@@ -129,8 +132,8 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
                     Text(tanaman.deskripsi, color = TeksGelap, fontSize = 13.sp)
                     Spacer(Modifier.height(8.dp))
                     Text("Jarak tanam: ${tanaman.jarakTanam}  •  Populasi ±${String.format(LocaleID, "%,d", tanaman.populasiPerHa)} tanaman/ha",
-                        color = TeksAbu, fontSize = 12.sp)
-                    Text("Umur panen: ${tanaman.panenMin}–${tanaman.panenMax} HST", color = TeksAbu, fontSize = 12.sp)
+                        color = TeksAbu, fontSize = 13.sp)
+                    Text("Umur panen: ${tanaman.panenMin}–${tanaman.panenMax} HST", color = TeksAbu, fontSize = 13.sp)
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -141,7 +144,7 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
         items(tanaman.fase) { f ->
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp)) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("${f.nama}  •  ${f.hstMulai}–${f.hstSelesai} HST", fontWeight = FontWeight.Bold, color = BiruKartu, fontSize = 14.sp)
+                    Text("${f.nama}  •  ${f.hstMulai}–${f.hstSelesai} HST", fontWeight = FontWeight.Bold, color = BiruKartu, fontSize = 15.sp)
                     Text(f.ciri, fontSize = 13.sp, color = TeksGelap)
                     Text("Perawatan: ${f.perawatan}", fontSize = 13.sp, color = TeksAbu)
                 }
@@ -156,9 +159,9 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
         items(tanaman.jadwal) { app ->
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp)) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("${app.label} — umur ${app.hst} HST", fontWeight = FontWeight.Bold, color = BiruKartu, fontSize = 14.sp)
+                    Text("${app.label} — umur ${app.hst} HST", fontWeight = FontWeight.Bold, color = BiruKartu, fontSize = 15.sp)
                     app.pupuk.forEach { p -> Text("• ${p.nama}: ${p.kgPerHa.fmtID(0)} kg/ha", fontSize = 13.sp, color = TeksGelap) }
-                    if (app.catatan.isNotBlank()) Text(app.catatan, fontSize = 12.sp, color = TeksAbu)
+                    if (app.catatan.isNotBlank()) Text(app.catatan, fontSize = 13.sp, color = TeksAbu)
                 }
             }
         }
@@ -178,7 +181,7 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
                     if (tanaman.jadwal.any { app -> app.pupuk.any { PupukDB.byNama(it.nama) == null && !it.nama.startsWith("NPK") } }) {
                         Spacer(Modifier.height(8.dp))
                         Text("Catatan: pupuk seperti ZA, Kapur Dolomit & Pupuk Kandang mengikuti dosis jadwal di atas dan tidak dihitung di Kalkulator Dosis.",
-                            fontSize = 12.sp, color = TeksAbu)
+                            fontSize = 13.sp, color = TeksAbu)
                     }
                     if (tanaman.id.startsWith("kustom-") && onHapusKustom != null) {
                         Spacer(Modifier.height(10.dp))
@@ -195,7 +198,7 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
                                 onHapus = { konfirmasiHapus = false; onHapusKustom(tanaman.id) })
                         }
                         Text("Tanaman kustom buatanmu sendiri — fase & jadwalnya memakai pola umum.",
-                            fontSize = 11.sp, color = TeksAbu)
+                            fontSize = 13.sp, color = TeksAbu)
                     }
                 }
             }
@@ -207,7 +210,7 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
 
 @Composable
 fun LabelInput(teks: String) {
-    Text(teks, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = BiruKartu,
+    Text(teks, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = BiruKartu,
         modifier = Modifier.padding(top = 6.dp))
 }
 
@@ -217,7 +220,9 @@ fun ChipPilih(teks: String, aktif: Boolean, ikon: String? = null, onClick: () ->
         Modifier.clip(RoundedCornerShape(50))
             .background(if (aktif) Biru else Color.White)
             .border(1.dp, if (aktif) Biru else Garis, RoundedCornerShape(50))
+            .semantics { role = Role.Button }
             .clickable { onClick() }
+            .heightIn(min = 48.dp)
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -259,7 +264,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                 Text(
                     if (hstOtomatis != null) "Umur tanaman: $hstOtomatis HST (otomatis dari tanggal tanam)"
                     else "Tanggal tanam tidak valid — pakai format TTTT-BB-HH, misalnya 2026-11-01",
-                    fontSize = 12.sp, color = if (hstOtomatis != null) HijauTua else Color(0xFFB3261E)
+                    fontSize = 13.sp, color = if (hstOtomatis != null) HijauTua else Color(0xFFB3261E)
                 )
 
                 LabelInput("3. Cara Pemupukan")
@@ -270,7 +275,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                 Text(
                     if (cara == "Tabur") "Pupuk ditaburkan / ditugal di sekeliling tanaman lalu ditutup tanah tipis."
                     else "Pupuk dilarutkan dalam air lalu disiramkan ke pangkal tanaman.",
-                    fontSize = 12.sp, color = TeksAbu
+                    fontSize = 13.sp, color = TeksAbu
                 )
 
                 LabelInput("4. Jenis Pupuk (bisa pilih banyak)")
@@ -284,7 +289,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                     }
                 }
                 Text("Sudah dipilih: ${if (pupukPilih.isEmpty()) "belum ada" else pupukPilih.joinToString(", ")}",
-                    fontSize = 12.sp, color = TeksAbu)
+                    fontSize = 13.sp, color = TeksAbu)
 
                 LabelInput("5. Musim")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -334,16 +339,16 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                         }
                         Text("Fase: ${fase?.nama ?: if (hst > t.panenMax) "Sudah lewat masa tanam" else "Persiapan / sebelum tanam"}",
                             color = TeksGelap, fontSize = 13.sp)
-                        if (fase != null) Text(fase.perawatan, color = TeksAbu, fontSize = 12.sp)
+                        if (fase != null) Text(fase.perawatan, color = TeksAbu, fontSize = 13.sp)
                         Text("Cara: $cara  •  Musim: $musim  •  Progres ke panen ${(t.progres(hst) * 100).toInt()}%",
-                            color = TeksAbu, fontSize = 12.sp)
+                            color = TeksAbu, fontSize = 13.sp)
                     }
                 }
             }
             item {
                 Card(
                     shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFF0F9F1)),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFE4F3E8)),
                     elevation = CardDefaults.cardElevation(3.dp),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)
                 ) {
@@ -361,7 +366,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                         val terlewat = t.aplikasiTerlewat(hst)
                         if (terlewat != null && berikut != null && terlewat.hst < hst) {
                             Text("Aplikasi sebelumnya (${terlewat.label}, umur ${terlewat.hst} HST) sudah lewat ${hst - terlewat.hst} hari — dosis di bawah untuk aplikasi berikutnya.",
-                                fontSize = 12.sp, color = Merah)
+                                fontSize = 13.sp, color = Merah)
                         }
                         Spacer(Modifier.height(6.dp))
                         pupukPilih.forEach { namaPupuk ->
@@ -374,20 +379,20 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                                 (if (cara == "Kocor" && faktor != 1.0) " • disesuaikan untuk kocor (×${faktor.fmtID(2)} dari dosis tabur, diberikan lebih sering ±tiap 7 hari)" else "")
                             val tidakLarut = cara == "Kocor" && pilihan?.bisaKocor == false
                             Text("• $namaPupuk ($sumber): ${formatDosis(kgHa, null, jumlah, t.populasiPerHa)}",
-                                fontSize = 14.sp, color = TeksGelap, fontWeight = FontWeight.SemiBold)
+                                fontSize = 15.sp, color = TeksGelap, fontWeight = FontWeight.SemiBold)
                             if (cara == "Kocor" && !tidakLarut && t.populasiPerHa > 0) {
                                 val gramPerTanaman = kgHa * 1000.0 / t.populasiPerHa
                                 val gramPerLiter = gramPerTanaman / (volumeKocorMl / 1000.0)
                                 val totalLiter = if (jumlah != null) " • total larutan ±${(volumeKocorMl * jumlah / 1000.0).fmtID(1)} liter untuk $jumlah tanaman" else ""
                                 Text("   Larutkan ${gramPerTanaman.fmtID(1)} gram/tanaman dalam $volumeKocorMl ml air (±${gramPerLiter.fmtID(0)} gram/liter)$totalLiter",
-                                    fontSize = 12.sp, color = TeksGelap)
+                                    fontSize = 13.sp, color = TeksGelap)
                             }
                             if (tidakLarut) {
                                 Text("   Perhatian: $namaPupuk tidak larut air — jangan dikocor, berikan dengan cara tabur/tugal.",
-                                    fontSize = 12.sp, color = Merah)
+                                    fontSize = 13.sp, color = Merah)
                             }
                             if (pilihan != null && pilihan.catatan.isNotBlank()) {
-                                Text("   ${pilihan.catatan}", fontSize = 12.sp, color = TeksAbu)
+                                Text("   ${pilihan.catatan}", fontSize = 13.sp, color = TeksAbu)
                             }
                         }
                     }
@@ -399,7 +404,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.INFO, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
-                            Text("Cara Aplikasi — $cara, Musim $musim", fontWeight = FontWeight.Bold, color = BiruKartu, fontSize = 14.sp)
+                            Text("Cara Aplikasi — $cara, Musim $musim", fontWeight = FontWeight.Bold, color = BiruKartu, fontSize = 15.sp)
                         }
                         Spacer(Modifier.height(6.dp))
                         val panduan = when {
@@ -424,7 +429,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                                 "Tunda kocor bila hujan deras turun — larutan akan langsung tercuci."
                             )
                         }
-                        panduan.forEach { Text("• $it", fontSize = 12.sp, color = TeksGelap) }
+                        panduan.forEach { Text("• $it", fontSize = 13.sp, color = TeksGelap) }
                     }
                 }
             }
@@ -438,14 +443,14 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                         Text("${app.label} — ${app.hst} HST ${if (app.hst <= hst) "(sudah waktunya / lewat)" else ""}",
                             fontWeight = FontWeight.SemiBold, color = BiruKartu, fontSize = 13.sp)
                         app.pupuk.forEach { p ->
-                            Text("• ${p.nama}: ${formatDosis(p.kgPerHa, null, jumlah, t.populasiPerHa)}", fontSize = 12.sp)
+                            Text("• ${p.nama}: ${formatDosis(p.kgPerHa, null, jumlah, t.populasiPerHa)}", fontSize = 13.sp)
                         }
                     }
                 }
             }
             item {
                 Text("Catatan: dosis jadwal mengikuti rekomendasi tanaman; pupuk di luar jadwal memakai dosis umum per aplikasi. Hasil terbaik tetap menyesuaikan uji tanah, varietas & kondisi lahan setempat.",
-                    fontSize = 12.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
+                    fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
             }
         }
     }
@@ -493,17 +498,17 @@ fun PantauScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TanamanIcon(t, size = 24.dp, color = Biru)
                         Spacer(Modifier.width(8.dp))
-                        Text(ts.label, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
+                        Text(ts.label, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                             modifier = Modifier.weight(1f))
                         FaIcon(Fa.TRASH, size = 15.sp, color = TeksAbu,
                             modifier = Modifier.clickable { hapusPetak = ts })
                     }
                     Text(if (hst < 0) "${t.nama} • Rencana tanam ${ts.tanggalTanam.format(fmtTanggal)} • Mulai dalam ${-hst} hari"
                          else "${t.nama} • Tanam ${ts.tanggalTanam.format(fmtTanggal)} • Umur $hst HST",
-                        fontSize = 12.sp, color = TeksAbu)
+                        fontSize = 13.sp, color = TeksAbu)
                     Text(if (hst < 0) "Fase: Belum tanam • Progres 0%"
                          else "Fase: ${fase?.nama ?: "Menjelang / lewat panen"} • Progres ${(t.progres(hst) * 100).toInt()}%",
-                        fontSize = 12.sp, color = Biru, fontWeight = FontWeight.SemiBold)
+                        fontSize = 13.sp, color = Biru, fontWeight = FontWeight.SemiBold)
                     LinearProgressIndicator(progress = { t.progres(hst) }, color = Hijau,
                         trackColor = Garis, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
                             .height(7.dp).clip(RoundedCornerShape(50)))
@@ -511,9 +516,9 @@ fun PantauScreen(
                         Text("Pupuk berikutnya: ${berikut.label} di ${berikut.hst} HST" +
                             (if (berikut.hst > hst) " (${berikut.hst - hst} hari lagi)" else " — sekarang") +
                             ": ${berikut.pupuk.joinToString { p -> "${p.nama} ${formatDosis(p.kgPerHa, ts.luasM2.takeIf { it > 0 }, ts.jumlahTanaman.takeIf { it > 0 }, t.populasiPerHa)}" }}",
-                            fontSize = 12.sp, color = HijauGelap)
+                            fontSize = 13.sp, color = HijauGelap)
                     } else {
-                        Text("Semua jadwal pupuk sudah lewat — fokus perawatan & panen.", fontSize = 12.sp, color = HijauGelap)
+                        Text("Semua jadwal pupuk sudah lewat — fokus perawatan & panen.", fontSize = 13.sp, color = HijauGelap)
                     }
                     if (logSaya.isNotEmpty()) {
                         val terakhir = logSaya.first()
@@ -522,7 +527,7 @@ fun PantauScreen(
                             FaIcon(Fa.RULER, size = 13.sp, color = TeksAbu)
                             Spacer(Modifier.width(6.dp))
                             Text("Terakhir dicatat ${terakhir.tanggal.format(fmtTanggal)}: tinggi ${terakhir.tinggiCm} cm, ${terakhir.jumlahDaun} daun, kondisi ${terakhir.kondisi}",
-                                fontSize = 12.sp, color = TeksGelap)
+                                fontSize = 13.sp, color = TeksGelap)
                         }
                     }
                     Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -565,8 +570,8 @@ fun PantauScreen(
                             Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(Modifier.weight(1f)) {
                                     Text("${l.tanggal.format(fmtTanggal)} • ${l.tinggiCm} cm • ${l.jumlahDaun} daun • ${l.kondisi}",
-                                        fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                    if (l.catatan.isNotBlank()) Text(l.catatan, fontSize = 12.sp, color = TeksAbu)
+                                        fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                                    if (l.catatan.isNotBlank()) Text(l.catatan, fontSize = 13.sp, color = TeksAbu)
                                 }
                                 FaIcon(Fa.TRASH, size = 13.sp, color = TeksAbu,
                                     modifier = Modifier.clickable { hapusLog = l })
@@ -666,10 +671,10 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                         }
                         Spacer(Modifier.height(4.dp))
                         Text("Notifikasi di hari jadwal pemupukan tanamanmu (sesuai menu Jadwal Pupuk), pada jam pilihanmu di bawah. Jadwal diperbarui otomatis setiap aplikasi dibuka & setelah HP menyala ulang.",
-                            fontSize = 12.sp, color = TeksAbu)
+                            fontSize = 13.sp, color = TeksAbu)
                         if (pengingatAktif) {
                             Spacer(Modifier.height(8.dp))
-                            Text("Jam pengingat (hari pemupukan)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TeksGelap)
+                            Text("Jam pengingat (hari pemupukan)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TeksGelap)
                             Spacer(Modifier.height(6.dp))
                             val pilihanJam = listOf(300, 330, 360, 390, 420, 480, 960, 1020)
                             pilihanJam.chunked(4).forEach { baris ->
@@ -698,7 +703,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                                 OutlinedButton(onClick = { tampilPemilihJam = true }, shape = RoundedCornerShape(14.dp)) {
                                     FaIcon(Fa.CLOCK, size = 13.sp, color = Biru)
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Atur Jam Sendiri", fontSize = 12.sp)
+                                    Text("Atur Jam Sendiri", fontSize = 13.sp)
                                 }
                             }
                             if (tampilPemilihJam) {
@@ -728,7 +733,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                                 Column(Modifier.weight(1f)) {
                                     Text("Ingatkan juga sehari sebelumnya (H-1)", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TeksGelap)
                                     Text("Notifikasi sehari sebelumnya di jam yang sama, supaya pupuk bisa disiapkan.",
-                                        fontSize = 12.sp, color = TeksAbu)
+                                        fontSize = 13.sp, color = TeksAbu)
                                 }
                                 Switch(
                                     checked = pengingatH1,
@@ -740,11 +745,11 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                         if (pengingatAktif && !izinNotif) {
                             Spacer(Modifier.height(6.dp))
                             Text("Izin notifikasi belum diberikan — pengingat tidak akan muncul sampai izin diberikan.",
-                                fontSize = 12.sp, color = Merah)
+                                fontSize = 13.sp, color = Merah)
                             OutlinedButton(onClick = {
                                 if (android.os.Build.VERSION.SDK_INT >= 33)
                                     mintaIzin.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-                            }, shape = RoundedCornerShape(14.dp)) { Text("Minta Izin Notifikasi", fontSize = 12.sp) }
+                            }, shape = RoundedCornerShape(14.dp)) { Text("Minta Izin Notifikasi", fontSize = 13.sp) }
                         }
                     }
                 }
@@ -764,7 +769,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                         }
                         Spacer(Modifier.height(4.dp))
                         Text("Chatbot pertanian: mencari di internet lalu merangkum jawabannya, bisa menganalisa foto tanaman. Memakai API key Gemini milikmu sendiri, tersimpan hanya di HP ini. Pertanyaan, gambar lampiran, dan konteks petak terkirim ke Google saat kamu bertanya.",
-                            fontSize = 12.sp, color = TeksAbu)
+                            fontSize = 13.sp, color = TeksAbu)
                         Spacer(Modifier.height(10.dp))
                         OutlinedTextField(
                             value = apiKeyAgro,
@@ -785,9 +790,9 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                         Spacer(Modifier.height(4.dp))
                         Text(if (apiKeyAgro.isBlank()) "Belum ada API key — AgroTech-G berjalan mode offline dari data aplikasi."
                              else "API key tersimpan. AgroTech-G siap online.",
-                            fontSize = 12.sp, color = if (apiKeyAgro.isBlank()) TeksAbu else HijauIkon)
+                            fontSize = 13.sp, color = if (apiKeyAgro.isBlank()) TeksAbu else HijauIkon)
                         Spacer(Modifier.height(10.dp))
-                        Text("Model", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = TeksGelap)
+                        Text("Model", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TeksGelap)
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             ChipPilih("Flash — cepat & hemat", modelAgro == "gemini-3.5-flash-lite") {
@@ -803,7 +808,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                                 Text("Cari di internet (bawaan)", fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold, color = TeksGelap)
                                 Text("Jawaban dirangkum dari hasil pencarian internet lengkap dengan sumbernya, tanpa kuota tambahan. Matikan untuk jawaban yang lebih cepat.",
-                                    fontSize = 12.sp, color = TeksAbu)
+                                    fontSize = 13.sp, color = TeksAbu)
                             }
                             Switch(checked = cariAgro,
                                 onCheckedChange = { cariAgro = it; storeAgro.setAgroCariDefault(it) },
@@ -813,7 +818,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                         OutlinedButton(onClick = { hapusChat = true }, shape = RoundedCornerShape(14.dp)) {
                             FaIcon(Fa.TRASH, size = 12.sp, color = Merah)
                             Spacer(Modifier.width(6.dp))
-                            Text("Hapus Riwayat Chat", fontSize = 12.sp, color = Merah)
+                            Text("Hapus Riwayat Chat", fontSize = 13.sp, color = Merah)
                         }
                         if (hapusChat) {
                             DialogHapus("Hapus Riwayat Chat?",
@@ -853,11 +858,11 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                             "ada" -> {
                                 val u = infoUpdate
                                 if (u != null) {
-                                    Text("Ada versi baru: v${u.versiBaru}", fontSize = 14.sp,
+                                    Text("Ada versi baru: v${u.versiBaru}", fontSize = 15.sp,
                                         fontWeight = FontWeight.Bold, color = HijauGelap)
                                     if (u.catatan.isNotBlank()) {
                                         Spacer(Modifier.height(4.dp))
-                                        Text(u.catatan, fontSize = 12.sp, color = TeksGelap, maxLines = 8)
+                                        Text(u.catatan, fontSize = 13.sp, color = TeksGelap, maxLines = 8)
                                     }
                                     Spacer(Modifier.height(8.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -897,7 +902,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                             Text("Periksa Pembaruan", fontSize = 13.sp)
                         }
                         Text("Pemeriksaan mengambil rilis terbaru dari GitHub (butuh internet). Unduhan APK tetap dari halaman rilis resmi repo aplikasi ini.",
-                            fontSize = 11.sp, color = TeksAbu)
+                            fontSize = 13.sp, color = TeksAbu)
                     }
                 }
 

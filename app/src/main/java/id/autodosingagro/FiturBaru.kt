@@ -41,7 +41,7 @@ fun KepalaLayar(judul: String, sub: String, onBack: () -> Unit) {
             modifier = Modifier.clickable { onBack() }.padding(end = 14.dp))
         Column {
             Text(judul, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
-            Text(sub, fontSize = 12.sp, color = TeksAbu)
+            Text(sub, fontSize = 13.sp, color = TeksAbu)
         }
     }
 }
@@ -66,7 +66,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()) {
                     FaIcon(Fa.CAMERA, size = 14.sp, color = Color.White)
                     Spacer(Modifier.width(8.dp))
-                    Text("Scan / Foto Tanaman Rusak", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Scan / Foto Tanaman Rusak", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
                 val bmp = fotoScan
                 if (bmp != null) {
@@ -75,7 +75,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
                         modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(14.dp)),
                         contentScale = ContentScale.Crop)
                     Text("Bandingkan foto ini dengan gejala di bawah: warna & bentuk bercak, daun layu/keriting, buah busuk, atau ada hama yang terlihat. Ketuk gejala yang paling mirip.",
-                        fontSize = 12.sp, color = TeksAbu, modifier = Modifier.padding(top = 8.dp))
+                        fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(top = 8.dp))
                 }
                 Spacer(Modifier.height(10.dp))
             }
@@ -105,7 +105,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
         }
         item {
             Text("Diagnosis ini berbasis gejala umum untuk bahan belajar ATPH — untuk kepastian di lapangan, cocokkan dengan pengamatan langsung & konsultasikan ke guru/penyuluh.",
-                fontSize = 11.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
+                fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
         }
     }
 }
@@ -141,17 +141,17 @@ fun KalenderScreen(onBack: () -> Unit) {
                     Column(Modifier.weight(1f)) {
                         Text(t.nama, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                             color = if (cocok) TeksGelap else TeksAbu)
-                        Text(info?.first ?: "Tanaman kustom — dianggap cocok sepanjang tahun", fontSize = 12.sp, color = TeksAbu)
+                        Text(info?.first ?: "Tanaman kustom — dianggap cocok sepanjang tahun", fontSize = 13.sp, color = TeksAbu)
                     }
                     Text(if (cocok) "Cocok tanam" else "Kurang cocok",
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                        fontSize = 13.sp, fontWeight = FontWeight.Bold,
                         color = if (cocok) Hijau else TeksAbu)
                 }
             }
         }
         item {
             Text("Acuan umum iklim Indonesia (musim hujan ±Okt–Apr, kemarau ±Mei–Sep) — tiap daerah bisa bergeser, sesuaikan dengan pola hujan setempat & ketersediaan air.",
-                fontSize = 11.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
+                fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
         }
     }
 }
@@ -211,7 +211,7 @@ fun UsahaScreen(
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 (if (laba >= 0) "Laba: " else "Rugi: ") + formatRp(kotlin.math.abs(laba)),
-                                fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp, fontWeight = FontWeight.Bold,
                                 color = if (laba >= 0) HijauGelap else Merah
                             )
                         }
@@ -282,7 +282,7 @@ fun UsahaScreen(
                             Text(tr.keterangan, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             Text("${tr.tanggal.format(fmtTanggal)} • ${tr.jenis}" +
                                 (if (tr.jenis == "Panen" && tr.hasilKg > 0) " • ${tr.hasilKg.fmtID(1)} kg" else ""),
-                                fontSize = 11.sp, color = TeksAbu)
+                                fontSize = 13.sp, color = TeksAbu)
                         }
                         Text((if (tr.jenis == "Panen") "+ " else "− ") + formatRp(tr.nominal),
                             fontSize = 13.sp, fontWeight = FontWeight.Bold,
@@ -338,7 +338,7 @@ fun GrafikTinggi(logs: List<LogTumbuh>) {
             titik.forEach { drawCircle(color = Hijau, radius = 6f, center = it) }
         }
         Text("Tertinggi ${maxT.fmtID(1)} cm • terendah ${minT.fmtID(1)} cm • naik ${naik.fmtID(1)} cm dalam $hari hari (±${(naik / hari).fmtID(2)} cm/hari)",
-            fontSize = 11.sp, color = TeksAbu)
+            fontSize = 13.sp, color = TeksAbu)
     }
 }
 
@@ -425,7 +425,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                 }
                 LabelInput("Foto / Ikon tanaman")
                 Text("Pakai foto bawaan, foto tanamanmu sendiri dari galeri, atau ikon garis.",
-                    fontSize = 12.sp, color = TeksAbu)
+                    fontSize = 13.sp, color = TeksAbu)
                 val pilihanFoto = listOf(
                     R.drawable.foto_padi, R.drawable.foto_jagung, R.drawable.foto_kedelai,
                     R.drawable.foto_cabai_merah, R.drawable.foto_cabai_rawit, R.drawable.foto_tomat,
@@ -441,7 +441,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                         ) {
                             Image(painter = androidx.compose.ui.res.painterResource(res),
                                 contentDescription = "foto bawaan",
-                                modifier = Modifier.size(46.dp).clip(RoundedCornerShape(14.dp)),
+                                modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)),
                                 contentScale = ContentScale.Crop)
                         }
                     }
@@ -463,7 +463,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                             Spacer(Modifier.width(10.dp))
                         }
                         Text("Foto dari galerimu akan dipakai untuk tanaman ini.",
-                            fontSize = 12.sp, color = TeksGelap, modifier = Modifier.weight(1f))
+                            fontSize = 13.sp, color = TeksGelap, modifier = Modifier.weight(1f))
                         FaIcon(Fa.TRASH, size = 15.sp, color = TeksAbu,
                             modifier = Modifier.clickable { fotoUri = null })
                     }
@@ -485,7 +485,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                 Field("Populasi per hektar (tanaman)", populasi, { populasi = it }, angka = true, hint = "kosongkan bila tidak tahu")
                 Field("Deskripsi singkat", deskripsi, { deskripsi = it }, hint = "catatan tentang tanaman ini")
                 Text("Fase pertumbuhan & jadwal pupuknya dibuat otomatis memakai pola umum (4 fase + pupuk dasar & 2 susulan) mengikuti umur panen yang kamu isi — dosisnya bisa kamu sesuaikan lagi lewat Kalkulator Dosis.",
-                    fontSize = 12.sp, color = TeksAbu)
+                    fontSize = 13.sp, color = TeksAbu)
                 if (pesan.isNotBlank()) Text(pesan, color = Merah, fontSize = 13.sp)
                 Button(onClick = {
                     val pMin = panenMin.toIntOrNull(); val pMax = panenMax.toIntOrNull()
@@ -550,7 +550,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
 @Composable
 fun BarisGrafik(label: String, nilai: Int, maks: Int, warna: Color) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, fontSize = 11.sp, color = TeksGelap, modifier = Modifier.width(118.dp))
+        Text(label, fontSize = 13.sp, color = TeksGelap, modifier = Modifier.width(118.dp))
         Box(Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(7.dp)).background(Color(0xFFE8EEF2))) {
             if (nilai > 0 && maks > 0) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(nilai.toFloat() / maks)
@@ -558,7 +558,7 @@ fun BarisGrafik(label: String, nilai: Int, maks: Int, warna: Color) {
             }
         }
         Spacer(Modifier.width(8.dp))
-        Text("$nilai", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
+        Text("$nilai", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
             modifier = Modifier.width(24.dp))
     }
 }
@@ -580,12 +580,12 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                     Column {
                         Text(
                             if (pengingatAktif) "Notifikasi pengingat Aktif" else "Notifikasi pengingat Mati",
-                            fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TeksGelap
+                            fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap
                         )
                         Text(
                             if (pengingatAktif) "Kamu akan diingatkan jam $jamTeks di hari pemupukan$h1Teks. Atur di menu Pengaturan."
                             else "Aktifkan Pengingat Pupuk di menu Pengaturan agar diingatkan di hari pemupukan.",
-                            fontSize = 12.sp, color = TeksAbu
+                            fontSize = 13.sp, color = TeksAbu
                         )
                     }
                 }
@@ -629,7 +629,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                             listOf("Dipantau" to total, "Masih tumbuh" to hidup, "Selesai / lewat" to selesai).forEach { (label, n) ->
                                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text("$n", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Biru)
-                                    Text(label, fontSize = 11.sp, color = TeksAbu)
+                                    Text(label, fontSize = 13.sp, color = TeksAbu)
                                 }
                             }
                         }
@@ -669,7 +669,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                             Text(ts.label, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
                             Text(if (ts.hst() < 0) "${t.nama} • Rencana tanam ${ts.tanggalTanam.format(fmtTanggal)} • Mulai dalam ${-ts.hst()} hari"
                                  else "${t.nama} • Tanam ${ts.tanggalTanam.format(fmtTanggal)} • Umur ${ts.hst()} HST",
-                                fontSize = 12.sp, color = TeksAbu)
+                                fontSize = 13.sp, color = TeksAbu)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -681,17 +681,17 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                                 Text("${app.label} — umur ${app.hst} HST", fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold, color = BiruKartu)
                                 Text(app.pupuk.joinToString { p -> "${p.nama} ${p.kgPerHa.fmtID(0)} kg/ha" },
-                                    fontSize = 12.sp, color = TeksGelap)
+                                    fontSize = 13.sp, color = TeksGelap)
                             }
                             Column(horizontalAlignment = Alignment.End) {
-                                Text(tanggal.format(fmtTanggal), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(tanggal.format(fmtTanggal), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                                 Text(
                                     when {
                                         selisih < 0 -> "sudah lewat"
                                         selisih == 0L -> "HARI INI"
                                         else -> "$selisih hari lagi"
                                     },
-                                    fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                    fontSize = 13.sp, fontWeight = FontWeight.Bold,
                                     color = when {
                                         selisih < 0 -> TeksAbu
                                         selisih == 0L -> Hijau
@@ -752,7 +752,7 @@ fun KartuCuaca() {
                 Spacer(Modifier.width(6.dp))
                 Text(kota.nama, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                     modifier = Modifier.weight(1f))
-                Text("Ganti", fontSize = 12.sp, color = Biru, fontWeight = FontWeight.SemiBold,
+                Text("Ganti", fontSize = 13.sp, color = Biru, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clickable { dialogKota = true }.padding(4.dp))
                 FaIcon(Fa.UPDATE, size = 13.sp, color = Biru,
                     modifier = Modifier.clickable { segarkan() }.padding(4.dp))
@@ -760,7 +760,7 @@ fun KartuCuaca() {
             if (c == null) {
                 Spacer(Modifier.height(8.dp))
                 Text(if (memuat) "Memuat cuaca…" else "Cuaca belum bisa dimuat — periksa internet lalu ketuk ikon segarkan.",
-                    fontSize = 12.sp, color = TeksAbu)
+                    fontSize = 13.sp, color = TeksAbu)
             } else {
                 val (label, kategori) = labelCuaca(c.kode)
                 val glyph = when (kategori) {
@@ -782,22 +782,22 @@ fun KartuCuaca() {
                     Column(Modifier.weight(1f)) {
                         Text("${c.suhu.fmtID(0)}°C", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
                         Text("$label • ${c.suhuMin.fmtID(0)}°–${c.suhuMax.fmtID(0)}°C hari ini",
-                            fontSize = 12.sp, color = TeksAbu)
+                            fontSize = 13.sp, color = TeksAbu)
                     }
                 }
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         FaIcon(Fa.DROPLET, size = 12.sp, color = Biru); Spacer(Modifier.width(5.dp))
-                        Text("Lembap ${c.kelembapan}%", fontSize = 12.sp, color = TeksGelap)
+                        Text("Lembap ${c.kelembapan}%", fontSize = 13.sp, color = TeksGelap)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         FaIcon(Fa.WIND, size = 12.sp, color = Biru); Spacer(Modifier.width(5.dp))
-                        Text("Angin ${c.angin.fmtID(0)} km/jam", fontSize = 12.sp, color = TeksGelap)
+                        Text("Angin ${c.angin.fmtID(0)} km/jam", fontSize = 13.sp, color = TeksGelap)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         FaIcon(Fa.RAIN, size = 12.sp, color = Biru); Spacer(Modifier.width(5.dp))
-                        Text("Hujan ${c.peluangHujan}%", fontSize = 12.sp, color = TeksGelap)
+                        Text("Hujan ${c.peluangHujan}%", fontSize = 13.sp, color = TeksGelap)
                     }
                 }
                 Spacer(Modifier.height(10.dp))
@@ -805,10 +805,10 @@ fun KartuCuaca() {
                     Row(verticalAlignment = Alignment.Top) {
                         FaIcon(Fa.SEEDLING, size = 13.sp, color = HijauTua)
                         Spacer(Modifier.width(8.dp))
-                        Text(saranCuaca(c), fontSize = 12.sp, color = HijauTua)
+                        Text(saranCuaca(c), fontSize = 13.sp, color = HijauTua)
                     }
                 }
-                Text("Cuaca: Open-Meteo • diperbarui tiap aplikasi dibuka", fontSize = 10.sp, color = TeksAbu,
+                Text("Cuaca: Open-Meteo • diperbarui tiap aplikasi dibuka", fontSize = 13.sp, color = TeksAbu,
                     modifier = Modifier.padding(top = 8.dp))
             }
         }
@@ -833,7 +833,7 @@ fun KartuCuaca() {
                         colors = ButtonDefaults.buttonColors(containerColor = Biru)) {
                         Text("Cari", fontSize = 13.sp)
                     }
-                    if (dicari) Text("Mencari…", fontSize = 12.sp, color = TeksAbu, modifier = Modifier.padding(top = 8.dp))
+                    if (dicari) Text("Mencari…", fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(top = 8.dp))
                     hasil.forEach { k ->
                         Text(k.nama, fontSize = 13.sp, color = TeksGelap,
                             modifier = Modifier.fillMaxWidth().clickable {
@@ -884,10 +884,10 @@ fun OptScreen(onBack: () -> Unit) {
                         Column(Modifier.weight(1f)) {
                             Text(o.nama, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap)
                             if (o.ilmiah.isNotEmpty()) {
-                                Text(o.ilmiah, fontSize = 12.sp, color = TeksAbu,
+                                Text(o.ilmiah, fontSize = 13.sp, color = TeksAbu,
                                     fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
                             }
-                            Text("${o.jenis} • Sasaran: ${o.sasaran}", fontSize = 12.sp, color = BiruKartu)
+                            Text("${o.jenis} • Sasaran: ${o.sasaran}", fontSize = 13.sp, color = BiruKartu)
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -920,7 +920,7 @@ fun OptScreen(onBack: () -> Unit) {
                         "Bandingkan dengan ambang kendali resmi/lokal. Bila identifikasi tak pasti atau serangan naik cepat, konsultasikan ke POPT."
                     ).forEachIndexed { i, l ->
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
-                            Text("${i + 1}.", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Biru)
+                            Text("${i + 1}.", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Biru)
                             Spacer(Modifier.width(7.dp))
                             Text(l, fontSize = 13.sp, color = TeksGelap)
                         }
@@ -968,11 +968,11 @@ fun OptScreen(onBack: () -> Unit) {
                         }
                     }
                     Spacer(Modifier.height(6.dp))
-                    Text("Pengendalian sebaiknya melalui Pengendalian Hama Terpadu (PHT): gabungan metode yang efektif, ekonomis & ramah lingkungan.", fontSize = 12.sp, color = TeksAbu)
+                    Text("Pengendalian sebaiknya melalui Pengendalian Hama Terpadu (PHT): gabungan metode yang efektif, ekonomis & ramah lingkungan.", fontSize = 13.sp, color = TeksAbu)
                 }
             }
             Text("Materi hama & penyakit: dokumen ringkasan hama dan penyakit tanaman. Foto penyakit & alur budidaya: dari dokumen materi; foto hama: Wikimedia Commons (lisensi CC — rincian di Pengaturan). Untuk serangan berat di lapangan, konsultasikan ke guru/penyuluh/POPT sebelum memakai pestisida kimia.",
-                fontSize = 11.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
+                fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
         }
     }
 }
@@ -1012,7 +1012,7 @@ fun AlurScreen(onBack: () -> Unit) {
                 Column(Modifier.padding(20.dp)) {
                     Text("Standar GAP (Good Agricultural Practices)", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
                     Spacer(Modifier.height(4.dp))
-                    Text("Pedoman praktik pertanian yang baik untuk produk yang aman, bermutu & berkelanjutan.", fontSize = 12.sp, color = TeksAbu)
+                    Text("Pedoman praktik pertanian yang baik untuk produk yang aman, bermutu & berkelanjutan.", fontSize = 13.sp, color = TeksAbu)
                     Spacer(Modifier.height(6.dp))
                     listOf(
                         "Lokasi lahan sesuai komoditas & tidak tercemar; benih berkualitas & sehat.",
@@ -1084,13 +1084,13 @@ fun RiwayatNotifScreen(onBack: () -> Unit) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         FaIcon(Fa.BELL, size = 14.sp, color = Biru)
                         Spacer(Modifier.width(8.dp))
-                        Text(r.judul, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TeksGelap,
+                        Text(r.judul, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap,
                             modifier = Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(4.dp))
                     Text(r.isi, fontSize = 13.sp, color = TeksGelap)
                     Spacer(Modifier.height(4.dp))
-                    Text(r.waktuTeks(), fontSize = 11.sp, color = TeksAbu)
+                    Text(r.waktuTeks(), fontSize = 13.sp, color = TeksAbu)
                 }
             }
         }
