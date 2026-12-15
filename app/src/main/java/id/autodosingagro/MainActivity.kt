@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -626,7 +627,7 @@ fun SplashScreen(onSelesai: () -> Unit) {
     }
     Column(
         Modifier.fillMaxSize().background(Latar)
-            .androidx.compose.ui.graphics.graphicsLayer(alpha = alphaSemua.value),
+            .graphicsLayer(alpha = alphaSemua.value),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
@@ -634,14 +635,14 @@ fun SplashScreen(onSelesai: () -> Unit) {
             painter = androidx.compose.ui.res.painterResource(R.mipmap.ic_launcher_foreground),
             contentDescription = "Logo Auto Dosing Agro Technology",
             modifier = Modifier.size(190.dp).clip(CircleShape)
-                .androidx.compose.ui.graphics.graphicsLayer(
+                .graphicsLayer(
                     scaleX = skala.value, scaleY = skala.value,
                     rotationZ = putar.value, alpha = alphaLogo.value)
         )
         Spacer(Modifier.height(26.dp))
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.androidx.compose.ui.graphics.graphicsLayer(
+            modifier = Modifier.graphicsLayer(
                 alpha = alphaNama.value, translationY = geserNama.value)
         ) {
             Text("Auto Dosing", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
@@ -649,6 +650,6 @@ fun SplashScreen(onSelesai: () -> Unit) {
         }
         Spacer(Modifier.height(10.dp))
         Text("Pantau pertumbuhan & hitung dosis pupuk", fontSize = 14.sp, color = TeksAbu,
-            modifier = Modifier.androidx.compose.ui.graphics.graphicsLayer(alpha = alphaTagline.value))
+            modifier = Modifier.graphicsLayer(alpha = alphaTagline.value))
     }
 }
