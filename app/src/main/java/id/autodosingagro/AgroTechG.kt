@@ -9,12 +9,15 @@ import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.util.Base64
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -24,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,17 +84,28 @@ private fun konteksPetak(tanamanSaya: List<TanamanSaya>): String {
     return sb.toString()
 }
 
-private fun instruksiSistem(tanamanSaya: List<TanamanSaya>): String =
+private fun instruksiSistem(
+    tanamanSaya: List<TanamanSaya>, konteks: TanamanSaya? = null, bahanAcuan: String = ""
+): String =
     "Kamu AgroTech-G, asisten pertanian di aplikasi Auto Dosing Agro Technology untuk siswa SMK ATPH dan petani Indonesia. " +
     "Jawab dalam bahasa Indonesia yang sederhana, runtut, dan praktis. Sapaan untuk pengguna selalu \"kamu\", jangan \"Anda\". " +
     "Pembuka jawaban ringkas, langsung ke isi, tanpa paragraf bertele-tele. Gunakan hasil pencarian internet bila tersedia dan sebutkan fakta pentingnya. " +
     "Bila tidak ada hasil pencarian dan pertanyaan menyangkut data terkini (harga, cuaca, berita), katakan terus terang data itu mungkin tidak terbaru dan sarankan menyalakan pencarian internet. " +
     "Bila pengguna melampirkan foto tanaman, jawab terstruktur dengan tiga bagian: Terlihat, Dugaan, Tindakan. Bila foto kurang jelas, katakan terus terang dan minta foto lebih dekat, jangan mengarang diagnosis pasti. " +
     "Untuk dosis pestisida, ingatkan selalu mengikuti label kemasan dan keselamatan. " +
+    (if (konteks != null)
+        "Percakapan ini khusus membahas petak \"${konteks.label}\"; utamakan petak itu dalam jawabanmu. "
+     else "") +
+    (if (bahanAcuan.isNotBlank())
+        "Berikut potongan bahan belajar milik pengguna yang relevan. Bila jawabanmu memakai bahan ini, " +
+        "sebutkan nama sumbernya (mis. \"Menurut bahan belajarmu, <nama berkas>, ...\"). " +
+        "Bila bahan tidak menjawab, katakan terus terang dan jawab dari pengetahuanmu.\n" +
+        bahanAcuan + "\n"
+     else "") +
     "Konteks pengguna saat ini:\n" + konteksPetak(tanamanSaya)
 
 /** Jawaban cadangan dari data aplikasi (tanpa internet / tanpa API key). */
-private fun jawabanOffline(pertanyaan: String, tanamanSaya: List<TanamanSaya>): String {
+private fun jawabanOffline(pertanyaan: String, tanamanSaya: List<TanamanSaya>, konteks: TanamanSaya? = null): String {
     val q = pertanyaan.lowercase()
     val sb = StringBuilder()
     // Petak pengguna yang disebut / jadwal pupuk terdekat
@@ -98,7 +113,11 @@ private fun jawabanOffline(pertanyaan: String, tanamanSaya: List<TanamanSaya>): 
         q.contains(ts.label.lowercase()) ||
             (TanamanDB.byId(ts.tanamanId)?.nama?.lowercase()?.let { q.contains(it) } == true)
     }
-    val petak = if (petakDisebut.isNotEmpty()) petakDisebut else tanamanSaya
+    val petak = when {
+        konteks != null -> listOf(konteks)
+        petakDisebut.isNotEmpty() -> petakDisebut
+        else -> tanamanSaya
+    }
     if (q.contains("pupuk") || q.contains("jadwal") || q.contains("kapan")) {
         petak.forEach { ts ->
             val t = TanamanDB.byId(ts.tanamanId) ?: return@forEach
@@ -333,7 +352,13 @@ private fun TeksJawaban(teks: String) {
 fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePengaturan: () -> Unit) {
     val context = LocalContext.current
     val store = remember { Store(context) }
-    var pesan by remember { mutableStateOf(store.loadChatAgro()) }
+    var konteksId by rememberSaveable { mutableStateOf(0L) } // 0 = Umum
+    val konteksPetakTerpilih = tanamanSaya.firstOrNull { it.id == konteksId }
+    var pesan by remember { mutableStateOf(store.loadChatAgroKonteks(konteksId)) }
+    var chipAI by remember { mutableStateOf<List<String>>(emptyList()) }
+    val tampilChip = remember { store.agroChipSaran() }
+    var modeSuara by remember { mutableStateOf(false) }
+    var keadaanSuara by remember { mutableStateOf("") }
     var masukan by remember { mutableStateOf("") }
     var gambarLampiran by remember { mutableStateOf<Bitmap?>(null) }
     val gambarPesan = remember { mutableStateMapOf<Long, Bitmap>() }
@@ -385,9 +410,39 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
         if (pesan.isNotEmpty()) listState.animateScrollToItem(pesan.size - 1 + if (menunggu) 1 else 0)
     }
 
-    fun simpan(list: List<PesanChat>) { pesan = list; store.simpanChatAgro(list) }
+    fun simpan(list: List<PesanChat>) { pesan = list; store.simpanChatAgroKonteks(konteksId, list) }
 
-    fun kirim(pertanyaanMentah: String) {
+    fun bacaPesan(p: PesanChat) {
+        ttsPesanWaktu = p.waktu
+        ttsJeda = false
+        ttsKalimat = p.teks.replace("*", "").replace("#", "")
+            .split(Regex("(?<=[.!?])\\s+"))
+            .map { it.trim() }.filter { it.isNotEmpty() }
+        ucapKalimat(tts, 0)
+    }
+
+    /** Chip saran otomatis: satu permintaan kecil sesudah jawaban (hormati saklar). */
+    fun mintaChipAI(pertanyaan: String, jawaban: String) {
+        if (!tampilChip || apiKey.isBlank()) return
+        tanyaGemini(apiKey, model, false,
+            "Buat tepat 3 pertanyaan lanjutan singkat (maksimal 8 kata) dalam bahasa Indonesia " +
+                "yang mungkin ditanyakan pengguna berikutnya. Tulis satu pertanyaan per baris, " +
+                "tanpa nomor, tanpa tanda kutip, tanpa penjelasan lain.",
+            emptyList(),
+            "Pertanyaan pengguna: $pertanyaan\nJawaban asisten: ${jawaban.take(1200)}",
+            null) { hasil ->
+            hasil.onSuccess { h ->
+                val daftar = h.teks.lines()
+                    .map { it.trim().trimStart('-', '•', ' ', '1', '2', '3', '.', ')').trim() }
+                    .filter { it.length in 4..80 }
+                    .take(3)
+                if (daftar.isNotEmpty()) chipAI = daftar
+            }
+            // gagal: chip konteks petak tetap dipakai (chipAI tidak diubah)
+        }
+    }
+
+    fun kirim(pertanyaanMentah: String, bacaJawaban: Boolean = false) {
         val pertanyaan = pertanyaanMentah.trim()
         if ((pertanyaan.isEmpty() && gambarLampiran == null) || menunggu) return
         val gambar = gambarLampiran
@@ -396,15 +451,25 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
         val riwayatSebelum = pesan
         simpan(pesan + PesanChat(true, pertanyaan.ifBlank { "(gambar terlampir)" },
             emptyList(), gambar != null, waktu, false))
-        masukan = ""; gambarLampiran = null
+        masukan = ""; gambarLampiran = null; chipAI = emptyList()
+        val bahanAcuan = potonganBahanRelevan(store.loadBahanBelajar(), pertanyaan)
         if (apiKey.isBlank()) {
-            simpan(pesan + PesanChat(false, jawabanOffline(pertanyaan, tanamanSaya),
-                emptyList(), false, System.currentTimeMillis(), false))
+            var teksOffline = jawabanOffline(pertanyaan, tanamanSaya, konteksPetakTerpilih)
+            if (bahanAcuan.isNotBlank()) {
+                teksOffline += "\n\nDari bahan belajarmu:\n" + bahanAcuan.take(900)
+            }
+            val jawaban = PesanChat(false, teksOffline,
+                emptyList(), false, System.currentTimeMillis(), false)
+            jawabanBaruWaktu = jawaban.waktu
+            simpan(pesan + jawaban)
+            if (bacaJawaban) { keadaanSuara = "Membaca jawaban…"; bacaPesan(jawaban) }
             return
         }
         menunggu = true
+        if (bacaJawaban) keadaanSuara = "Berpikir…"
         cariDipakai = cariInternet && gambar == null && perluCariInternet(pertanyaan)
-        tanyaGemini(apiKey, model, cariDipakai, instruksiSistem(tanamanSaya),
+        tanyaGemini(apiKey, model, cariDipakai,
+            instruksiSistem(tanamanSaya, konteksPetakTerpilih, bahanAcuan),
             riwayatSebelum, pertanyaan, gambar) { hasil ->
             menunggu = false
             val jawaban = hasil.fold(
@@ -412,12 +477,14 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 onFailure = { e ->
                     PesanChat(false,
                         "Maaf, gagal menghubungi Gemini. Periksa koneksi internet dan API key, lalu coba lagi.\n\n" +
-                            jawabanOffline(pertanyaan, tanamanSaya),
+                            jawabanOffline(pertanyaan, tanamanSaya, konteksPetakTerpilih),
                         emptyList(), false, System.currentTimeMillis(), false)
                 }
             )
             jawabanBaruWaktu = jawaban.waktu
             simpan(pesan + jawaban)
+            if (hasil.isSuccess) mintaChipAI(pertanyaan, jawaban.teks)
+            if (bacaJawaban) { keadaanSuara = "Membaca jawaban…"; bacaPesan(jawaban) }
         }
     }
 
@@ -433,11 +500,36 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
             if (!teks.isNullOrBlank()) masukan = teks
         }
     }
+    val suaraPenuh = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { hasil ->
+        val teks = if (hasil.resultCode == Activity.RESULT_OK)
+            hasil.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() else null
+        if (!teks.isNullOrBlank()) {
+            keadaanSuara = "Berpikir…"
+            kirim(teks, bacaJawaban = true)
+        } else {
+            modeSuara = false; keadaanSuara = ""
+        }
+    }
+    fun mulaiModeSuara() {
+        modeSuara = true; keadaanSuara = "Mendengar… ucapkan pertanyaanmu"
+        try {
+            suaraPenuh.launch(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+                putExtra(RecognizerIntent.EXTRA_PROMPT, "Ucapkan pertanyaanmu")
+            })
+        } catch (e: Exception) {
+            modeSuara = false; keadaanSuara = ""
+            Toast.makeText(context, "Pengenalan suara tidak tersedia di HP ini.", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     // Chip saran hidup dari data petak + pertanyaan umum
-    val chipSaran = remember(tanamanSaya) {
+    val chipKonteks = remember(tanamanSaya, konteksId) {
         val daftar = mutableListOf<String>()
-        tanamanSaya.forEach { ts ->
+        val sumberPetak = konteksPetakTerpilih?.let { listOf(it) } ?: tanamanSaya
+        sumberPetak.forEach { ts ->
             val t = TanamanDB.byId(ts.tanamanId)
             val berikut = t?.aplikasiBerikutnya(ts.hst())
             if (berikut != null && berikut.hst - ts.hst() in 0..7) {
@@ -452,6 +544,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
         ))
         daftar.take(6)
     }
+    val chipSaran = if (chipAI.isNotEmpty()) chipAI else chipKonteks
 
     Column(Modifier.fillMaxSize().background(Latar).navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 8.dp),
@@ -475,6 +568,34 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
             }
         }
 
+        // Pemilih konteks riwayat: Umum + tiap petak
+        LazyRow(Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val pilihan = listOf(0L to "Umum") + tanamanSaya.map { it.id to it.label }
+            items(pilihan.size) { ke ->
+                val (idKonteks, labelKonteks) = pilihan[ke]
+                val aktif = konteksId == idKonteks
+                Box(Modifier.shadow(4.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50))
+                    .background(if (aktif) HijauIkon else Color.White)
+                    .clickable {
+                        if (!aktif && !menunggu) {
+                            konteksId = idKonteks
+                            pesan = store.loadChatAgroKonteks(idKonteks)
+                            gambarPesan.clear(); chipAI = emptyList()
+                            jawabanBaruWaktu = 0L
+                            try { tts?.stop() } catch (e: Exception) { }
+                            ttsPesanWaktu = null; ttsJeda = false
+                        }
+                    }
+                    .padding(horizontal = 14.dp, vertical = 9.dp)) {
+                    Text(labelKonteks, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        color = if (aktif) Color.White else HijauGelap, maxLines = 1)
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+
         if (apiKey.isBlank()) {
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
                 Column(Modifier.padding(16.dp)) {
@@ -494,7 +615,8 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
         LazyColumn(state = listState, modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 216.dp),
+            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 8.dp,
+                bottom = if (modeSuara) 320.dp else if (gambarLampiran != null) 310.dp else 216.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (pesan.isEmpty()) {
                 item {
@@ -574,7 +696,8 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                                     fontSize = 12.sp, color = HijauIkon, fontWeight = FontWeight.SemiBold)
                                 Spacer(Modifier.height(2.dp))
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(Modifier.horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 FaIcon(
                                     if (ttsPesanWaktu == p.waktu && !ttsJeda) Fa.PAUSE
                                     else if (ttsPesanWaktu == p.waktu) Fa.PLAY else Fa.VOLUME,
@@ -590,14 +713,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                                                 ttsJeda = false
                                                 ucapKalimat(tts, ttsIndeks)
                                             }
-                                            else -> {
-                                                ttsPesanWaktu = p.waktu
-                                                ttsJeda = false
-                                                ttsKalimat = p.teks.replace("*", "").replace("#", "")
-                                                    .split(Regex("(?<=[.!?])\\s+"))
-                                                    .map { it.trim() }.filter { it.isNotEmpty() }
-                                                ucapKalimat(tts, 0)
-                                            }
+                                            else -> bacaPesan(p)
                                         }
                                     }.size(48.dp).padding(13.dp))
                                 if (ttsPesanWaktu == p.waktu) {
@@ -627,6 +743,49 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                                                 }, "Bagikan jawaban AgroTech-G"))
                                         } catch (e: Exception) { }
                                     }.size(48.dp).padding(13.dp))
+                                val sebutJadwal = listOf("pupuk", "jadwal", "pemupukan", "kocor", "tabur")
+                                    .any { p.teks.lowercase().contains(it) }
+                                if (sebutJadwal) {
+                                    Box(Modifier.height(48.dp).clip(RoundedCornerShape(50))
+                                        .background(HijauPastel)
+                                        .clickable {
+                                            val judul = "Pengingat dari AgroTech-G"
+                                            val isi = p.teks.replace("*", "").replace("#", "")
+                                                .replace(Regex("\\s+"), " ").trim().take(180)
+                                            fun pasang(tanggal: java.time.LocalDate) {
+                                                val ok = PengingatPupuk.jadwalkanSekali(
+                                                    context, tanggal, judul, isi)
+                                                Toast.makeText(context,
+                                                    if (ok) "Pengingat dijadwalkan untuk " +
+                                                        tanggal.format(fmtTanggal) + "."
+                                                    else "Gagal memasang pengingat. Coba lagi.",
+                                                    Toast.LENGTH_LONG).show()
+                                            }
+                                            val terdeteksi = deteksiTanggalJawaban(
+                                                p.teks, konteksPetakTerpilih ?: tanamanSaya.firstOrNull())
+                                            if (terdeteksi != null) pasang(terdeteksi)
+                                            else {
+                                                val kini = java.time.LocalDate.now()
+                                                android.app.DatePickerDialog(context,
+                                                    { _, th, bl, tg ->
+                                                        pasang(java.time.LocalDate.of(th, bl + 1, tg))
+                                                    }, kini.year, kini.monthValue - 1, kini.dayOfMonth
+                                                ).apply {
+                                                    setTitle("Pilih tanggal pengingat")
+                                                    datePicker.minDate = System.currentTimeMillis() - 1000
+                                                }.show()
+                                            }
+                                        }
+                                        .padding(horizontal = 14.dp),
+                                        contentAlignment = Alignment.Center) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            FaIcon(Fa.CALENDAR, size = 13.sp, color = HijauIkon)
+                                            Spacer(Modifier.width(6.dp))
+                                            Text("Jadwalkan", fontSize = 13.sp,
+                                                fontWeight = FontWeight.SemiBold, color = HijauGelap)
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -659,6 +818,33 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
         }
 
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+        if (modeSuara) {
+            Surface(Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                shape = RoundedCornerShape(24.dp), color = Color.White, shadowElevation = 10.dp) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(56.dp).clip(CircleShape).background(HijauIkon),
+                        contentAlignment = Alignment.Center) {
+                        FaIcon(Fa.MIC, size = 22.sp, color = Color.White)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Mode suara", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
+                        Text(keadaanSuara.ifBlank { "Siap mendengar" }, fontSize = 13.sp, color = TeksAbu)
+                    }
+                    Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFFDE8E8))
+                        .clickable {
+                            modeSuara = false; keadaanSuara = ""
+                            try { tts?.stop() } catch (e: Exception) { }
+                            ttsPesanWaktu = null; ttsJeda = false
+                        }, contentAlignment = Alignment.Center) {
+                        FaIcon(Fa.STOP, size = 16.sp, color = Merah)
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+        if (tampilChip) {
         Box {
         LazyRow(Modifier.fillMaxWidth(),
             contentPadding = PaddingValues(start = 18.dp, end = 48.dp),
@@ -680,16 +866,28 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 listOf(Color.Transparent, Latar))))
         }
         Spacer(Modifier.height(8.dp))
+        }
 
         if (gambarLampiran != null) {
-            Row(Modifier.padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                Image(gambarLampiran!!.asImageBitmap(), contentDescription = "Pratinjau lampiran",
-                    modifier = Modifier.size(56.dp).clip(RoundedCornerShape(12.dp)),
-                    contentScale = ContentScale.Crop)
-                Spacer(Modifier.width(10.dp))
-                Text("Gambar siap dikirim", fontSize = 13.sp, color = TeksAbu, modifier = Modifier.weight(1f))
-                FaIcon(Fa.XMARK, size = 16.sp, color = Merah,
-                    modifier = Modifier.clickable { gambarLampiran = null }.padding(6.dp))
+            Surface(Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                shape = RoundedCornerShape(20.dp), color = Color.White, shadowElevation = 10.dp) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Image(gambarLampiran!!.asImageBitmap(), contentDescription = "Pratinjau lampiran",
+                        modifier = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)),
+                        contentScale = ContentScale.Crop)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Gambar siap dikirim", fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold, color = TeksGelap)
+                        Text("Ketuk tombol kirim untuk menganalisa foto ini.",
+                            fontSize = 13.sp, color = TeksAbu)
+                    }
+                    Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFFDE8E8))
+                        .clickable { gambarLampiran = null },
+                        contentAlignment = Alignment.Center) {
+                        FaIcon(Fa.XMARK, size = 17.sp, color = Merah)
+                    }
+                }
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -707,61 +905,34 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                     color = if (cariInternet) Color.White else TeksAbu)
             }
             Spacer(Modifier.weight(1f))
-            Text("Jawaban oleh Gemini - pencarian hanya bila perlu", fontSize = 12.sp, color = TeksAbu)
+            Row(Modifier.shadow(6.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50))
+                .background(if (modeSuara) HijauIkon else Color.White)
+                .clickable { if (!menunggu) mulaiModeSuara() }
+                .padding(horizontal = 14.dp, vertical = 9.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                FaIcon(Fa.MIC, size = 14.sp, color = if (modeSuara) Color.White else HijauIkon)
+                Spacer(Modifier.width(6.dp))
+                Text("Mode suara", fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                    color = if (modeSuara) Color.White else HijauGelap)
+            }
         }
         Spacer(Modifier.height(8.dp))
 
         Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 16.dp),
             verticalAlignment = Alignment.CenterVertically) {
             var menuLampiran by remember { mutableStateOf(false) }
-            FaIcon(Fa.PAPERCLIP, size = 19.sp, color = HijauIkon,
-                modifier = Modifier.size(48.dp).clickable { menuLampiran = true }.padding(12.dp))
-            if (menuLampiran) {
-                androidx.compose.ui.window.Dialog(onDismissRequest = { menuLampiran = false }) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                        Surface(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                            color = Color.White, shadowElevation = 12.dp,
-                            modifier = Modifier.fillMaxWidth()) {
-                            Column(Modifier.padding(20.dp)) {
-                                Box(Modifier.align(Alignment.CenterHorizontally).width(44.dp).height(5.dp)
-                                    .clip(RoundedCornerShape(50)).background(Garis))
-                                Spacer(Modifier.height(16.dp))
-                                Text("Lampirkan Foto", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
-                                Spacer(Modifier.height(10.dp))
-                                listOf(
-                                    Triple(Fa.IMAGE, "Pilih dari galeri", "Foto tanaman dari galeri HP"),
-                                    Triple(Fa.CAMERA, "Foto dengan kamera", "Ambil foto tanaman sekarang")
-                                ).forEachIndexed { idx, (ikon, judul, sub) ->
-                                    Row(Modifier.fillMaxWidth().height(64.dp)
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .clickable {
-                                            menuLampiran = false
-                                            if (idx == 0) galeri.launch("image/*") else kamera.launch(null)
-                                        }.padding(horizontal = 12.dp),
-                                        verticalAlignment = Alignment.CenterVertically) {
-                                        Box(Modifier.size(48.dp).clip(CircleShape).background(HijauPastel),
-                                            contentAlignment = Alignment.Center) {
-                                            FaIcon(ikon, size = 19.sp, color = HijauIkon)
-                                        }
-                                        Spacer(Modifier.width(12.dp))
-                                        Column {
-                                            Text(judul, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
-                                            Text(sub, fontSize = 13.sp, color = TeksAbu)
-                                        }
-                                    }
-                                }
-                                Spacer(Modifier.height(8.dp))
-                                Surface(modifier = Modifier.fillMaxWidth().height(48.dp)
-                                    .tekanSkala { menuLampiran = false },
-                                    shape = RoundedCornerShape(50), color = Color.White,
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, Garis)) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text("Batal", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
-                                    }
-                                }
-                            }
-                        }
-                    }
+            Box {
+                FaIcon(Fa.PAPERCLIP, size = 19.sp, color = HijauIkon,
+                    modifier = Modifier.size(48.dp).clickable { menuLampiran = true }.padding(12.dp))
+                DropdownMenu(expanded = menuLampiran, onDismissRequest = { menuLampiran = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Pilih dari galeri") },
+                        leadingIcon = { FaIcon(Fa.IMAGE, size = 16.sp, color = HijauIkon) },
+                        onClick = { menuLampiran = false; galeri.launch("image/*") })
+                    DropdownMenuItem(
+                        text = { Text("Foto dengan kamera") },
+                        leadingIcon = { FaIcon(Fa.CAMERA, size = 16.sp, color = HijauIkon) },
+                        onClick = { menuLampiran = false; kamera.launch(null) })
                 }
             }
             FaIcon(Fa.MIC, size = 19.sp, color = HijauIkon,
@@ -803,7 +974,8 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
 
     if (hapusRiwayat) {
         DialogHapus("Hapus Riwayat Chat?",
-            "Seluruh percakapan dengan AgroTech-G akan dihapus dari HP ini.",
+            if (konteksId == 0L) "Percakapan konteks Umum akan dihapus dari HP ini. Riwayat petak lain tetap tersimpan."
+            else "Percakapan petak ini akan dihapus dari HP ini. Riwayat konteks lain tetap tersimpan.",
             onBatal = { hapusRiwayat = false },
             onHapus = { simpan(emptyList()); gambarPesan.clear(); hapusRiwayat = false })
     }

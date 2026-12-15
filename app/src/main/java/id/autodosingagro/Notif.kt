@@ -116,7 +116,129 @@ object PengingatPupuk {
         store.simpanCodes(codes)
     }
 
-    /** Kirim notifikasi contoh sekarang juga (untuk tombol Tes Notifikasi). */
+    /**
+     * Pengingat sekali jalan dari jawaban AgroTech-G (tombol Jadwalkan).
+     * Jalur terpisah dari pengingat pupuk berkala: kode alarm negatif unik,
+     * tidak masuk daftar codes berkala sehingga tidak ikut terhapus saat
+     * jadwalkanUlang(). Bila jamnya sudah lewat hari ini, digeser 1 menit.
+     */
+    fun jadwalkanSekali(context: Context, tanggal: LocalDate, judul: String, isi: String): Boolean {
+        return try {
+            buatChannel(context)
+            val store = Store(context)
+            val jamMenit = store.pengingatJam()
+            var waktu = LocalDateTime.of(tanggal, LocalTime.of(jamMenit / 60, jamMenit % 60))
+            if (waktu.isBefore(LocalDateTime.now())) waktu = LocalDateTime.now().plusMinutes(1)
+            val trigger = waktu.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val code = -(1000 + (System.currentTimeMillis() % 1_000_000L).toInt())
+            val am = context.getSystemService(AlarmManager::class.java)
+            val pi = pendingIntent(context, code, judul, isi)
+            val bolehExact = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
+            if (bolehExact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pi)
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pi)
+            true
+        } catch (e: Exception) { false }
+    }
+}
+
+/**
+ * Peringatan cuaca ekstrem pagi (~06.00, alarm tidak persis agar tidak
+ * butuh izin exact alarm tambahan; sebagian HP bisa menundanya).
+ * Receiver memeriksa prakiraan Open-Meteo lokasi tersimpan dan hanya
+ * memberi notifikasi bila hujan lebat / panas ekstrem.
+ */
+object PeringatanCuaca {
+    const val CHANNEL_ID = "cuaca_ekstrem"
+    private const val CODE = -777001
+
+    fun buatChannel(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val nm = context.getSystemService(NotificationManager::class.java)
+            if (nm.getNotificationChannel(CHANNEL_ID) == null) {
+                nm.createNotificationChannel(
+                    NotificationChannel(CHANNEL_ID, "Peringatan Cuaca Ekstrem",
+                        NotificationManager.IMPORTANCE_DEFAULT).apply {
+                        description = "Peringatan pagi bila prakiraan hujan lebat atau panas ekstrem"
+                    }
+                )
+            }
+        }
+    }
+
+    private fun pendingIntent(context: Context): PendingIntent =
+        PendingIntent.getBroadcast(context, CODE, Intent(context, CuacaReceiver::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+
+    fun jadwalkanUlang(context: Context) {
+        try {
+            val am = context.getSystemService(AlarmManager::class.java)
+            val pi = pendingIntent(context)
+            am.cancel(pi)
+            if (!Store(context).cuacaEkstremAktif()) return
+            buatChannel(context)
+            var waktu = LocalDateTime.of(LocalDate.now(), LocalTime.of(6, 0))
+            if (waktu.isBefore(LocalDateTime.now())) waktu = waktu.plusDays(1)
+            val trigger = waktu.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            am.setInexactRepeating(AlarmManager.RTC_WAKEUP, trigger,
+                AlarmManager.INTERVAL_DAY, pi)
+        } catch (e: Exception) { }
+    }
+}
+
+class CuacaReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (!PengingatPupuk.izinNotifAda(context)) return
+        val pending = goAsync()
+        Thread {
+            try {
+                val store = Store(context)
+                if (!store.cuacaEkstremAktif()) return@Thread
+                val lokasi = store.cuacaLokasi()
+                val url = "https://api.open-meteo.com/v1/forecast?latitude=${lokasi.lat}" +
+                    "&longitude=${lokasi.lon}" +
+                    "&daily=weather_code,temperature_2m_max,precipitation_sum," +
+                    "precipitation_probability_max&forecast_days=1&timezone=auto"
+                val conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                conn.connectTimeout = 10000; conn.readTimeout = 10000
+                conn.setRequestProperty("User-Agent", "AutoDosingAgro")
+                if (conn.responseCode !in 200..299) return@Thread
+                val d = org.json.JSONObject(conn.inputStream.bufferedReader().readText())
+                    .getJSONObject("daily")
+                val kode = d.getJSONArray("weather_code").optInt(0, 0)
+                val suhuMax = d.getJSONArray("temperature_2m_max").optDouble(0, 0.0)
+                val hujanMm = d.getJSONArray("precipitation_sum").optDouble(0, 0.0)
+                val peluang = d.getJSONArray("precipitation_probability_max").optInt(0, 0)
+                val hujanLebat = kode in listOf(65, 82, 95, 96, 99) || hujanMm >= 50.0 ||
+                    (peluang >= 80 && hujanMm >= 20.0)
+                val panasEkstrem = suhuMax >= 36.0
+                if (!hujanLebat && !panasEkstrem) return@Thread
+                val judul: String; val isi: String
+                if (hujanLebat) {
+                    judul = "Peringatan hujan lebat hari ini"
+                    isi = "Prakiraan di ${lokasi.nama}: hujan lebat (perkiraan ${"%.0f".format(hujanMm)} mm, " +
+                        "peluang $peluang%). Tunda pemupukan dan cek drainase petakmu."
+                } else {
+                    judul = "Peringatan panas ekstrem hari ini"
+                    isi = "Prakiraan di ${lokasi.nama}: suhu tertinggi ${"%.0f".format(suhuMax)}°C. " +
+                        "Siram pagi atau sore, hindari pemupukan di siang hari."
+                }
+                PeringatanCuaca.buatChannel(context)
+                val bukaApp = PendingIntent.getActivity(context, -777002,
+                    Intent(context, MainActivity::class.java).apply {
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    },
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                val notif = NotificationCompat.Builder(context, PeringatanCuaca.CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_notif)
+                    .setContentTitle(judul).setContentText(isi)
+                    .setStyle(NotificationCompat.BigTextStyle().bigText(isi))
+                    .setContentIntent(bukaApp).setAutoCancel(true).build()
+                NotificationManagerCompat.from(context).notify(-777002, notif)
+                store.catatRiwayatNotif(judul, isi)
+            } catch (e: Exception) {
+            } finally { pending.finish() }
+        }.start()
+    }
 }
 
 class PupukReceiver : BroadcastReceiver() {
@@ -152,6 +274,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
             PengingatPupuk.jadwalkanUlang(context)
+            PeringatanCuaca.jadwalkanUlang(context)
         }
     }
 }

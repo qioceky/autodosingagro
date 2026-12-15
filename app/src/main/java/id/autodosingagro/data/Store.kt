@@ -40,6 +40,12 @@ data class Transaksi(
 
 data class AktivitasItem(val teks: String, val centang: Boolean = false)
 
+/** Foto berkala satu petak; berkasnya di filesDir, metadata di sini. */
+data class FotoPetak(val id: Long, val tanamanSayaId: Long, val path: String, val waktu: Long)
+
+/** Bahan belajar unggahan pengguna (teks hasil ekstrak, dibatasi ukurannya). */
+data class BahanBelajar(val id: Long, val nama: String, val teks: String, val waktu: Long)
+
 /** Satu pesan chat AgroTech-G. sumber = daftar (judul, url) hasil pencarian. */
 data class PesanChat(
     val dariSaya: Boolean,
@@ -307,8 +313,13 @@ class Store(private val context: Context) {
     fun agroCariDefault(): Boolean = prefs.getBoolean("agro_cari_default", true)
     fun setAgroCariDefault(v: Boolean) { prefs.edit().putBoolean("agro_cari_default", v).apply() }
 
-    fun loadChatAgro(): List<PesanChat> {
-        val raw = prefs.getString("chat_agrotech_g", null) ?: return emptyList()
+    fun agroChipSaran(): Boolean = prefs.getBoolean("agro_chip_saran", true)
+    fun setAgroChipSaran(v: Boolean) { prefs.edit().putBoolean("agro_chip_saran", v).apply() }
+    fun cuacaEkstremAktif(): Boolean = prefs.getBoolean("cuaca_ekstrem_aktif", true)
+    fun setCuacaEkstremAktif(v: Boolean) { prefs.edit().putBoolean("cuaca_ekstrem_aktif", v).apply() }
+
+    private fun parseChat(raw: String?): List<PesanChat> {
+        if (raw == null) return emptyList()
         return try {
             val arr = org.json.JSONArray(raw)
             (0 until arr.length()).mapNotNull { i -> try {
@@ -324,7 +335,7 @@ class Store(private val context: Context) {
             } catch (e: Exception) { null } }
         } catch (e: Exception) { emptyList() }
     }
-    fun simpanChatAgro(list: List<PesanChat>) {
+    private fun tulisChat(kunci: String, list: List<PesanChat>) {
         val arr = org.json.JSONArray()
         list.takeLast(100).forEach { p ->
             val sumberArr = org.json.JSONArray()
@@ -336,9 +347,64 @@ class Store(private val context: Context) {
                 put("adaGambar", p.adaGambar); put("waktu", p.waktu); put("tersimpan", p.tersimpan)
             })
         }
-        prefs.edit().putString("chat_agrotech_g", arr.toString()).apply()
+        prefs.edit().putString(kunci, arr.toString()).apply()
     }
-    fun hapusChatAgro() { prefs.edit().remove("chat_agrotech_g").apply() }
+    /** Riwayat lama = konteks Umum (kunci lama dipertahankan apa adanya). */
+    fun loadChatAgro(): List<PesanChat> = parseChat(prefs.getString("chat_agrotech_g", null))
+    fun simpanChatAgro(list: List<PesanChat>) = tulisChat("chat_agrotech_g", list)
+    /** konteksId 0 = Umum; selain itu id petak (TanamanSaya.id). */
+    fun loadChatAgroKonteks(konteksId: Long): List<PesanChat> =
+        if (konteksId == 0L) loadChatAgro()
+        else parseChat(prefs.getString("chat_agrotech_g_petak_$konteksId", null))
+    fun simpanChatAgroKonteks(konteksId: Long, list: List<PesanChat>) {
+        if (konteksId == 0L) simpanChatAgro(list)
+        else tulisChat("chat_agrotech_g_petak_$konteksId", list)
+    }
+    fun hapusChatAgro() {
+        val e = prefs.edit().remove("chat_agrotech_g")
+        prefs.all.keys.filter { it.startsWith("chat_agrotech_g_petak_") }.forEach { e.remove(it) }
+        e.apply()
+    }
+
+    /* ---- Foto berkala per petak ---- */
+    fun loadFotoPetak(): List<FotoPetak> {
+        val raw = prefs.getString("foto_petak", null) ?: return emptyList()
+        return try {
+            val arr = org.json.JSONArray(raw)
+            (0 until arr.length()).mapNotNull { i -> try {
+                val o = arr.getJSONObject(i)
+                FotoPetak(o.getLong("id"), o.getLong("tanamanSayaId"),
+                    o.optString("path"), o.optLong("waktu"))
+            } catch (e: Exception) { null } }
+        } catch (e: Exception) { emptyList() }
+    }
+    fun saveFotoPetak(list: List<FotoPetak>) {
+        val arr = org.json.JSONArray()
+        list.forEach { f -> arr.put(org.json.JSONObject().apply {
+            put("id", f.id); put("tanamanSayaId", f.tanamanSayaId)
+            put("path", f.path); put("waktu", f.waktu) }) }
+        prefs.edit().putString("foto_petak", arr.toString()).apply()
+    }
+
+    /* ---- Bahan belajar ---- */
+    fun loadBahanBelajar(): List<BahanBelajar> {
+        val raw = prefs.getString("bahan_belajar", null) ?: return emptyList()
+        return try {
+            val arr = org.json.JSONArray(raw)
+            (0 until arr.length()).mapNotNull { i -> try {
+                val o = arr.getJSONObject(i)
+                BahanBelajar(o.getLong("id"), o.optString("nama"),
+                    o.optString("teks"), o.optLong("waktu"))
+            } catch (e: Exception) { null } }
+        } catch (e: Exception) { emptyList() }
+    }
+    fun saveBahanBelajar(list: List<BahanBelajar>) {
+        val arr = org.json.JSONArray()
+        list.take(10).forEach { b -> arr.put(org.json.JSONObject().apply {
+            put("id", b.id); put("nama", b.nama)
+            put("teks", b.teks.take(200_000)); put("waktu", b.waktu) }) }
+        prefs.edit().putString("bahan_belajar", arr.toString()).apply()
+    }
 
     fun tandaiNotif(kunci: String) {
         val set = (prefs.getStringSet("notif_terkirim", emptySet()) ?: emptySet()).toMutableSet()
