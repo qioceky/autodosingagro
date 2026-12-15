@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,6 +26,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -76,8 +81,10 @@ private fun konteksPetak(tanamanSaya: List<TanamanSaya>): String {
 
 private fun instruksiSistem(tanamanSaya: List<TanamanSaya>): String =
     "Kamu AgroTech-G, asisten pertanian di aplikasi Auto Dosing Agro Technology untuk siswa SMK ATPH dan petani Indonesia. " +
-    "Jawab dalam bahasa Indonesia yang sederhana, runtut, dan praktis. Gunakan hasil pencarian internet bila tersedia dan sebutkan fakta pentingnya. " +
-    "Bila pengguna melampirkan foto tanaman, analisa gejala yang terlihat. Bila foto kurang jelas, katakan terus terang dan minta foto lebih dekat, jangan mengarang diagnosis pasti. " +
+    "Jawab dalam bahasa Indonesia yang sederhana, runtut, dan praktis. Sapaan untuk pengguna selalu \"kamu\", jangan \"Anda\". " +
+    "Pembuka jawaban ringkas, langsung ke isi, tanpa paragraf bertele-tele. Gunakan hasil pencarian internet bila tersedia dan sebutkan fakta pentingnya. " +
+    "Bila tidak ada hasil pencarian dan pertanyaan menyangkut data terkini (harga, cuaca, berita), katakan terus terang data itu mungkin tidak terbaru dan sarankan menyalakan pencarian internet. " +
+    "Bila pengguna melampirkan foto tanaman, jawab terstruktur dengan tiga bagian: Terlihat, Dugaan, Tindakan. Bila foto kurang jelas, katakan terus terang dan minta foto lebih dekat, jangan mengarang diagnosis pasti. " +
     "Untuk dosis pestisida, ingatkan selalu mengikuti label kemasan dan keselamatan. " +
     "Konteks pengguna saat ini:\n" + konteksPetak(tanamanSaya)
 
@@ -180,6 +187,15 @@ private fun cariInternetGratis(kueri: String): List<HasilCari> {
         }
     }
     return hasil.take(6)
+}
+
+/** Pencarian hanya untuk pertanyaan yang butuh data terkini. */
+private fun perluCariInternet(pertanyaan: String): Boolean {
+    val q = pertanyaan.lowercase()
+    val kataKunci = listOf("harga", "cuaca", "berita", "hari ini", "terbaru", "terkini",
+        "sekarang", "besok", "minggu ini", "bulan ini", "tahun ini", "pasar", "stok",
+        "jadwal", "pengumuman", "peraturan", "bantuan", "subsidi", "musim hujan", "kemarau")
+    return kataKunci.any { q.contains(it) }
 }
 
 private fun tanyaGemini(
@@ -327,13 +343,39 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
     val model = remember { store.agroModel() }
     val listState = rememberLazyListState()
 
+    var cariDipakai by remember { mutableStateOf(false) }
+    var jawabanBaruWaktu by remember { mutableStateOf(0L) }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
+    var ttsPesanWaktu by remember { mutableStateOf<Long?>(null) }
+    var ttsKalimat by remember { mutableStateOf<List<String>>(emptyList()) }
+    var ttsIndeks by remember { mutableStateOf(0) }
+    var ttsJeda by remember { mutableStateOf(false) }
+    fun ucapKalimat(mesin: TextToSpeech?, indeks: Int) {
+        val kalimat = ttsKalimat.getOrNull(indeks) ?: run {
+            ttsPesanWaktu = null; ttsJeda = false; return
+        }
+        ttsIndeks = indeks
+        try {
+            mesin?.speak(kalimat, TextToSpeech.QUEUE_FLUSH, null, "agro-kalimat-$indeks")
+        } catch (e: Exception) { }
+    }
     DisposableEffect(Unit) {
+        var mesinRef: TextToSpeech? = null
         val mesin = TextToSpeech(context) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                try { tts?.language = Locale("id", "ID") } catch (e: Exception) { }
+                try { mesinRef?.language = Locale("id", "ID") } catch (e: Exception) { }
             }
         }
+        mesinRef = mesin
+        mesin.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+            override fun onStart(utteranceId: String?) { }
+            override fun onDone(utteranceId: String?) {
+                Handler(Looper.getMainLooper()).post {
+                    if (ttsPesanWaktu != null && !ttsJeda) ucapKalimat(mesin, ttsIndeks + 1)
+                }
+            }
+            @Deprecated("deprecated") override fun onError(utteranceId: String?) { }
+        })
         tts = mesin
         onDispose { try { mesin.stop(); mesin.shutdown() } catch (e: Exception) { } }
     }
@@ -360,7 +402,8 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
             return
         }
         menunggu = true
-        tanyaGemini(apiKey, model, cariInternet, instruksiSistem(tanamanSaya),
+        cariDipakai = cariInternet && gambar == null && perluCariInternet(pertanyaan)
+        tanyaGemini(apiKey, model, cariDipakai, instruksiSistem(tanamanSaya),
             riwayatSebelum, pertanyaan, gambar) { hasil ->
             menunggu = false
             val jawaban = hasil.fold(
@@ -372,6 +415,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                         emptyList(), false, System.currentTimeMillis(), false)
                 }
             )
+            jawabanBaruWaktu = jawaban.waktu
             simpan(pesan + jawaban)
         }
     }
@@ -408,7 +452,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
         daftar.take(6)
     }
 
-    Column(Modifier.fillMaxSize().background(Latar).imePadding().navigationBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(Latar).navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             FaIcon(Fa.CHEV_L, size = 20.sp, color = Biru,
@@ -454,9 +498,9 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 item {
                     Kartu(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(20.dp)) {
-                            Text("Halo! Saya AgroTech-G 🌿", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            Text("Halo! Aku AgroTech-G 🌿", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                             Spacer(Modifier.height(6.dp))
-                            Text("Tanya apa saja soal pertanian — saya cari di internet lalu saya rangkum jawabannya lengkap dengan sumber. Kamu juga bisa melampirkan foto tanaman yang bermasalah untuk saya analisa, atau bertanya soal petakmu sendiri.",
+                            Text("Tanya apa saja soal pertanian dan petakmu. Untuk data terkini aku cari di internet lalu kurangkum dengan sumbernya. Kamu juga bisa melampirkan foto tanaman bermasalah untuk kuanalisa.",
                                 fontSize = 13.sp, color = TeksAbu, lineHeight = 19.sp)
                         }
                     }
@@ -464,7 +508,15 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
             }
             items(pesan.size) { i ->
                 val p = pesan[i]
-                Row(Modifier.fillMaxWidth(),
+                val alphaMasuk = remember(p.waktu) { androidx.compose.animation.core.Animatable(0f) }
+                val geserMasuk = remember(p.waktu) { androidx.compose.animation.core.Animatable(24f) }
+                LaunchedEffect(p.waktu) {
+                    launch { alphaMasuk.animateTo(1f, androidx.compose.animation.core.tween(200)) }
+                    launch { geserMasuk.animateTo(0f, androidx.compose.animation.core.tween(200,
+                        easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+                }
+                Row(Modifier.fillMaxWidth().graphicsLayer(
+                    alpha = alphaMasuk.value, translationY = geserMasuk.value),
                     horizontalArrangement = if (p.dariSaya) Arrangement.End else Arrangement.Start) {
                     Column(
                         Modifier.fillMaxWidth(if (p.dariSaya) 0.82f else 0.92f)
@@ -494,7 +546,16 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                         if (p.dariSaya) {
                             Text(p.teks, fontSize = 15.sp, color = Color.White, lineHeight = 20.sp)
                         } else {
-                            TeksJawaban(p.teks)
+                            if (p.waktu == jawabanBaruWaktu) {
+                                var tampil by remember(p.waktu) { mutableStateOf(0) }
+                                LaunchedEffect(p.waktu) {
+                                    while (tampil < p.teks.length) {
+                                        delay(10)
+                                        tampil = minOf(p.teks.length, tampil + 4)
+                                    }
+                                }
+                                TeksJawaban(p.teks.take(tampil))
+                            } else TeksJawaban(p.teks)
                             if (p.sumber.isNotEmpty()) {
                                 Spacer(Modifier.height(10.dp))
                                 Text("Sumber:", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TeksAbu)
@@ -509,14 +570,45 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                                 }
                             }
                             Spacer(Modifier.height(8.dp))
+                            if (ttsPesanWaktu == p.waktu) {
+                                Text(if (ttsJeda) "Dijeda: " + (ttsKalimat.getOrNull(ttsIndeks) ?: "")
+                                     else "Membaca: " + (ttsKalimat.getOrNull(ttsIndeks) ?: ""),
+                                    fontSize = 13.sp, color = HijauIkon, fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.height(6.dp))
+                            }
                             Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                                FaIcon(Fa.VOLUME, size = 15.sp, color = TeksAbu,
+                                FaIcon(
+                                    if (ttsPesanWaktu == p.waktu && !ttsJeda) Fa.PAUSE
+                                    else if (ttsPesanWaktu == p.waktu) Fa.PLAY else Fa.VOLUME,
+                                    size = 15.sp,
+                                    color = if (ttsPesanWaktu == p.waktu) HijauIkon else TeksAbu,
                                     modifier = Modifier.clickable {
-                                        try {
-                                            tts?.speak(p.teks.replace("*", "").replace("#", ""),
-                                                TextToSpeech.QUEUE_FLUSH, null, "agro-${p.waktu}")
-                                        } catch (e: Exception) { }
+                                        when {
+                                            ttsPesanWaktu == p.waktu && !ttsJeda -> {
+                                                ttsJeda = true
+                                                try { tts?.stop() } catch (e: Exception) { }
+                                            }
+                                            ttsPesanWaktu == p.waktu -> {
+                                                ttsJeda = false
+                                                ucapKalimat(tts, ttsIndeks)
+                                            }
+                                            else -> {
+                                                ttsPesanWaktu = p.waktu
+                                                ttsJeda = false
+                                                ttsKalimat = p.teks.replace("*", "").replace("#", "")
+                                                    .split(Regex("(?<=[.!?])\\s+"))
+                                                    .map { it.trim() }.filter { it.isNotEmpty() }
+                                                ucapKalimat(tts, 0)
+                                            }
+                                        }
                                     }.padding(4.dp))
+                                if (ttsPesanWaktu == p.waktu) {
+                                    FaIcon(Fa.STOP, size = 15.sp, color = Merah,
+                                        modifier = Modifier.clickable {
+                                            try { tts?.stop() } catch (e: Exception) { }
+                                            ttsPesanWaktu = null; ttsJeda = false; ttsIndeks = 0
+                                        }.padding(4.dp))
+                                }
                                 FaIcon(Fa.BOOKMARK, size = 15.sp,
                                     color = if (p.tersimpan) HijauIkon else TeksAbu,
                                     modifier = Modifier.clickable {
@@ -545,9 +637,22 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
             if (menunggu) {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.size(18.dp), color = HijauIkon, strokeWidth = 2.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Text(if (cariInternet) "AgroTech-G sedang mencari dan merangkum…"
+                        val transisi = androidx.compose.animation.core.rememberInfiniteTransition(label = "titik")
+                        repeat(3) { ke ->
+                            val naik by transisi.animateFloat(
+                                initialValue = 0f, targetValue = -6f,
+                                animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                                    animation = androidx.compose.animation.core.tween(360,
+                                        delayMillis = ke * 120,
+                                        easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                                    repeatMode = androidx.compose.animation.core.RepeatMode.Reverse),
+                                label = "titik$ke")
+                            Box(Modifier.size(8.dp).graphicsLayer(translationY = naik)
+                                .clip(CircleShape).background(HijauIkon))
+                            Spacer(Modifier.width(4.dp))
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (cariDipakai) "AgroTech-G sedang mencari dan merangkum…"
                              else "AgroTech-G sedang berpikir…",
                             fontSize = 13.sp, color = TeksAbu)
                     }
@@ -557,11 +662,15 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
 
         LazyRow(Modifier.fillMaxWidth().padding(horizontal = 18.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(chipSaran) { saran ->
-                Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White)
-                    .clickable(enabled = !menunggu) { kirim(saran) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp)) {
-                    Text(saran, fontSize = 13.sp, color = HijauGelap, fontWeight = FontWeight.SemiBold)
+            items(chipSaran.size) { ke ->
+                val saran = chipSaran[ke]
+                AnimasiMasuk(ke * 40) {
+                    Box(Modifier.shadow(6.dp, RoundedCornerShape(50))
+                        .clip(RoundedCornerShape(50)).background(Color.White)
+                        .tekanSkala { if (!menunggu) kirim(saran) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp)) {
+                        Text(saran, fontSize = 13.sp, color = HijauGelap, fontWeight = FontWeight.SemiBold)
+                    }
                 }
             }
         }
@@ -582,7 +691,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
 
         Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.clip(RoundedCornerShape(50))
+            Row(Modifier.shadow(6.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50))
                 .background(if (cariInternet) HijauIkon else Color.White)
                 .clickable { cariInternet = !cariInternet }
                 .padding(horizontal = 12.dp, vertical = 7.dp),
@@ -626,7 +735,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
             OutlinedTextField(
                 value = masukan, onValueChange = { masukan = it },
                 placeholder = { Text("Tanya AgroTech-G…", fontSize = 15.sp) },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).shadow(8.dp, RoundedCornerShape(24.dp)),
                 shape = RoundedCornerShape(24.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = Color.White, unfocusedContainerColor = Color.White,
@@ -634,7 +743,11 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 maxLines = 4
             )
             Spacer(Modifier.width(8.dp))
-            Box(Modifier.size(48.dp).clip(CircleShape)
+            val skalaKirim by androidx.compose.animation.core.animateFloatAsState(
+                targetValue = if (masukan.isNotBlank() || gambarLampiran != null) 1.1f else 1f,
+                animationSpec = androidx.compose.animation.core.tween(180), label = "kirim")
+            Box(Modifier.size(48.dp).graphicsLayer(scaleX = skalaKirim, scaleY = skalaKirim)
+                .shadow(8.dp, CircleShape).clip(CircleShape)
                 .background(if (menunggu) TeksAbu else HijauIkon)
                 .clickable(enabled = !menunggu) { kirim(masukan) },
                 contentAlignment = Alignment.Center) {

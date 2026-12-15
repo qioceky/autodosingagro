@@ -89,6 +89,9 @@ object Fa {
     const val PAPER_PLANE = "\uF1D8"
     const val GLOBE = "\uF0AC"
     const val VOLUME = "\uF028"
+    const val PLAY = "\uF04B"
+    const val PAUSE = "\uF04C"
+    const val STOP = "\uF04D"
     const val BOOKMARK = "\uF02E"
     const val PAPERCLIP = "\uF0C6"
 }

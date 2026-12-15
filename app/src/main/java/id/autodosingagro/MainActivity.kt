@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -207,8 +208,9 @@ fun App() {
     // Kalkulator Dosis: navbar tampil diam, konten diberi ruang bawah.
     LaunchedEffect(detailId) { if (detailId != null && TanamanDB.byId(detailId!!) == null) detailId = null }
     val layarTurunan = layar != null || detailId != null
+    val keyboardTampil = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Box(Modifier.fillMaxSize().background(Latar)) {
-        Box(Modifier.fillMaxSize().then(if (layarTurunan) Modifier.navigationBarsPadding() else Modifier).padding(bottom = if (!layarTurunan && tab == Tab.DOSIS) 100.dp else 0.dp)) {
+        Box(Modifier.fillMaxSize().imePadding().then(if (layarTurunan) Modifier.navigationBarsPadding() else Modifier).padding(bottom = if (!layarTurunan && tab == Tab.DOSIS && !keyboardTampil) 100.dp else 0.dp)) {
                 when {
                     layar == "tambah-tanaman" -> TambahTanamanScreen(
                         onSimpan = { t ->
@@ -279,7 +281,7 @@ fun App() {
                     )
                 }
         }
-        if (!layarTurunan) {
+        if (!layarTurunan && !keyboardTampil) {
             Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding()) {
                 BottomNav(tab = tab, onTab = { tab = it; detailId = null; layar = null })
             }
