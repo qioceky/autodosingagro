@@ -322,6 +322,12 @@ fun GrafikTinggi(logs: List<LogTumbuh>) {
             Text("Grafik Tinggi Tanaman", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = BiruKartu)
         }
         Spacer(Modifier.height(6.dp))
+        val progresGrafik = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+        androidx.compose.runtime.LaunchedEffect(urut.size) {
+            progresGrafik.snapTo(0f)
+            progresGrafik.animateTo(1f, androidx.compose.animation.core.tween(700,
+                easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        }
         androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(110.dp)) {
             val padKiri = 8f; val padAtas = 10f; val padBawah = 10f
             val w = size.width - padKiri * 2
@@ -331,11 +337,18 @@ fun GrafikTinggi(logs: List<LogTumbuh>) {
                 val y = padAtas + h * (1 - (l.tinggiCm - minT) / rentang).toFloat()
                 androidx.compose.ui.geometry.Offset(x, y)
             }
+            val batasX = padKiri + w * progresGrafik.value
             for (i in 0 until titik.size - 1) {
-                drawLine(color = Biru, start = titik[i], end = titik[i + 1], strokeWidth = 4f,
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                if (titik[i].x <= batasX) {
+                    val akhir = if (titik[i + 1].x <= batasX) titik[i + 1]
+                        else androidx.compose.ui.geometry.Offset(batasX,
+                            titik[i].y + (titik[i + 1].y - titik[i].y) *
+                                ((batasX - titik[i].x) / (titik[i + 1].x - titik[i].x).coerceAtLeast(1f)))
+                    drawLine(color = Biru, start = titik[i], end = akhir, strokeWidth = 4f,
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                }
             }
-            titik.forEach { drawCircle(color = Hijau, radius = 6f, center = it) }
+            titik.filter { it.x <= batasX }.forEach { drawCircle(color = Hijau, radius = 6f, center = it) }
         }
         Text("Tertinggi ${maxT.fmtID(1)} cm • terendah ${minT.fmtID(1)} cm • naik ${naik.fmtID(1)} cm dalam $hari hari (±${(naik / hari).fmtID(2)} cm/hari)",
             fontSize = 13.sp, color = TeksAbu)

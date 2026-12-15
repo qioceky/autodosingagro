@@ -46,7 +46,7 @@ fun PilihanTanaman(terpilih: String, onPilih: (String) -> Unit) {
             val aktif = t.id == terpilih
             Row(
                 Modifier.clip(RoundedCornerShape(50))
-                    .background(if (aktif) Biru else Color.White)
+                    .background(warnaChip)
                     .border(1.dp, if (aktif) Biru else Garis, RoundedCornerShape(50))
                     .clickable { onPilih(t.id) }
                     .padding(horizontal = 13.dp, vertical = 8.dp),
@@ -216,6 +216,8 @@ fun LabelInput(teks: String) {
 
 @Composable
 fun ChipPilih(teks: String, aktif: Boolean, ikon: String? = null, onClick: () -> Unit) {
+    val warnaChip by androidx.compose.animation.animateColorAsState(
+        if (aktif) Biru else Color.White, androidx.compose.animation.core.tween(180), label = "chip")
     Row(
         Modifier.clip(RoundedCornerShape(50))
             .background(if (aktif) Biru else Color.White)
@@ -330,6 +332,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
             val berikut = t.aplikasiBerikutnya(hst)
             val volumeKocorMl = if (musim == "Kemarau") 250 else 150
             item {
+              AnimasiMasuk(0) {
                 Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
                     Column(Modifier.padding(20.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -344,6 +347,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                             color = TeksAbu, fontSize = 13.sp)
                     }
                 }
+              }
             }
             item {
                 Card(
