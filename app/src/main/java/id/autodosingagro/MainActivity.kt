@@ -293,8 +293,8 @@ fun NavItem(ikon: String, label: String, aktif: Boolean, onClick: () -> Unit) {
     ) {
         FaIcon(ikon, size = 20.sp, color = if (aktif) Biru else TeksAbu)
         Spacer(Modifier.height(2.dp))
-        Text(label, fontSize = 13.sp, fontWeight = if (aktif) FontWeight.Bold else FontWeight.Normal,
-            color = if (aktif) Biru else TeksAbu)
+        Text(label, fontSize = 12.sp, fontWeight = if (aktif) FontWeight.Bold else FontWeight.Normal,
+            color = if (aktif) Biru else TeksAbu, maxLines = 1, softWrap = false)
     }
 }
 
@@ -331,20 +331,19 @@ fun BerandaScreen(
                         androidx.compose.ui.graphics.Brush.verticalGradient(listOf(BiruTerang, Biru)),
                         RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
                     )
-                    .padding(start = 18.dp, end = 18.dp, top = 18.dp, bottom = 58.dp)
+                    .statusBarsPadding()
+                    .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 58.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-                        androidx.compose.foundation.Image(
-                            painter = androidx.compose.ui.res.painterResource(R.drawable.logo_agro),
-                            contentDescription = "Logo Auto Dosing Agro Technology",
-                            modifier = Modifier.size(48.dp)
-                        )
-                    }
+                    androidx.compose.foundation.Image(
+                        painter = androidx.compose.ui.res.painterResource(R.drawable.logo_agro),
+                        contentDescription = "Logo Auto Dosing Agro Technology",
+                        modifier = Modifier.size(52.dp)
+                    )
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Auto Dosing Agro Technology", color = Color.White,
-                            fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                            fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         Text("Pantau pertumbuhan & hitung dosis pupuk",
                             color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
                     }
