@@ -8,6 +8,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -287,11 +288,15 @@ fun BottomNav(tab: Tab, onTab: (Tab) -> Unit) {
 
 @Composable
 fun NavItem(ikon: String, label: String, aktif: Boolean, onClick: () -> Unit) {
+    val skalaNav by androidx.compose.animation.core.animateFloatAsState(
+        if (aktif) 1.14f else 1f, androidx.compose.animation.core.tween(180), label = "nav")
     Column(
         Modifier.clip(RoundedCornerShape(14.dp)).clickable { onClick() }.padding(horizontal = 10.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        FaIcon(ikon, size = 20.sp, color = if (aktif) Biru else TeksAbu)
+        Box(Modifier.graphicsLayer(scaleX = skalaNav, scaleY = skalaNav)) {
+            FaIcon(ikon, size = 20.sp, color = if (aktif) Biru else TeksAbu)
+        }
         Spacer(Modifier.height(2.dp))
         Text(label, fontSize = 12.sp, fontWeight = if (aktif) FontWeight.Bold else FontWeight.Normal,
             color = if (aktif) Biru else TeksAbu, maxLines = 1, softWrap = false)
@@ -353,8 +358,10 @@ fun BerandaScreen(
             }
         }
         item {
-            Box(Modifier.padding(horizontal = 18.dp).offset(y = (-42).dp)) {
-                KartuCuaca()
+            AnimasiMasuk(0) {
+                Box(Modifier.padding(horizontal = 18.dp).offset(y = (-42).dp)) {
+                    KartuCuaca()
+                }
             }
         }
         item {
@@ -434,7 +441,7 @@ fun BerandaScreen(
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         rowItems.forEach { m ->
                             Surface(
-                                modifier = Modifier.weight(1f).height(120.dp).clickable { m.aksi() },
+                                modifier = Modifier.weight(1f).height(120.dp).tekanSkala { m.aksi() },
                                 shape = RoundedCornerShape(24.dp),
                                 color = Color.White, shadowElevation = 6.dp
                             ) {
@@ -654,4 +661,30 @@ fun SplashScreen(onSelesai: () -> Unit) {
         Text("Pantau pertumbuhan & hitung dosis pupuk", fontSize = 15.sp, color = TeksAbu,
             modifier = Modifier.graphicsLayer(alpha = alphaTagline.value))
     }
+}
+
+/** Animasi masuk: naik + memudar, dengan jeda berurutan (stagger). */
+@Composable
+fun AnimasiMasuk(jedaMs: Int, content: @Composable () -> Unit) {
+    val alpha = remember { androidx.compose.animation.core.Animatable(0f) }
+    val geser = remember { androidx.compose.animation.core.Animatable(28f) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(jedaMs.toLong())
+        launch { alpha.animateTo(1f, androidx.compose.animation.core.tween(380)) }
+        launch { geser.animateTo(0f, androidx.compose.animation.core.tween(380,
+            easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    }
+    Box(Modifier.graphicsLayer(alpha = alpha.value, translationY = geser.value)) { content() }
+}
+
+/** Modifier tekan: mengecil ke skala 0,96 saat ditekan (better-motion). */
+@Composable
+fun Modifier.tekanSkala(onClick: () -> Unit): Modifier {
+    val sumber = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val ditekan by sumber.collectIsPressedAsState()
+    val skala by androidx.compose.animation.core.animateFloatAsState(
+        if (ditekan) 0.96f else 1f,
+        androidx.compose.animation.core.tween(140), label = "tekan")
+    return this.graphicsLayer(scaleX = skala, scaleY = skala)
+        .clickable(interactionSource = sumber, indication = null) { onClick() }
 }
