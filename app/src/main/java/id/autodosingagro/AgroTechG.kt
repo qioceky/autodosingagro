@@ -367,7 +367,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                 onSuccess = { PesanChat(false, it.teks, it.sumber, false, System.currentTimeMillis(), false) },
                 onFailure = { e ->
                     PesanChat(false,
-                        "Maaf, gagal menghubungi Gemini: ${e.message}\n\n" +
+                        "Maaf, gagal menghubungi Gemini. Periksa koneksi internet dan API key, lalu coba lagi.\n\n" +
                             jawabanOffline(pertanyaan, tanamanSaya),
                         emptyList(), false, System.currentTimeMillis(), false)
                 }

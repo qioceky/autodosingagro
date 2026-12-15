@@ -76,7 +76,7 @@ fun Field(label: String, value: String, onChange: (String) -> Unit, angka: Boole
 
 @Composable
 fun TanamanScreen(onDetail: (String) -> Unit, onTambahBaru: () -> Unit = {}) {
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
         item {
             JudulHalaman("Jenis Tanaman", "Tanaman pangan dan hortikultura untuk praktik ATPH — ketuk untuk fase dan jadwal pupuknya")
             Button(onClick = onTambahBaru, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
@@ -256,10 +256,10 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
 
                 LabelInput("1. Jumlah Tanaman")
-                Field("Jumlah tanaman yang dipupuk", jumlahText, { jumlahText = it }, angka = true, hint = "contoh: 320")
+                Field("Jumlah tanaman yang dipupuk", jumlahText, { jumlahText = it; hasil = null }, angka = true, hint = "contoh: 320")
 
                 LabelInput("2. Tanggal Tanam")
-                Field("Tanggal tanam (TTTT-BB-HH)", tanggalText, { tanggalText = it }, hint = "2026-11-01")
+                Field("Tanggal tanam (TTTT-BB-HH)", tanggalText, { tanggalText = it; hasil = null }, hint = "2026-11-01")
                 val hstOtomatis = try {
                     (LocalDate.now().toEpochDay() - LocalDate.parse(tanggalText.trim()).toEpochDay()).toInt()
                 } catch (e: Exception) { null }
@@ -271,11 +271,11 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
 
                 LabelInput("3. Cara Pemupukan")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChipPilih("Tabur", cara == "Tabur", Fa.HAND) { cara = "Tabur" }
-                    ChipPilih("Kocor", cara == "Kocor", Fa.DROPLET) { cara = "Kocor" }
+                    ChipPilih("Tabur", cara == "Tabur", Fa.HAND) { cara = "Tabur"; hasil = null }
+                    ChipPilih("Kocor", cara == "Kocor", Fa.DROPLET) { cara = "Kocor"; hasil = null }
                 }
                 Text(
-                    if (cara == "Tabur") "Pupuk ditaburkan / ditugal di sekeliling tanaman lalu ditutup tanah tipis."
+                    if (cara == "Tabur") "Pupuk ditaburkan atau ditugal di sekeliling tanaman lalu ditutup tanah tipis."
                     else "Pupuk dilarutkan dalam air lalu disiramkan ke pangkal tanaman.",
                     fontSize = 13.sp, color = TeksAbu
                 )
@@ -285,7 +285,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         baris.forEach { p ->
                             ChipPilih(p.nama, p.nama in pupukPilih, Fa.FLASK) {
-                                pupukPilih = if (p.nama in pupukPilih) pupukPilih - p.nama else pupukPilih + p.nama
+                                pupukPilih = if (p.nama in pupukPilih) pupukPilih - p.nama else pupukPilih + p.nama; hasil = null
                             }
                         }
                     }
@@ -295,8 +295,8 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
 
                 LabelInput("5. Musim")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChipPilih("Kemarau", musim == "Kemarau", Fa.SUN) { musim = "Kemarau" }
-                    ChipPilih("Hujan", musim == "Hujan", Fa.RAIN) { musim = "Hujan" }
+                    ChipPilih("Kemarau", musim == "Kemarau", Fa.SUN) { musim = "Kemarau"; hasil = null }
+                    ChipPilih("Hujan", musim == "Hujan", Fa.RAIN) { musim = "Hujan"; hasil = null }
                 }
 
                 if (pesan.isNotBlank()) Text(pesan, color = Merah, fontSize = 13.sp)
@@ -340,10 +340,10 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                             Spacer(Modifier.width(8.dp))
                             Text("${t.nama} • Umur $hst HST", color = TeksGelap, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         }
-                        Text("Fase: ${fase?.nama ?: if (hst > t.panenMax) "Sudah lewat masa tanam" else "Persiapan / sebelum tanam"}",
+                        Text("Fase: ${fase?.nama ?: if (hst > t.panenMax) "Sudah lewat masa tanam" else "Persiapan sebelum tanam"}",
                             color = TeksGelap, fontSize = 13.sp)
                         if (fase != null) Text(fase.perawatan, color = TeksAbu, fontSize = 13.sp)
-                        Text("Cara: $cara  • Musim: $musim  • Progres ke panen ${(t.progres(hst) * 100).toInt()}%",
+                        Text("Cara: $cara • Musim: $musim • Progres ke panen ${(t.progres(hst) * 100).toInt()}%",
                             color = TeksAbu, fontSize = 13.sp)
                     }
                 }
@@ -361,9 +361,9 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                             FaIcon(Fa.FLASK, size = 15.sp, color = HijauGelap)
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                if (berikut != null) "Dosis Aplikasi: ${berikut.label} (umur ${berikut.hst} HST" +
+                                if (berikut != null) "Dosis aplikasi: ${berikut.label} (umur ${berikut.hst} HST" +
                                     (if (berikut.hst > hst) ", ${berikut.hst - hst} hari lagi" else ", sekarang") + ")"
-                                else "Dosis Aplikasi (jadwal tanaman ini sudah selesai — pakai dosis umum)",
+                                else "Dosis aplikasi (jadwal tanaman ini sudah selesai — pakai dosis umum)",
                                 fontWeight = FontWeight.Bold, color = HijauGelap, fontSize = 15.sp
                             )
                         }
@@ -408,7 +408,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             FaIcon(Fa.INFO, size = 15.sp, color = Biru)
                             Spacer(Modifier.width(8.dp))
-                            Text("Cara Aplikasi — $cara, Musim $musim", fontWeight = FontWeight.Bold, color = BiruKartu, fontSize = 15.sp)
+                            Text("Cara aplikasi — $cara, Musim $musim", fontWeight = FontWeight.Bold, color = BiruKartu, fontSize = 15.sp)
                         }
                         Spacer(Modifier.height(6.dp))
                         val panduan = when {
@@ -482,7 +482,7 @@ fun PantauScreen(
     var hapusPetak by remember { mutableStateOf<TanamanSaya?>(null) }
     var hapusLog by remember { mutableStateOf<LogTumbuh?>(null) }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
         item { JudulHalaman("Pantau", "Tanaman yang kamu tanam, umurnya (HST), fasenya dan jadwal pupuk berikutnya") }
         if (tanamanSaya.isEmpty()) {
             item {
@@ -491,8 +491,8 @@ fun PantauScreen(
                 }
             }
         }
-        items(tanamanSaya) { ts ->
-            val t = TanamanDB.byId(ts.tanamanId) ?: TanamanDB.semua.first()
+        items(tanamanSaya.filter { TanamanDB.byId(it.tanamanId) != null }) { ts ->
+            val t = TanamanDB.byId(ts.tanamanId)!!
             val hst = ts.hst()
             val fase = t.fasePada(hst)
             val berikut = t.aplikasiBerikutnya(hst)
@@ -645,7 +645,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
         try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { }
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
         item {
             JudulHalaman("Pengaturan", "Pengingat pupuk, AgroTech-G, pembaruan dan tentang dosis")
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {

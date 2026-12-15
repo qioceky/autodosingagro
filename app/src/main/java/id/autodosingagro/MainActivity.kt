@@ -122,7 +122,7 @@ fun DialogHapus(judul: String, pesan: String, onBatal: () -> Unit, onHapus: () -
     androidx.compose.ui.window.Dialog(onDismissRequest = onBatal) {
         Surface(
             shape = RoundedCornerShape(24.dp), color = Color.White, shadowElevation = 12.dp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().imePadding()
                 .graphicsLayer(scaleX = skala.value, scaleY = skala.value, alpha = alpha.value)
         ) {
             Column(
@@ -205,6 +205,7 @@ fun App() {
     // Navbar melayang (overlay) hanya di 4 fitur utama (Beranda, Tanaman, Pantau,
     // Pengaturan). Layar turunan: navbar disembunyikan, konten fullscreen.
     // Kalkulator Dosis: navbar tampil diam, konten diberi ruang bawah.
+    LaunchedEffect(detailId) { if (detailId != null && TanamanDB.byId(detailId!!) == null) detailId = null }
     val layarTurunan = layar != null || detailId != null
     Box(Modifier.fillMaxSize().background(Latar)) {
         Box(Modifier.fillMaxSize().then(if (layarTurunan) Modifier.navigationBarsPadding() else Modifier).padding(bottom = if (!layarTurunan && tab == Tab.DOSIS) 100.dp else 0.dp)) {
@@ -233,7 +234,7 @@ fun App() {
                         onHapus = { id -> val l = transaksi.filterNot { t -> t.id == id }; transaksi = l; store.saveTransaksi(l) },
                         onBack = { layar = null }
                     )
-                    detailId != null -> DetailTanamanScreen(
+                    detailId != null && TanamanDB.byId(detailId!!) != null -> DetailTanamanScreen(
                         tanaman = TanamanDB.byId(detailId!!)!!,
                         onBack = { detailId = null },
                         onHitung = { detailId = null; tab = Tab.DOSIS },
@@ -371,7 +372,7 @@ fun BerandaScreen(
     onDetail: (String) -> Unit, onPantau: () -> Unit
 ) {
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
         item {
             // Header biru rata (flat) — sudut bawah membulat agar clean
             Box(
@@ -393,7 +394,7 @@ fun BerandaScreen(
                     Column(Modifier.weight(1f)) {
                         Text("Auto Dosing Agro Technology", color = Color.White,
                             fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                        Text("Pantau pertumbuhan dan hitung dosis pupuk",
+                        Text("Pemantau pertumbuhan tanaman",
                             color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, maxLines = 1)
                     }
                     FaIcon(Fa.BELL, size = 19.sp, color = Color.White,
@@ -427,7 +428,7 @@ fun BerandaScreen(
                 val kePanen = t.panenMin - hst
                 if (kePanen == 0) kegiatan.add(Kegiatan(Fa.WHEAT, "Panen ${ts.label} (${t.nama}) hari ini — selamat panen!"))
                 else if (kePanen in 1..3) kegiatan.add(Kegiatan(Fa.WHEAT, "Siap-siap panen ${ts.label} (${t.nama}) — $kePanen hari lagi"))
-                if (hst > t.panenMax) kegiatan.add(Kegiatan(Fa.WARN, "${ts.label}: sudah lewat masa panen ${t.nama} ($hst HST) — segera panen / evaluasi"))
+                if (hst > t.panenMax) kegiatan.add(Kegiatan(Fa.WARN, "${ts.label}: sudah lewat masa panen ${t.nama} ($hst HST) — segera panen atau evaluasi"))
                 val logTerakhir = logs.filter { it.tanamanSayaId == ts.id }.maxByOrNull { it.tanggal }
                 val acuan = logTerakhir?.tanggal ?: ts.tanggalTanam
                 val selisihLog = hariIniL.toEpochDay() - acuan.toEpochDay()
@@ -589,7 +590,7 @@ fun BerandaScreen(
                     Text("Aktivitas Harian", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                         modifier = Modifier.weight(1f))
                     Box(
-                        Modifier.size(34.dp).clip(CircleShape).background(Biru)
+                        Modifier.size(48.dp).clip(CircleShape).background(Biru)
                             .clickable { dialogAktifitas = true },
                         contentAlignment = Alignment.Center
                     ) { FaIcon(Fa.PLUS, size = 15.sp, color = Color.White) }
@@ -698,7 +699,7 @@ fun SplashScreen(onSelesai: () -> Unit) {
             Text("Agro Technology", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
         }
         Spacer(Modifier.height(10.dp))
-        Text("Pantau pertumbuhan dan hitung dosis pupuk", fontSize = 15.sp, color = TeksAbu,
+        Text("Pemantau pertumbuhan tanaman", fontSize = 15.sp, color = TeksAbu,
             modifier = Modifier.graphicsLayer(alpha = alphaTagline.value))
     }
 }
@@ -747,7 +748,7 @@ fun DialogA(
     androidx.compose.ui.window.Dialog(onDismissRequest = onBatal) {
         Surface(
             shape = RoundedCornerShape(24.dp), color = Color.White, shadowElevation = 12.dp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().imePadding()
                 .graphicsLayer(scaleX = skala.value, scaleY = skala.value, alpha = alpha.value)
         ) {
             Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {

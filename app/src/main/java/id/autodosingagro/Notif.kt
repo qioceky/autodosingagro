@@ -56,6 +56,7 @@ object PengingatPupuk {
     /** Batalkan semua alarm lama, lalu jadwalkan ulang dari data Tanaman Saya saat ini. */
     fun jadwalkanUlang(context: Context) {
         val store = Store(context)
+        TanamanDB.kustom = store.loadKustom()
         val am = context.getSystemService(AlarmManager::class.java)
         // batalkan alarm sebelumnya
         val lama = store.prefsCodes()

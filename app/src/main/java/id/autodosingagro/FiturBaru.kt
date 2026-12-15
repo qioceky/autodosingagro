@@ -66,7 +66,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()) {
                     FaIcon(Fa.CAMERA, size = 14.sp, color = Color.White)
                     Spacer(Modifier.width(8.dp))
-                    Text("Scan / Foto Tanaman Rusak", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Pindai atau foto tanaman rusak", fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                 }
                 val bmp = fotoScan
                 if (bmp != null) {
@@ -436,7 +436,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(pilihanKategori) { k -> ChipPilih(k, kategori == k) { kategori = k } }
                 }
-                LabelInput("Foto / Ikon tanaman")
+                LabelInput("Foto tanaman")
                 Text("Pakai foto bawaan atau foto tanamanmu sendiri dari galeri.",
                     fontSize = 13.sp, color = TeksAbu)
                 val pilihanFoto = listOf(
@@ -601,7 +601,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                 val tahap = intArrayOf(0, 0, 0, 0, 0)
                 var jLewat = 0; var jHariIni = 0; var jDatang = 0
                 tanamanSaya.forEach { ts ->
-                    val t = TanamanDB.byId(ts.tanamanId) ?: TanamanDB.semua.first()
+                    val t = TanamanDB.byId(ts.tanamanId) ?: return@forEach
                     val h = ts.hst()
                     if (h > t.panenMax) selesai++ else hidup++
                     val pr = t.progres(h)
@@ -628,7 +628,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                         }
                         Spacer(Modifier.height(12.dp))
                         Row(Modifier.fillMaxWidth()) {
-                            listOf("Dipantau" to total, "Masih tumbuh" to hidup, "Selesai / lewat" to selesai).forEach { (label, n) ->
+                            listOf("Dipantau" to total, "Masih tumbuh" to hidup, "Selesai atau lewat" to selesai).forEach { (label, n) ->
                                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text("$n", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Biru)
                                     Text(label, fontSize = 13.sp, color = TeksAbu)
@@ -660,8 +660,8 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                 }
             }
         }
-        items(tanamanSaya, key = { it.id }) { ts ->
-            val t = TanamanDB.byId(ts.tanamanId) ?: TanamanDB.semua.first()
+        items(tanamanSaya.filter { TanamanDB.byId(it.tanamanId) != null }, key = { it.id }) { ts ->
+            val t = TanamanDB.byId(ts.tanamanId)!!
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 5.dp)) {
                 Column(Modifier.padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -821,7 +821,7 @@ fun KartuCuaca() {
         var hasil by remember { mutableStateOf<List<KotaCuaca>>(emptyList()) }
         var dicari by remember { mutableStateOf(false) }
         DialogA(
-            judul = "Pilih Kota / Daerah", ikon = Fa.PIN,
+            judul = "Pilih kota atau daerah", ikon = Fa.PIN,
             warnaIkon = Biru, pastelIkon = BiruSangatMuda,
             teksBatal = "Tutup", teksAksi = "Cari", warnaAksi = Biru,
             onBatal = { dialogKota = false },
