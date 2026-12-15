@@ -12,11 +12,44 @@ val LocaleID: Locale = Locale("in", "ID")
 /** Format desimal ala Indonesia, mis. 2,5. */
 fun Double.fmtID(desimal: Int): String = String.format(LocaleID, "%.${desimal}f", this)
 
-/** Baca angka dari input pengguna; menerima koma desimal Indonesia, mis. "2,5". */
+/** Baca angka dari input pengguna; menerima koma desimal Indonesia, mis. "2,5".
+ *  Titik ribuan ala Indonesia dibaca sebagai ribuan ("1.000" = 1000), sedangkan
+ *  titik desimal tunggal tetap desimal ("25.5" = 25,5). NaN/Infinity ditolak. */
 fun String.toDoubleID(): Double? {
     val t = trim()
-    return if (t.contains(',')) t.replace(".", "").replace(',', '.').toDoubleOrNull()
-    else t.toDoubleOrNull()
+    val ribuan = Regex("^-?\\d{1,3}(\\.\\d{3})+(,\\d+)?$")
+    val nilai = when {
+        ribuan.matches(t) -> t.replace(".", "").replace(',', '.').toDoubleOrNull()
+        t.contains(',') -> t.replace(".", "").replace(',', '.').toDoubleOrNull()
+        else -> t.toDoubleOrNull()
+    }
+    return nilai?.takeIf { it.isFinite() }
+}
+
+/** Label umur: HST negatif ditulis "X hari sebelum tanam", bukan "-X HST". */
+fun labelHst(hst: Int): String =
+    if (hst < 0) "${-hst} hari sebelum tanam" else "$hst HST"
+
+/** Label umur dengan kata "umur" untuk HST non-negatif. */
+fun labelUmurHst(hst: Int): String =
+    if (hst < 0) labelHst(hst) else "umur $hst HST"
+
+/** Berat adaptif: di bawah 0,1 gram tampil miligram agar tidak terbaca "0 gram". */
+fun formatBeratGram(gram: Double): String = when {
+    !gram.isFinite() -> "-"
+    gram >= 1000.0 -> "${(gram / 1000.0).fmtID(2)} kg"
+    gram >= 10.0 -> "${gram.fmtID(1)} gram"
+    gram >= 1.0 -> "${gram.fmtID(1)} gram"
+    gram >= 0.1 -> "${gram.fmtID(2)} gram"
+    gram > 0.0 -> {
+        val mg = gram * 1000.0
+        when {
+            mg >= 10.0 -> "${mg.fmtID(0)} mg"
+            mg >= 1.0 -> "${mg.fmtID(1)} mg"
+            else -> "${mg.fmtID(2)} mg"
+        }
+    }
+    else -> "0 gram"
 }
 
 /** Satu jenis pupuk dalam satu kali aplikasi. Dosis dalam kg per hektar. */
@@ -362,11 +395,11 @@ fun formatDosis(kgPerHa: Double, luasM2: Double?, jumlahTanaman: Int?, populasiP
     val hasil = mutableListOf<String>()
     if (luasM2 != null && luasM2 > 0) {
         val kg = kgPerHa * luasM2 / 10000.0
-        hasil.add(if (kg >= 1.0) "${kg.fmtID(2)} kg" else "${(kg * 1000).fmtID(0)} gram")
+        hasil.add(if (kg >= 1.0) "${kg.fmtID(2)} kg" else formatBeratGram(kg * 1000.0))
     }
     if (jumlahTanaman != null && jumlahTanaman > 0 && populasiPerHa > 0) {
         val gramPerTanaman = kgPerHa * 1000.0 / populasiPerHa
-        hasil.add("${gramPerTanaman.fmtID(1)} gram/tanaman")
+        hasil.add("${formatBeratGram(gramPerTanaman)}/tanaman")
     }
     if (hasil.isEmpty()) return "${kgPerHa.fmtID(0)} kg/ha"
     return hasil.joinToString("  •  ")

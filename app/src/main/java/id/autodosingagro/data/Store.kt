@@ -43,6 +43,17 @@ data class AktivitasItem(val teks: String, val centang: Boolean = false)
 /** Foto berkala satu petak; berkasnya di filesDir, metadata di sini. */
 data class FotoPetak(val id: Long, val tanamanSayaId: Long, val path: String, val waktu: Long)
 
+/** Batas foto berkala per petak; yang tertua dibuang (berkasnya ikut dihapus). */
+const val MAKS_FOTO_PER_PETAK = 100
+
+/** Pengingat sekali-jalan dari tombol Jadwalkan AgroTech-G (persisten, dipasang ulang sesudah boot). */
+data class PengingatSekali(
+    val code: Int,
+    val tanggal: LocalDate,
+    val judul: String,
+    val isi: String
+)
+
 /** Bahan belajar unggahan pengguna (teks hasil ekstrak, dibatasi ukurannya). */
 data class BahanBelajar(val id: Long, val nama: String, val teks: String, val waktu: Long)
 
@@ -59,8 +70,34 @@ data class PesanChat(
 class Store(private val context: Context) {
     private val prefs = context.getSharedPreferences("autodosing", Context.MODE_PRIVATE)
 
+    /* Getter aman: tipe prefs yang rusak (mis. String tersimpan sebagai Int)
+       tidak boleh membuat aplikasi crash; kembalikan nilai bawaan. */
+    private fun rawString(kunci: String): String? =
+        runCatching { prefs.getString(kunci, null) }.getOrNull()
+    private fun rawBoolean(kunci: String, bawaan: Boolean): Boolean =
+        runCatching { prefs.getBoolean(kunci, bawaan) }.getOrDefault(bawaan)
+    private fun rawInt(kunci: String, bawaan: Int): Int =
+        runCatching { prefs.getInt(kunci, bawaan) }.getOrDefault(bawaan)
+    private fun rawStringSet(kunci: String): Set<String> =
+        runCatching { prefs.getStringSet(kunci, emptySet()) }.getOrNull() ?: emptySet()
+
+    /**
+     * JSON level atas gagal di-parse: simpan raw apa adanya ke
+     * "<kunci>_cadangan_rusak" sebelum kunci aslinya tertimpa data baru,
+     * agar data lama masih bisa diselamatkan manual. Cadangan lama yang
+     * sama tidak ditimpa berulang.
+     */
+    private fun cadangkanRusak(kunci: String, raw: String?) {
+        if (raw.isNullOrBlank()) return
+        runCatching {
+            val kunciCadangan = kunci + "_cadangan_rusak"
+            if (rawString(kunciCadangan) != raw)
+                prefs.edit().putString(kunciCadangan, raw).apply()
+        }
+    }
+
     fun loadTanamanSaya(): List<TanamanSaya> {
-        val raw = prefs.getString("tanaman_saya", null) ?: return emptyList()
+        val raw = rawString("tanaman_saya") ?: return emptyList()
         return try {
             val arr = JSONArray(raw)
             (0 until arr.length()).mapNotNull { i -> try {
@@ -74,7 +111,7 @@ class Store(private val context: Context) {
                     jumlahTanaman = o.optInt("jumlahTanaman", 0)
                 )
             } catch (e: Exception) { null } }
-        } catch (e: Exception) { emptyList() }
+        } catch (e: Exception) { cadangkanRusak("tanaman_saya", raw); emptyList() }
     }
 
     fun saveTanamanSaya(list: List<TanamanSaya>) {
@@ -90,7 +127,7 @@ class Store(private val context: Context) {
     }
 
     fun loadLog(): List<LogTumbuh> {
-        val raw = prefs.getString("log_tumbuh", null) ?: return emptyList()
+        val raw = rawString("log_tumbuh") ?: return emptyList()
         return try {
             val arr = JSONArray(raw)
             (0 until arr.length()).mapNotNull { i -> try {
@@ -105,7 +142,7 @@ class Store(private val context: Context) {
                     catatan = o.optString("catatan", "")
                 )
             } catch (e: Exception) { null } }
-        } catch (e: Exception) { emptyList() }
+        } catch (e: Exception) { cadangkanRusak("log_tumbuh", raw); emptyList() }
     }
 
     fun saveLog(list: List<LogTumbuh>) {
@@ -121,7 +158,7 @@ class Store(private val context: Context) {
     }
 
     fun loadTransaksi(): List<Transaksi> {
-        val raw = prefs.getString("transaksi", null) ?: return emptyList()
+        val raw = rawString("transaksi") ?: return emptyList()
         return try {
             val arr = JSONArray(raw)
             (0 until arr.length()).mapNotNull { i -> try {
@@ -136,7 +173,7 @@ class Store(private val context: Context) {
                     hasilKg = o.optDouble("hasilKg", 0.0)
                 )
             } catch (e: Exception) { null } }
-        } catch (e: Exception) { emptyList() }
+        } catch (e: Exception) { cadangkanRusak("transaksi", raw); emptyList() }
     }
 
     fun saveTransaksi(list: List<Transaksi>) {
@@ -152,7 +189,7 @@ class Store(private val context: Context) {
     }
 
     fun loadKustom(): List<Tanaman> {
-        val raw = prefs.getString("tanaman_kustom", null) ?: return emptyList()
+        val raw = rawString("tanaman_kustom") ?: return emptyList()
         return try {
             val arr = JSONArray(raw)
             (0 until arr.length()).mapNotNull { i -> try {
@@ -184,7 +221,7 @@ class Store(private val context: Context) {
                     deskripsi = o.optString("deskripsi", ""), fase = fase, jadwal = jadwal
                 )
             } catch (e: Exception) { null } }
-        } catch (e: Exception) { emptyList() }
+        } catch (e: Exception) { cadangkanRusak("tanaman_kustom", raw); emptyList() }
     }
 
     fun saveKustom(list: List<Tanaman>) {
@@ -211,7 +248,7 @@ class Store(private val context: Context) {
     }
 
     fun cuacaLokasi(): KotaCuaca {
-        val mentah = prefs.getString("cuaca_lokasi", null)
+        val mentah = rawString("cuaca_lokasi")
         if (mentah != null) {
             val b = mentah.split("|")
             if (b.size == 3) return KotaCuaca(b[0], b[1].toDoubleOrNull() ?: -6.2, b[2].toDoubleOrNull() ?: 106.816666)
@@ -220,35 +257,66 @@ class Store(private val context: Context) {
     }
     fun simpanCuacaLokasi(k: KotaCuaca) =
         prefs.edit().putString("cuaca_lokasi", "${k.nama}|${k.lat}|${k.lon}").apply()
-    fun cuacaCache(): String? = prefs.getString("cuaca_cache", null)
-    fun simpanCuacaCache(json: String) = prefs.edit().putString("cuaca_cache", json).apply()
+    fun cuacaCache(): String? = rawString("cuaca_cache")
+    fun simpanCuacaCache(json: String) {
+        // Label tanggal + kota disimpan terpisah agar cache lama / kota lain
+        // tidak ditampilkan seolah data hari ini (format JSON cache tidak diubah).
+        prefs.edit().putString("cuaca_cache", json)
+            .putString("cuaca_cache_tanggal", LocalDate.now().toString())
+            .putString("cuaca_cache_kota", cuacaLokasi().nama)
+            .apply()
+    }
+    /** (tanggal ISO, nama kota) cache cuaca terakhir; null bila belum pernah berlabel. */
+    fun cuacaCacheLabel(): Pair<String, String>? {
+        val tgl = rawString("cuaca_cache_tanggal") ?: return null
+        val kota = rawString("cuaca_cache_kota") ?: return null
+        return tgl to kota
+    }
+    /** Cache hanya segar bila dari hari ini dan kota yang sedang dipilih. */
+    fun cuacaCacheSegar(): Boolean {
+        val label = cuacaCacheLabel() ?: return false
+        return label.first == LocalDate.now().toString() && label.second == cuacaLokasi().nama
+    }
+    /** Tanggal terakhir cek cuaca ekstrem pagi berhasil dilakukan (anti dobel + susulan). */
+    fun cuacaTerakhirDicek(): LocalDate? =
+        rawString("cuaca_cek_terakhir")?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    fun tandaiCuacaDicek(tanggal: LocalDate = LocalDate.now()) =
+        prefs.edit().putString("cuaca_cek_terakhir", tanggal.toString()).apply()
 
-    fun pengingatAktif(): Boolean = prefs.getBoolean("pengingat_aktif", true)
-    fun pengingatJam(): Int = prefs.getInt("pengingat_jam", 420) // menit sejak 00.00, default 07.00
-    fun setPengingatJam(menit: Int) = prefs.edit().putInt("pengingat_jam", menit).apply()
-    fun pengingatH1(): Boolean = prefs.getBoolean("pengingat_h1", true)
+    fun pengingatAktif(): Boolean = rawBoolean("pengingat_aktif", true)
+    /** Menit sejak 00.00, default 420 (07.00). Nilai rusak di luar 0..1439
+        dikembalikan ke default agar tidak crash saat boot / pasang alarm. */
+    fun pengingatJam(): Int = rawInt("pengingat_jam", 420).let { if (it in 0..1439) it else 420 }
+    fun setPengingatJam(menit: Int) =
+        prefs.edit().putInt("pengingat_jam", menit.coerceIn(0, 1439)).apply()
+    fun pengingatH1(): Boolean = rawBoolean("pengingat_h1", true)
     fun setPengingatH1(aktif: Boolean) = prefs.edit().putBoolean("pengingat_h1", aktif).apply()
     fun setPengingatAktif(aktif: Boolean) = prefs.edit().putBoolean("pengingat_aktif", aktif).apply()
     fun prefsCodes(): List<Int> =
-        prefs.getString("pengingat_codes", "")?.split(",")?.mapNotNull { it.toIntOrNull() } ?: emptyList()
+        rawString("pengingat_codes")?.split(",")?.mapNotNull { it.trim().toIntOrNull() } ?: emptyList()
     fun simpanCodes(codes: List<Int>) =
         prefs.edit().putString("pengingat_codes", codes.joinToString(",")).apply()
 
     /** Riwayat notifikasi pengingat yang pernah terkirim. */
     fun riwayatNotif(): List<RiwayatNotif> {
-        val raw = prefs.getString("riwayat_notifikasi", null) ?: return emptyList()
+        val raw = rawString("riwayat_notifikasi") ?: return emptyList()
         return try {
             val arr = org.json.JSONArray(raw)
-            List(arr.length()) { i ->
+            (0 until arr.length()).mapNotNull { i -> try {
                 val o = arr.getJSONObject(i)
                 RiwayatNotif(o.getLong("waktu"), o.optString("judul"), o.optString("isi"))
-            }.sortedByDescending { it.waktu }
-        } catch (e: Exception) { emptyList() }
+            } catch (e: Exception) { null } }.sortedByDescending { it.waktu }
+        } catch (e: Exception) { cadangkanRusak("riwayat_notifikasi", raw); emptyList() }
     }
     fun catatRiwayatNotif(judul: String, isi: String) {
         try {
-            val raw = prefs.getString("riwayat_notifikasi", null)
-            val arr = if (raw != null) org.json.JSONArray(raw) else org.json.JSONArray()
+            val raw = rawString("riwayat_notifikasi")
+            val arr = if (raw == null) org.json.JSONArray() else try {
+                org.json.JSONArray(raw)
+            } catch (e: Exception) {
+                // Jangan timpa diam-diam: cadangkan raw rusak, mulai daftar baru.
+                cadangkanRusak("riwayat_notifikasi", raw); org.json.JSONArray()
+            }
             arr.put(org.json.JSONObject().apply {
                 put("waktu", System.currentTimeMillis()); put("judul", judul); put("isi", isi)
             })
@@ -264,7 +332,7 @@ class Store(private val context: Context) {
 
     /** Aktivitas harian custom (catatan pengguna + centang). null = belum pernah diatur. */
     fun aktifitasHarian(): List<AktivitasItem>? {
-        val raw = prefs.getString("aktifitas_harian", null) ?: return null
+        val raw = rawString("aktifitas_harian") ?: return null
         return try {
             val arr = org.json.JSONArray(raw)
             (0 until arr.length()).mapNotNull { i -> try {
@@ -272,7 +340,7 @@ class Store(private val context: Context) {
                 if (o != null) AktivitasItem(o.getString("teks"), o.optBoolean("centang", false))
                 else AktivitasItem(arr.getString(i), false) // format lama: string polos
             } catch (e: Exception) { null } }
-        } catch (e: Exception) { null }
+        } catch (e: Exception) { cadangkanRusak("aktifitas_harian", raw); null }
     }
     fun simpanAktifitasHarian(list: List<AktivitasItem>) {
         val arr = org.json.JSONArray()
@@ -298,27 +366,26 @@ class Store(private val context: Context) {
     }
 
     /** Penanda notifikasi pengingat yang sudah terkirim (anti berulang di hari yang sama). */
-    fun sudahNotif(kunci: String): Boolean =
-        prefs.getStringSet("notif_terkirim", emptySet())?.contains(kunci) == true
+    fun sudahNotif(kunci: String): Boolean = kunci in rawStringSet("notif_terkirim")
     /* ---- AgroTech-G (chatbot) ---- */
-    fun agroApiKey(): String = prefs.getString("agro_api_key", "") ?: ""
+    fun agroApiKey(): String = rawString("agro_api_key") ?: ""
     fun setAgroApiKey(v: String) { prefs.edit().putString("agro_api_key", v.trim()).apply() }
-    fun agroModel(): String = when (val m = prefs.getString("agro_model", "gemini-3.5-flash-lite")) {
+    fun agroModel(): String = when (val m = rawString("agro_model") ?: "gemini-3.5-flash-lite") {
         // model seri 2.5 sudah tidak tersedia untuk pengguna baru (404 dari server)
-        "gemini-2.5-flash", null -> "gemini-3.5-flash-lite"
+        "gemini-2.5-flash" -> "gemini-3.5-flash-lite"
         "gemini-2.5-pro" -> "gemini-3.5-pro"
         else -> m
     }
     fun setAgroModel(v: String) { prefs.edit().putString("agro_model", v).apply() }
-    fun agroCariDefault(): Boolean = prefs.getBoolean("agro_cari_default", true)
+    fun agroCariDefault(): Boolean = rawBoolean("agro_cari_default", true)
     fun setAgroCariDefault(v: Boolean) { prefs.edit().putBoolean("agro_cari_default", v).apply() }
 
-    fun agroChipSaran(): Boolean = prefs.getBoolean("agro_chip_saran", true)
+    fun agroChipSaran(): Boolean = rawBoolean("agro_chip_saran", true)
     fun setAgroChipSaran(v: Boolean) { prefs.edit().putBoolean("agro_chip_saran", v).apply() }
-    fun cuacaEkstremAktif(): Boolean = prefs.getBoolean("cuaca_ekstrem_aktif", true)
+    fun cuacaEkstremAktif(): Boolean = rawBoolean("cuaca_ekstrem_aktif", true)
     fun setCuacaEkstremAktif(v: Boolean) { prefs.edit().putBoolean("cuaca_ekstrem_aktif", v).apply() }
 
-    private fun parseChat(raw: String?): List<PesanChat> {
+    private fun parseChat(raw: String?, kunci: String): List<PesanChat> {
         if (raw == null) return emptyList()
         return try {
             val arr = org.json.JSONArray(raw)
@@ -333,7 +400,7 @@ class Store(private val context: Context) {
                 PesanChat(o.optBoolean("dariSaya"), o.optString("teks"), sumber,
                     o.optBoolean("adaGambar"), o.optLong("waktu"), o.optBoolean("tersimpan"))
             } catch (e: Exception) { null } }
-        } catch (e: Exception) { emptyList() }
+        } catch (e: Exception) { cadangkanRusak(kunci, raw); emptyList() }
     }
     private fun tulisChat(kunci: String, list: List<PesanChat>) {
         val arr = org.json.JSONArray()
@@ -350,25 +417,71 @@ class Store(private val context: Context) {
         prefs.edit().putString(kunci, arr.toString()).apply()
     }
     /** Riwayat lama = konteks Umum (kunci lama dipertahankan apa adanya). */
-    fun loadChatAgro(): List<PesanChat> = parseChat(prefs.getString("chat_agrotech_g", null))
+    fun loadChatAgro(): List<PesanChat> = parseChat(rawString("chat_agrotech_g"), "chat_agrotech_g")
     fun simpanChatAgro(list: List<PesanChat>) = tulisChat("chat_agrotech_g", list)
     /** konteksId 0 = Umum; selain itu id petak (TanamanSaya.id). */
     fun loadChatAgroKonteks(konteksId: Long): List<PesanChat> =
         if (konteksId == 0L) loadChatAgro()
-        else parseChat(prefs.getString("chat_agrotech_g_petak_$konteksId", null))
+        else parseChat(rawString("chat_agrotech_g_petak_$konteksId"), "chat_agrotech_g_petak_$konteksId")
     fun simpanChatAgroKonteks(konteksId: Long, list: List<PesanChat>) {
         if (konteksId == 0L) simpanChatAgro(list)
         else tulisChat("chat_agrotech_g_petak_$konteksId", list)
     }
     fun hapusChatAgro() {
         val e = prefs.edit().remove("chat_agrotech_g")
-        prefs.all.keys.filter { it.startsWith("chat_agrotech_g_petak_") }.forEach { e.remove(it) }
+        runCatching { prefs.all.keys }
+            .getOrDefault(emptySet())
+            .filter { it.startsWith("chat_agrotech_g_petak_") }.forEach { e.remove(it) }
         e.apply()
+    }
+
+    /** Hapus riwayat chat konteks satu petak saja. Panggil dari UI saat petak dihapus. */
+    fun hapusChatPetak(petakId: Long) {
+        if (petakId == 0L) return
+        prefs.edit().remove("chat_agrotech_g_petak_$petakId").apply()
+    }
+
+    /* ---- Pengingat sekali-jalan (Jadwalkan) ---- */
+    fun loadPengingatSekali(): List<PengingatSekali> {
+        val raw = rawString("pengingat_sekali") ?: return emptyList()
+        return try {
+            val arr = org.json.JSONArray(raw)
+            (0 until arr.length()).mapNotNull { i -> try {
+                val o = arr.getJSONObject(i)
+                PengingatSekali(o.getInt("code"), LocalDate.parse(o.getString("tanggal")),
+                    o.optString("judul"), o.optString("isi"))
+            } catch (e: Exception) { null } }
+        } catch (e: Exception) { cadangkanRusak("pengingat_sekali", raw); emptyList() }
+    }
+    fun simpanPengingatSekali(list: List<PengingatSekali>) {
+        val arr = org.json.JSONArray()
+        list.forEach { p -> arr.put(org.json.JSONObject().apply {
+            put("code", p.code); put("tanggal", p.tanggal.toString())
+            put("judul", p.judul); put("isi", p.isi) }) }
+        prefs.edit().putString("pengingat_sekali", arr.toString()).apply()
+    }
+    /**
+     * Tambah pengingat sekali-jalan. Mengembalikan pengingat yang tersimpan,
+     * atau yang sudah ada bila identik (tanggal+judul+isi sama) — pemanggil
+     * membedakan dobel dari code yang sama dengan usulan barunya.
+     */
+    fun tambahPengingatSekali(baru: PengingatSekali): PengingatSekali {
+        val daftar = loadPengingatSekali()
+        daftar.firstOrNull {
+            it.tanggal == baru.tanggal && it.judul == baru.judul && it.isi == baru.isi
+        }?.let { return it }
+        simpanPengingatSekali(daftar + baru)
+        return baru
+    }
+    fun hapusPengingatSekali(code: Int) {
+        val daftar = loadPengingatSekali()
+        if (daftar.any { it.code == code })
+            simpanPengingatSekali(daftar.filterNot { it.code == code })
     }
 
     /* ---- Foto berkala per petak ---- */
     fun loadFotoPetak(): List<FotoPetak> {
-        val raw = prefs.getString("foto_petak", null) ?: return emptyList()
+        val raw = rawString("foto_petak") ?: return emptyList()
         return try {
             val arr = org.json.JSONArray(raw)
             (0 until arr.length()).mapNotNull { i -> try {
@@ -376,19 +489,44 @@ class Store(private val context: Context) {
                 FotoPetak(o.getLong("id"), o.getLong("tanamanSayaId"),
                     o.optString("path"), o.optLong("waktu"))
             } catch (e: Exception) { null } }
-        } catch (e: Exception) { emptyList() }
+        } catch (e: Exception) { cadangkanRusak("foto_petak", raw); emptyList() }
     }
     fun saveFotoPetak(list: List<FotoPetak>) {
+        // Batas MAKS_FOTO_PER_PETAK per petak: tertua dibuang + berkasnya dihapus.
+        val dibatasi = list.groupBy { it.tanamanSayaId }.values.flatMap { perPetak ->
+            val urut = perPetak.sortedBy { it.waktu }
+            val buang = urut.dropLast(MAKS_FOTO_PER_PETAK)
+            buang.forEach { f -> runCatching { java.io.File(f.path).delete() } }
+            urut.takeLast(MAKS_FOTO_PER_PETAK)
+        }.sortedBy { it.waktu }
         val arr = org.json.JSONArray()
-        list.forEach { f -> arr.put(org.json.JSONObject().apply {
+        dibatasi.forEach { f -> arr.put(org.json.JSONObject().apply {
             put("id", f.id); put("tanamanSayaId", f.tanamanSayaId)
             put("path", f.path); put("waktu", f.waktu) }) }
         prefs.edit().putString("foto_petak", arr.toString()).apply()
     }
 
+    /**
+     * Sapu berkas foto yatim: berkas di filesDir/foto_petak yang tidak lagi
+     * dirujuk metadata foto_petak dihapus. Mengembalikan jumlah berkas terhapus.
+     * Aman dipanggil berkala (mis. saat aplikasi dibuka / sesudah petak dihapus).
+     */
+    fun sapuFotoYatim(): Int {
+        return try {
+            val dir = java.io.File(context.filesDir, "foto_petak")
+            val berkas = dir.listFiles() ?: return 0
+            val dirujuk = loadFotoPetak().map { it.path }.toSet()
+            var terhapus = 0
+            berkas.forEach { f ->
+                if (f.isFile && f.absolutePath !in dirujuk && f.delete()) terhapus++
+            }
+            terhapus
+        } catch (e: Exception) { 0 }
+    }
+
     /* ---- Bahan belajar ---- */
     fun loadBahanBelajar(): List<BahanBelajar> {
-        val raw = prefs.getString("bahan_belajar", null) ?: return emptyList()
+        val raw = rawString("bahan_belajar") ?: return emptyList()
         return try {
             val arr = org.json.JSONArray(raw)
             (0 until arr.length()).mapNotNull { i -> try {
@@ -396,7 +534,7 @@ class Store(private val context: Context) {
                 BahanBelajar(o.getLong("id"), o.optString("nama"),
                     o.optString("teks"), o.optLong("waktu"))
             } catch (e: Exception) { null } }
-        } catch (e: Exception) { emptyList() }
+        } catch (e: Exception) { cadangkanRusak("bahan_belajar", raw); emptyList() }
     }
     fun saveBahanBelajar(list: List<BahanBelajar>) {
         val arr = org.json.JSONArray()
@@ -407,7 +545,7 @@ class Store(private val context: Context) {
     }
 
     fun tandaiNotif(kunci: String) {
-        val set = (prefs.getStringSet("notif_terkirim", emptySet()) ?: emptySet()).toMutableSet()
+        val set = rawStringSet("notif_terkirim").toMutableSet()
         set.add(kunci)
         // buang penanda lama (bukan hari ini / kemarin) agar tidak menumpuk
         val hariIni = LocalDate.now().toString()

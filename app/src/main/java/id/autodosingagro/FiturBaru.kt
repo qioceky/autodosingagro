@@ -25,6 +25,11 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -38,8 +43,9 @@ import java.time.LocalDate
 fun KepalaLayar(judul: String, sub: String, onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
         FaIcon(Fa.CHEV_L, size = 20.sp, color = Biru,
-            modifier = Modifier.clickable { onBack() }.padding(end = 14.dp))
-        Column {
+            modifier = Modifier.size(48.dp)
+                .clickable(onClickLabel = "Kembali") { onBack() }.padding(14.dp))
+        Column(Modifier.weight(1f)) {
             Text(judul, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
             Text(sub, fontSize = 13.sp, color = TeksAbu)
         }
@@ -83,7 +89,8 @@ fun DiagnosaScreen(onBack: () -> Unit) {
         items(GejalaDB.semua) { g ->
             val aktif = pilih?.nama == g.nama
             Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp)
-                .clickable { pilih = if (aktif) null else g }) {
+                .semantics(mergeDescendants = true) { role = Role.Button; selected = aktif }
+                .clickable(onClickLabel = if (aktif) "Tutup gejala ${g.nama}" else "Lihat gejala ${g.nama}") { pilih = if (aktif) null else g }) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         FaIcon(g.ikon, size = 17.sp, color = Biru)
@@ -145,7 +152,7 @@ fun KalenderScreen(onBack: () -> Unit) {
                     }
                     Text(if (cocok) "Cocok tanam" else "Kurang cocok",
                         fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                        color = if (cocok) Hijau else TeksAbu)
+                        color = if (cocok) HijauGelap else TeksAbu)
                 }
             }
         }
@@ -289,7 +296,9 @@ fun UsahaScreen(
                             color = if (tr.jenis == "Panen") HijauGelap else TeksGelap)
                         Spacer(Modifier.width(8.dp))
                         FaIcon(Fa.TRASH, size = 13.sp, color = TeksAbu,
-                            modifier = Modifier.clickable { hapusTrx = tr })
+                            modifier = Modifier.size(48.dp)
+                                .clickable(onClickLabel = "Hapus catatan ${tr.keterangan}") { hapusTrx = tr }
+                                .padding(17.dp))
                     }
                 }
             }
@@ -350,7 +359,7 @@ fun GrafikTinggi(logs: List<LogTumbuh>) {
             }
             titik.filter { it.x <= batasX }.forEach { drawCircle(color = Hijau, radius = 6f, center = it) }
         }
-        Text("Tertinggi ${maxT.fmtID(1)} cm • terendah ${minT.fmtID(1)} cm • naik ${naik.fmtID(1)} cm dalam $hari hari (±${(naik / hari).fmtID(2)} cm/hari)",
+        Text("Tertinggi ${maxT.fmtID(1)} cm • Terendah ${minT.fmtID(1)} cm • Naik ${naik.fmtID(1)} cm dalam $hari hari (±${(naik / hari).fmtID(2)} cm/hari)",
             fontSize = 13.sp, color = TeksAbu)
     }
 }
@@ -410,7 +419,6 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
     var jarak by rememberSaveable { mutableStateOf("") }
     var populasi by rememberSaveable { mutableStateOf("") }
     var deskripsi by rememberSaveable { mutableStateOf("") }
-    var ikon by remember { mutableStateOf(R.drawable.ic_kedelai) }
     var fotoRes by remember { mutableStateOf(0) }
     var fotoUri by remember { mutableStateOf<Uri?>(null) }
     var pesan by remember { mutableStateOf("") }
@@ -419,10 +427,17 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
         if (uri != null) fotoUri = uri
     }
 
-    val pilihanIkon = listOf(
-        R.drawable.ic_padi, R.drawable.ic_jagung, R.drawable.ic_kedelai,
-        R.drawable.ic_cabai_merah, R.drawable.ic_cabai_rawit, R.drawable.ic_tomat,
-        R.drawable.ic_bawang_merah, R.drawable.ic_mentimun
+    // Ikon mengikuti foto bawaan yang dipilih; tanpa foto, ikon bawaan menurut kategori
+    // (bukan selalu kedelai). Pilihan ikon terpisah memang tidak ditampilkan.
+    val pasanganFotoIkon = listOf(
+        R.drawable.foto_padi to R.drawable.ic_padi,
+        R.drawable.foto_jagung to R.drawable.ic_jagung,
+        R.drawable.foto_kedelai to R.drawable.ic_kedelai,
+        R.drawable.foto_cabai_merah to R.drawable.ic_cabai_merah,
+        R.drawable.foto_cabai_rawit to R.drawable.ic_cabai_rawit,
+        R.drawable.foto_tomat to R.drawable.ic_tomat,
+        R.drawable.foto_bawang_merah to R.drawable.ic_bawang_merah,
+        R.drawable.foto_mentimun to R.drawable.ic_mentimun
     )
     val pilihanKategori = listOf("Tanaman Pangan", "Hortikultura", "Sayuran", "Buah", "Umbi", "Rempah", "Lainnya")
 
@@ -439,17 +454,14 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                 LabelInput("Foto tanaman")
                 Text("Pakai foto bawaan atau foto tanamanmu sendiri dari galeri.",
                     fontSize = 13.sp, color = TeksAbu)
-                val pilihanFoto = listOf(
-                    R.drawable.foto_padi, R.drawable.foto_jagung, R.drawable.foto_kedelai,
-                    R.drawable.foto_cabai_merah, R.drawable.foto_cabai_rawit, R.drawable.foto_tomat,
-                    R.drawable.foto_bawang_merah, R.drawable.foto_mentimun
-                )
+                val pilihanFoto = pasanganFotoIkon.map { it.first }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(pilihanFoto) { res ->
                         Box(
                             Modifier.size(52.dp).clip(RoundedCornerShape(14.dp))
                                 .background(if (fotoRes == res && fotoUri == null) Biru else Color.White)
-                                .clickable { fotoRes = res; fotoUri = null },
+                                .semantics { role = Role.Button; selected = fotoRes == res && fotoUri == null; contentDescription = "Foto bawaan tanaman" }
+                                .clickable(onClickLabel = "Pakai foto bawaan ini") { fotoRes = res; fotoUri = null },
                             contentAlignment = Alignment.Center
                         ) {
                             Image(painter = androidx.compose.ui.res.painterResource(res),
@@ -478,7 +490,9 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                         Text("Foto dari galerimu akan dipakai untuk tanaman ini.",
                             fontSize = 13.sp, color = TeksGelap, modifier = Modifier.weight(1f))
                         FaIcon(Fa.TRASH, size = 15.sp, color = TeksAbu,
-                            modifier = Modifier.clickable { fotoUri = null })
+                            modifier = Modifier.size(48.dp)
+                                .clickable(onClickLabel = "Hapus foto pilihan") { fotoUri = null }
+                                .padding(16.dp))
                     }
                 }
                 Field("Panen mulai (HST) *", panenMin, { panenMin = it }, angka = true, hint = "contoh: 25")
@@ -505,7 +519,15 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                                 nama = nama.trim(),
                                 latin = latin.trim().ifBlank { "—" },
                                 kategori = kategori,
-                                ikon = ikon,
+                                ikon = pasanganFotoIkon.firstOrNull { fotoUri == null && it.first == fotoRes }?.second
+                                    ?: when (kategori) {
+                                        "Tanaman Pangan" -> R.drawable.ic_padi
+                                        "Buah" -> R.drawable.ic_melon
+                                        "Umbi" -> R.drawable.ic_bawang_merah
+                                        "Rempah" -> R.drawable.ic_cabai_rawit
+                                        "Hortikultura" -> R.drawable.ic_tomat
+                                        else -> R.drawable.ic_sawi
+                                    },
                                 foto = if (fotoUri == null) fotoRes else 0,
                                 fotoPath = fotoUri?.let { simpanFotoDariUri(context, it) } ?: "", 
                                 panenMin = pMin, panenMax = pMax,
@@ -581,7 +603,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                     Spacer(Modifier.width(10.dp))
                     Column {
                         Text(
-                            if (pengingatAktif) "Notifikasi pengingat Aktif" else "Notifikasi pengingat Mati",
+                            if (pengingatAktif) "Notifikasi pengingat aktif" else "Notifikasi pengingat mati",
                             fontWeight = FontWeight.Bold, fontSize = 15.sp, color = TeksGelap
                         )
                         Text(
@@ -638,7 +660,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                         Spacer(Modifier.height(14.dp))
                         Text("Tanaman per tahap pertumbuhan", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = BiruKartu)
                         Spacer(Modifier.height(4.dp))
-                        BarisGrafik("Awal Tumbuh", tahap[0], maksTahap, Hijau)
+                        BarisGrafik("Awal tumbuh", tahap[0], maksTahap, Hijau)
                         BarisGrafik("Sedang tumbuh", tahap[1], maksTahap, Hijau)
                         BarisGrafik("Sudah besar", tahap[2], maksTahap, Biru)
                         BarisGrafik("Siap panen", tahap[3], maksTahap, Oranye)
@@ -680,7 +702,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                         val selisih = tanggal.toEpochDay() - hariIni.toEpochDay()
                         Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
-                                Text("${app.label} — umur ${app.hst} HST", fontSize = 13.sp,
+                                Text("${app.label} — ${labelUmurHst(app.hst)}", fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold, color = BiruKartu)
                                 Text(app.pupuk.joinToString { p -> "${p.nama} ${p.kgPerHa.fmtID(0)} kg/ha" },
                                     fontSize = 13.sp, color = TeksGelap)
@@ -690,14 +712,14 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
                                 Text(
                                     when {
                                         selisih < 0 -> "sudah lewat"
-                                        selisih == 0L -> "HARI INI"
+                                        selisih == 0L -> "Hari ini"
                                         else -> "$selisih hari lagi"
                                     },
                                     fontSize = 13.sp, fontWeight = FontWeight.Bold,
                                     color = when {
                                         selisih < 0 -> TeksAbu
-                                        selisih == 0L -> Hijau
-                                        selisih <= 3 -> Oranye
+                                        selisih == 0L -> HijauGelap
+                                        selisih <= 3 -> OranyeTeks
                                         else -> TeksAbu
                                     }
                                 )
@@ -754,10 +776,13 @@ fun KartuCuaca() {
                 Spacer(Modifier.width(6.dp))
                 Text(kota.nama, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                     modifier = Modifier.weight(1f))
-                Text("Ganti", fontSize = 13.sp, color = Biru, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clickable { dialogKota = true }.padding(4.dp))
+                Text("Ganti kota", fontSize = 13.sp, color = BiruTeks, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.heightIn(min = 48.dp)
+                        .clickable(onClickLabel = "Ganti kota cuaca") { dialogKota = true }
+                        .padding(horizontal = 8.dp, vertical = 14.dp))
                 FaIcon(Fa.UPDATE, size = 13.sp, color = Biru,
-                    modifier = Modifier.clickable { segarkan() }.padding(4.dp))
+                    modifier = Modifier.size(48.dp)
+                        .clickable(onClickLabel = "Segarkan cuaca") { segarkan() }.padding(17.dp))
             }
             if (c == null) {
                 Spacer(Modifier.height(8.dp))
@@ -820,24 +845,43 @@ fun KartuCuaca() {
         var kata by remember { mutableStateOf("") }
         var hasil by remember { mutableStateOf<List<KotaCuaca>>(emptyList()) }
         var dicari by remember { mutableStateOf(false) }
+        var sudahCari by remember { mutableStateOf(false) }
+        var pesanKota by remember { mutableStateOf("") }
         DialogA(
             judul = "Pilih kota atau daerah", ikon = Fa.PIN,
             warnaIkon = Biru, pastelIkon = BiruSangatMuda,
             teksBatal = "Tutup", teksAksi = "Cari", warnaAksi = Biru,
             onBatal = { dialogKota = false },
-            onAksi = { if (kata.isNotBlank()) { dicari = true; CuacaApi.cariKota(kata.trim()) { r -> hasil = r; dicari = false } } }
+            onAksi = {
+                if (kata.isBlank()) {
+                    pesanKota = "Isi nama kota atau kabupaten dulu, misalnya Bogor."
+                } else {
+                    pesanKota = ""; dicari = true
+                    CuacaApi.cariKota(kata.trim()) { r -> hasil = r; dicari = false; sudahCari = true }
+                }
+            }
         ) {
                 Column {
-                    OutlinedTextField(value = kata, onValueChange = { kata = it },
+                    OutlinedTextField(value = kata, onValueChange = { kata = it; pesanKota = "" },
                         label = { Text("Nama kota / kabupaten") }, singleLine = true,
                         modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp))
+                    if (pesanKota.isNotBlank()) Text(pesanKota, fontSize = 13.sp, color = Merah,
+                        modifier = Modifier.padding(top = 8.dp))
                     if (dicari) Text("Mencari…", fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(top = 8.dp))
-                    hasil.forEach { k ->
+                    else if (sudahCari && hasil.isEmpty()) Text(
+                        "Kota tidak ditemukan. Periksa ejaannya, atau coba nama kabupaten/kota terdekat.",
+                        fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(top = 8.dp))
+                    hasil.take(6).forEach { k ->
                         Text(k.nama, fontSize = 13.sp, color = TeksGelap,
-                            modifier = Modifier.fillMaxWidth().clickable {
-                                kota = k; store.simpanCuacaLokasi(k); dialogKota = false
-                            }.padding(vertical = 10.dp))
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .semantics { role = Role.Button; contentDescription = k.nama }
+                                .clickable(onClickLabel = "Pilih ${k.nama}") {
+                                    kota = k; store.simpanCuacaLokasi(k); dialogKota = false
+                                }.padding(vertical = 14.dp))
                     }
+                    if (hasil.size > 6) Text(
+                        "Menampilkan 6 dari ${hasil.size} hasil — persempit kata pencarian bila kota belum tampil.",
+                        fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(top = 4.dp))
                 }
         }
     }
@@ -1061,7 +1105,9 @@ fun RiwayatNotifScreen(onBack: () -> Unit) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.End) {
                     Text("Hapus Riwayat", fontSize = 13.sp, color = Merah, fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clickable { konfirmasiHapus = true }.padding(6.dp))
+                        modifier = Modifier.heightIn(min = 48.dp)
+                            .clickable(onClickLabel = "Hapus riwayat notifikasi") { konfirmasiHapus = true }
+                            .padding(horizontal = 8.dp, vertical = 14.dp))
                 }
             }
         }

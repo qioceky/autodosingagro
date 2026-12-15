@@ -8,6 +8,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,6 +27,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.StrokeCap
@@ -51,7 +55,11 @@ val HijauMuda = Color(0xFFE4F3E8)
 val HijauTua = Color(0xFF1B5E20)
 val Latar = Color(0xFFE4F3E8)
 val TeksGelap = Color(0xFF12263A)
-val TeksAbu = Color(0xFF5B7186)
+val TeksAbu = Color(0xFF4E6478)
+/** Biru khusus teks kecil: Biru (3,47:1 di putih) kurang kontras untuk teks 12-13sp. */
+val BiruTeks = Color(0xFF1668B4)
+/** Oranye khusus teks kecil agar terbaca (Oranye terang hanya untuk grafik/ikon). */
+val OranyeTeks = Color(0xFF8A5A00)
 val Oranye = Color(0xFFF5A623)
 val Garis = Color(0xFFE4F3E8)
 val Merah = Color(0xFFB3261E)
@@ -104,7 +112,7 @@ fun Kosong(ikon: String, teks: String, aksiLabel: String? = null, onAksi: (() ->
         Text(teks, fontSize = 13.sp, color = TeksAbu, textAlign = TextAlign.Center)
         if (aksiLabel != null && onAksi != null) {
             Spacer(Modifier.height(8.dp))
-            TextButton(onClick = onAksi) { Text(aksiLabel, color = Biru, fontWeight = FontWeight.Bold) }
+            TextButton(onClick = onAksi) { Text(aksiLabel, color = BiruTeks, fontWeight = FontWeight.Bold) }
         }
     }
 }
@@ -123,7 +131,7 @@ fun DialogHapus(judul: String, pesan: String, onBatal: () -> Unit, onHapus: () -
     androidx.compose.ui.window.Dialog(onDismissRequest = onBatal) {
         Surface(
             shape = RoundedCornerShape(24.dp), color = Color.White, shadowElevation = 12.dp,
-            modifier = Modifier.fillMaxWidth().imePadding()
+            modifier = Modifier.fillMaxWidth().imePadding().heightIn(max = 600.dp)
                 .graphicsLayer(scaleX = skala.value, scaleY = skala.value, alpha = alpha.value)
         ) {
             Column(
@@ -138,8 +146,11 @@ fun DialogHapus(judul: String, pesan: String, onBatal: () -> Unit, onHapus: () -
                 Text(judul, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Spacer(Modifier.height(8.dp))
-                Text(pesan, fontSize = 13.sp, color = TeksAbu,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    Text(pesan, fontSize = 13.sp, color = TeksAbu,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth())
+                }
                 Spacer(Modifier.height(22.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Surface(
@@ -211,7 +222,7 @@ fun App() {
     val layarTurunan = layar != null || detailId != null
     val keyboardTampil = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Box(Modifier.fillMaxSize().background(Latar)) {
-        Box(Modifier.fillMaxSize().imePadding().then(if (layarTurunan) Modifier.navigationBarsPadding() else Modifier).padding(bottom = if (!layarTurunan && tab == Tab.DOSIS && !keyboardTampil) 100.dp else 0.dp)) {
+        Box(Modifier.fillMaxSize().imePadding().then(if (layarTurunan) Modifier.navigationBarsPadding() else Modifier).padding(bottom = if (!layarTurunan && tab == Tab.DOSIS && !keyboardTampil) 100.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp)) {
                 when {
                     layar == "tambah-tanaman" -> TambahTanamanScreen(
                         onSimpan = { t ->
@@ -245,6 +256,24 @@ fun App() {
                             TanamanDB.kustom.firstOrNull { it.id == id }?.let { t ->
                                 if (t.fotoPath.isNotBlank()) try { java.io.File(t.fotoPath).delete() } catch (e: Exception) { }
                             }
+                            // Petak yang memakai tanaman ini ikut dibersihkan beserta
+                            // foto petak, catatan, transaksi, dan chat per petaknya.
+                            val petakTerkait = tanamanSaya.filter { it.tanamanId == id }
+                            if (petakTerkait.isNotEmpty()) {
+                                val idPetak = petakTerkait.map { it.id }.toSet()
+                                val fotoSisa = store.loadFotoPetak().filter { f ->
+                                    if (f.tanamanSayaId in idPetak) {
+                                        try { java.io.File(f.path).delete() } catch (e: Exception) { }
+                                        false
+                                    } else true
+                                }
+                                store.saveFotoPetak(fotoSisa)
+                                idPetak.forEach { store.hapusChatPetak(it) }
+                                simpanTanaman(tanamanSaya.filterNot { it.tanamanId == id })
+                                simpanLog(logs.filterNot { it.tanamanSayaId in idPetak })
+                                val trSisa = transaksi.filterNot { it.tanamanSayaId in idPetak }
+                                transaksi = trSisa; store.saveTransaksi(trSisa)
+                            }
                             val l = TanamanDB.kustom.filterNot { it.id == id }
                             TanamanDB.kustom = l; store.saveKustom(l); detailId = null
                         }
@@ -268,6 +297,14 @@ fun App() {
                             simpanLog(logs.filterNot { l -> l.tanamanSayaId == id })
                             val tr = transaksi.filterNot { t -> t.tanamanSayaId == id }
                             transaksi = tr; store.saveTransaksi(tr)
+                            val fotoSisa = store.loadFotoPetak().filter { f ->
+                                if (f.tanamanSayaId == id) {
+                                    try { java.io.File(f.path).delete() } catch (e: Exception) { }
+                                    false
+                                } else true
+                            }
+                            store.saveFotoPetak(fotoSisa)
+                            store.hapusChatPetak(id)
                         },
                         onTambahLog = { simpanLog(logs + it) },
                         onHapusLog = { id -> simpanLog(logs.filterNot { l -> l.id == id }) },
@@ -295,7 +332,7 @@ fun App() {
                         .size(56.dp)
                         .clip(CircleShape)
                         .background(HijauIkon)
-                        .clickable { layar = "agrotech-g" },
+                        .clickable(onClickLabel = "Buka AgroTech-G") { layar = "agrotech-g" },
                     contentAlignment = Alignment.Center
                 ) { FaIcon(Fa.LEAF, size = 24.sp, color = Color.White) }
             }
@@ -327,7 +364,7 @@ fun BottomNav(tab: Tab, onTab: (Tab) -> Unit) {
         Box(
             Modifier.align(Alignment.TopCenter).size(56.dp).clip(CircleShape)
                 .background(Biru)
-                .clickable { onTab(Tab.DOSIS) },
+                .clickable(onClickLabel = "Kalkulator Dosis") { onTab(Tab.DOSIS) },
             contentAlignment = Alignment.Center
         ) {
             FaIcon(Fa.SCALE, size = 24.sp, color = Color.White)
@@ -340,7 +377,10 @@ fun NavItem(ikon: String, label: String, aktif: Boolean, onClick: () -> Unit) {
     val skalaNav by androidx.compose.animation.core.animateFloatAsState(
         if (aktif) 1.14f else 1f, androidx.compose.animation.core.tween(180), label = "nav")
     Column(
-        Modifier.clip(RoundedCornerShape(14.dp)).clickable { onClick() }.padding(horizontal = 10.dp, vertical = 4.dp),
+        Modifier.clip(RoundedCornerShape(14.dp))
+            .semantics { role = Role.Tab; selected = aktif; contentDescription = label }
+            .clickable(onClickLabel = label) { onClick() }
+            .heightIn(min = 48.dp).padding(horizontal = 10.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(Modifier.graphicsLayer(scaleX = skalaNav, scaleY = skalaNav)) {
@@ -348,7 +388,7 @@ fun NavItem(ikon: String, label: String, aktif: Boolean, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(2.dp))
         Text(label, fontSize = 12.sp, fontWeight = if (aktif) FontWeight.Bold else FontWeight.Normal,
-            color = if (aktif) Biru else TeksAbu, maxLines = 1, softWrap = false)
+            color = if (aktif) BiruTeks else TeksAbu, maxLines = 1, softWrap = false)
     }
 }
 
@@ -399,10 +439,12 @@ fun BerandaScreen(
                         Text("Auto Dosing Agro Technology", color = Color.White,
                             fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         Text("Pemantau pertumbuhan tanaman",
-                            color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, maxLines = 1)
+                            color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
                     FaIcon(Fa.BELL, size = 19.sp, color = Color.White,
-                        modifier = Modifier.clickable { onLayar("riwayat-notif") }.padding(4.dp))
+                        modifier = Modifier.size(48.dp)
+                            .clickable(onClickLabel = "Riwayat notifikasi") { onLayar("riwayat-notif") }
+                            .padding(14.dp))
                 }
             }
         }
@@ -446,15 +488,17 @@ fun BerandaScreen(
                             Spacer(Modifier.width(8.dp))
                             Text("Kegiatan Hari Ini", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap,
                                 modifier = Modifier.weight(1f))
-                            Text("Jadwal Pupuk", fontSize = 13.sp, color = Biru, fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.clickable { onLayar("jadwal") }.padding(4.dp))
+                            Text("Jadwal Pupuk", fontSize = 13.sp, color = BiruTeks, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.heightIn(min = 48.dp)
+                                    .clickable(onClickLabel = "Buka Jadwal Pupuk") { onLayar("jadwal") }
+                                    .padding(horizontal = 8.dp, vertical = 14.dp))
                         }
                         Spacer(Modifier.height(8.dp))
                         if (kegiatan.isEmpty()) {
                             if (tanamanSaya.isEmpty())
                                 Kosong(Fa.SEEDLING, "Belum ada tanaman dipantau. Tambahkan tanaman di menu Pantau, kegiatan pupuk dan panenmu tampil di sini.", "Ke Menu Pantau") { onPantau() }
                             else
-                                Kosong(Fa.SQ_CHECK, "Tidak ada kegiatan wajib hari ini — tanamanmu aman. Periksa lagi besok, atau lihat jadwal lengkap di menu Jadwal Pupuk.")
+                                Kosong(Fa.SQ_CHECK, "Tidak ada kegiatan wajib hari ini — tanamanmu aman. Periksa lagi besok, atau lihat jadwal lengkap di Jadwal Pupuk.")
                         } else {
                             kegiatan.take(6).forEach { k ->
                                 Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.Top) {
@@ -466,8 +510,8 @@ fun BerandaScreen(
                                     Text(k.teks, fontSize = 13.sp, color = TeksGelap)
                                 }
                             }
-                            if (kegiatan.size > 6) Text("+${kegiatan.size - 6} kegiatan lain — lihat menu Jadwal Pupuk",
-                                fontSize = 13.sp, color = Biru, modifier = Modifier.padding(top = 4.dp))
+                            if (kegiatan.size > 6) Text("+${kegiatan.size - 6} kegiatan lain — lihat di Jadwal Pupuk",
+                                fontSize = 13.sp, color = BiruTeks, modifier = Modifier.padding(top = 4.dp))
                         }
                     }
                 }
@@ -555,8 +599,10 @@ fun BerandaScreen(
                 Row(Modifier.fillMaxWidth().padding(end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Kategori Tanaman", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                         modifier = Modifier.weight(1f))
-                    Text("Lihat Semua", color = Biru, fontSize = 13.sp,
-                        modifier = Modifier.clickable { onMenu(Tab.TANAMAN) })
+                    Text("Lihat Semua", color = BiruTeks, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.heightIn(min = 48.dp)
+                            .clickable(onClickLabel = "Lihat semua jenis tanaman") { onMenu(Tab.TANAMAN) }
+                            .padding(horizontal = 8.dp, vertical = 14.dp))
                 }
                 Spacer(Modifier.height(12.dp))
                 val stateKategori = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -572,7 +618,8 @@ fun BerandaScreen(
                 }
                 LazyRow(state = stateKategori, horizontalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(end = 18.dp)) {
                     items(TanamanDB.semua, key = { it.id }) { t ->
-                        Kartu(Modifier.width(180.dp).clickable { onDetail(t.id) }) {
+                        Kartu(Modifier.width(180.dp).semantics(mergeDescendants = true) { role = Role.Button }
+                            .clickable(onClickLabel = "Detail ${t.nama}") { onDetail(t.id) }) {
                             Column(Modifier.padding(20.dp)) {
                                 TanamanIcon(t, size = 46.dp, color = Biru)
                                 Spacer(Modifier.height(8.dp))
@@ -595,7 +642,7 @@ fun BerandaScreen(
                         modifier = Modifier.weight(1f))
                     Box(
                         Modifier.size(48.dp).clip(CircleShape).background(Biru)
-                            .clickable { dialogAktifitas = true },
+                            .clickable(onClickLabel = "Tambah catatan kegiatan") { dialogAktifitas = true },
                         contentAlignment = Alignment.Center
                     ) { FaIcon(Fa.PLUS, size = 15.sp, color = Color.White) }
                 }
@@ -607,7 +654,8 @@ fun BerandaScreen(
                 }
                 aktifitas.forEachIndexed { i, t ->
                     Kartu(Modifier.fillMaxWidth().padding(bottom = 8.dp)
-                        .clickable {
+                        .semantics { role = Role.Checkbox; selected = t.centang; contentDescription = t.teks }
+                        .clickable(onClickLabel = if (t.centang) "Batalkan centang kegiatan" else "Centang kegiatan") {
                             onAktifitasChange(aktifitas.mapIndexed { idx, a ->
                                 if (idx == i) a.copy(centang = !a.centang) else a
                             })
@@ -619,9 +667,10 @@ fun BerandaScreen(
                             Text(t.teks, fontSize = 13.sp, color = if (t.centang) TeksAbu else TeksGelap,
                                 modifier = Modifier.weight(1f))
                             FaIcon(Fa.TRASH, size = 15.sp, color = TeksAbu,
-                                modifier = Modifier.clickable {
-                                    onAktifitasChange(aktifitas.filterIndexed { idx, _ -> idx != i })
-                                }.padding(6.dp))
+                                modifier = Modifier.size(48.dp)
+                                    .clickable(onClickLabel = "Hapus kegiatan") {
+                                        onAktifitasChange(aktifitas.filterIndexed { idx, _ -> idx != i })
+                                    }.padding(16.dp))
                         }
                     }
                 }
@@ -731,6 +780,7 @@ fun Modifier.tekanSkala(onClick: () -> Unit): Modifier {
         if (ditekan) 0.96f else 1f,
         androidx.compose.animation.core.tween(140), label = "tekan")
     return this.graphicsLayer(scaleX = skala, scaleY = skala)
+        .semantics(mergeDescendants = true) { role = Role.Button }
         .clickable(interactionSource = sumber, indication = null) { onClick() }
 }
 
@@ -752,7 +802,7 @@ fun DialogA(
     androidx.compose.ui.window.Dialog(onDismissRequest = onBatal) {
         Surface(
             shape = RoundedCornerShape(24.dp), color = Color.White, shadowElevation = 12.dp,
-            modifier = Modifier.fillMaxWidth().imePadding()
+            modifier = Modifier.fillMaxWidth().imePadding().heightIn(max = 640.dp)
                 .graphicsLayer(scaleX = skala.value, scaleY = skala.value, alpha = alpha.value)
         ) {
             Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -764,7 +814,9 @@ fun DialogA(
                 Text(judul, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Spacer(Modifier.height(14.dp))
-                content()
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    content()
+                }
                 Spacer(Modifier.height(22.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Surface(

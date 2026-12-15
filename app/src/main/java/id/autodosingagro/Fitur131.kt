@@ -7,14 +7,21 @@ import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.os.Handler
+import android.os.Looper
 import id.autodosingagro.data.BahanBelajar
+import id.autodosingagro.data.LocaleID
 import id.autodosingagro.data.LogTumbuh
+import id.autodosingagro.data.MAKS_FOTO_PER_PETAK
+import id.autodosingagro.data.Store
+import id.autodosingagro.data.fmtID
 import id.autodosingagro.data.Tanaman
 import id.autodosingagro.data.TanamanSaya
 import id.autodosingagro.data.Transaksi
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.io.InputStream
 import java.time.LocalDate
 import java.util.zip.Inflater
 import java.util.zip.ZipInputStream
@@ -34,21 +41,41 @@ private val BULAN_ID = mapOf(
 fun deteksiTanggalJawaban(teks: String, petak: TanamanSaya?): LocalDate? {
     val t = teks.lowercase()
     val hariIni = LocalDate.now()
-    Regex("""(\d{1,2})\s+(jan|feb|mar|apr|mei|jun|jul|agu|sep|okt|nov|des)[a-z]*\s+(\d{4})""")
-        .find(t)?.let { m ->
-            val tgl = try {
-                LocalDate.of(m.groupValues[3].toInt(), BULAN_ID[m.groupValues[2]]!!,
-                    m.groupValues[1].toInt())
-            } catch (e: Exception) { null }
-            if (tgl != null && !tgl.isBefore(hariIni)) return tgl
-        }
+    // Tanggal eksplisit: ambil yang pertama yang belum lewat (bukan sekadar
+    // kemunculan pertama, yang bisa jadi tanggal lampau yang disebut sekilas).
+    for (m in Regex("""(\d{1,2})\s+(jan|feb|mar|apr|mei|jun|jul|agu|sep|okt|nov|des)[a-z]*\s+(\d{4})""")
+        .findAll(t)) {
+        val tgl = try {
+            LocalDate.of(m.groupValues[3].toInt(), BULAN_ID[m.groupValues[2]]!!,
+                m.groupValues[1].toInt())
+        } catch (e: Exception) { null }
+        if (tgl != null && !tgl.isBefore(hariIni)) return tgl
+    }
     Regex("""dalam\s+(\d{1,3})\s+hari""").find(t)?.let {
         return hariIni.plusDays(it.groupValues[1].toLong())
     }
     if (petak != null) {
-        Regex("""(\d{1,3})\s*hst""").find(t)?.let { m ->
+        // HST yang terkait pupuk/jadwal, bukan kemunculan pertama: jawaban
+        // sering menyebut umur saat ini dulu ("umur 20 HST, pupuk susulan
+        // pada 35 HST"). Skor dari kata kunci di sekitar tiap angka HST.
+        val kataKait = listOf("pupuk", "pemupukan", "jadwal", "kocor", "tabur",
+            "dosis", "aplikasi", "susulan", "dasar", "berikutnya", "lagi")
+        data class Kandidat(val tanggal: LocalDate, val skor: Int, val posisi: Int)
+        val kandidat = Regex("""(\d{1,3})\s*hst""").findAll(t).mapNotNull { m ->
             val tgl = petak.tanggalTanam.plusDays(m.groupValues[1].toLong())
-            if (!tgl.isBefore(hariIni)) return tgl
+            if (tgl.isBefore(hariIni)) null else {
+                val sekitar = t.substring(maxOf(0, m.range.first - 70),
+                    minOf(t.length, m.range.last + 70))
+                Kandidat(tgl, kataKait.count { sekitar.contains(it) }, m.range.first)
+            }
+        }.toList()
+        if (kandidat.isNotEmpty()) {
+            val terbaik = kandidat.maxWithOrNull(
+                compareBy<Kandidat> { it.skor }.thenBy { it.posisi })
+            // Tanpa kaitan kata kunci sama sekali dan ada beberapa angka:
+            // ambil penyebutan terakhir (biasanya target, bukan umur kini).
+            return if (terbaik != null && terbaik.skor > 0) terbaik.tanggal
+                   else kandidat.last().tanggal
         }
     }
     if (t.contains("besok")) return hariIni.plusDays(1)
@@ -58,12 +85,27 @@ fun deteksiTanggalJawaban(teks: String, petak: TanamanSaya?): LocalDate? {
 
 /* ---------- Foto petak: simpan + baca berkas lokal ---------- */
 
-fun simpanBitmapPetak(context: Context, petakId: Long, bmp: Bitmap): String? = try {
-    val dir = File(context.filesDir, "foto_petak").apply { mkdirs() }
-    val out = File(dir, "petak_${petakId}_${System.currentTimeMillis()}.jpg")
-    FileOutputStream(out).use { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }
-    out.absolutePath
-} catch (e: Exception) { null }
+/**
+ * Simpan foto petak sebagai JPEG. Null bila gagal (termasuk compress
+ * mengembalikan false, berkas parsial dihapus) atau foto petak ini sudah
+ * mencapai MAKS_FOTO_PER_PETAK — UI sebaiknya menampilkan pesan batas itu.
+ */
+fun simpanBitmapPetak(context: Context, petakId: Long, bmp: Bitmap): String? {
+    var out: File? = null
+    return try {
+        if (Store(context).loadFotoPetak().count { it.tanamanSayaId == petakId } >=
+            MAKS_FOTO_PER_PETAK) return null
+        val dir = File(context.filesDir, "foto_petak").apply { mkdirs() }
+        out = File(dir, "petak_${petakId}_${System.currentTimeMillis()}_" +
+            "${(System.nanoTime() % 100000).toInt()}.jpg")
+        val ok = FileOutputStream(out).use { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+        if (!ok || out.length() == 0L) { out.delete(); null } else out.absolutePath
+    } catch (e: Exception) {
+        runCatching { out?.delete() }; null
+    } catch (e: OutOfMemoryError) {
+        runCatching { out?.delete() }; null
+    }
+}
 
 fun bacaBitmapFile(path: String, maksSisi: Int = 512): Bitmap? = try {
     val batas = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -71,7 +113,7 @@ fun bacaBitmapFile(path: String, maksSisi: Int = 512): Bitmap? = try {
     var sampel = 1
     while (maxOf(batas.outWidth, batas.outHeight) / (sampel * 2) >= maksSisi) sampel *= 2
     BitmapFactory.decodeFile(path, BitmapFactory.Options().apply { inSampleSize = sampel })
-} catch (e: Exception) { null }
+} catch (e: Exception) { null } catch (e: OutOfMemoryError) { null }
 
 /* ---------- Ekspor laporan petak PDF ---------- */
 
@@ -125,15 +167,15 @@ fun buatPdfPetak(
         if (hst < 0) " (rencana, mulai dalam ${-hst} hari)" else " (umur $hst HST)", catIsi, 2f)
     tulis("Fase saat ini: " + if (hst < 0) "Belum tanam"
         else (t.fasePada(hst)?.nama ?: "Menjelang / lewat panen"), catIsi, 2f)
-    if (ts.luasM2 > 0) tulis("Luas petak: ${ts.luasM2} m2", catIsi, 2f)
-    if (ts.jumlahTanaman > 0) tulis("Jumlah tanaman: ${ts.jumlahTanaman}", catIsi, 2f)
+    if (ts.luasM2 > 0) tulis("Luas petak: ${ts.luasM2.fmtID(2)} m2", catIsi, 2f)
+    if (ts.jumlahTanaman > 0) tulis("Jumlah tanaman: ${String.format(LocaleID, "%,d", ts.jumlahTanaman)}", catIsi, 2f)
     tulis("Perkiraan panen: umur ${t.panenMin}-${t.panenMax} HST", catIsi, 12f)
 
     tulis("Jadwal Pemupukan", catBab, 4f)
     t.jadwal.forEach { app ->
         val tanggal = ts.tanggalTanam.plusDays(app.hst.toLong())
         tulis("- ${app.label} (${app.hst} HST, ${tanggal.format(fmtTanggal)}): " +
-            app.pupuk.joinToString(", ") { p -> "${p.nama} ${p.kgPerHa} kg/ha" } +
+            app.pupuk.joinToString(", ") { p -> "${p.nama} ${p.kgPerHa.fmtID(0)} kg/ha" } +
             if (app.catatan.isNotBlank()) ". ${app.catatan}" else "", catIsi, 2f)
     }
     tulis("", catIsi, 8f)
@@ -142,7 +184,7 @@ fun buatPdfPetak(
     val logPetak = logs.filter { it.tanamanSayaId == ts.id }.sortedBy { it.tanggal }
     if (logPetak.isEmpty()) tulis("Belum ada catatan pertumbuhan.", catIsi, 2f)
     else logPetak.forEach { l ->
-        tulis("- ${l.tanggal.format(fmtTanggal)}: tinggi ${l.tinggiCm} cm, ${l.jumlahDaun} daun, " +
+        tulis("- ${l.tanggal.format(fmtTanggal)}: tinggi ${l.tinggiCm.fmtID(1)} cm, ${l.jumlahDaun} daun, " +
             "kondisi ${l.kondisi}" + if (l.catatan.isNotBlank()) ". ${l.catatan}" else "", catIsi, 2f)
     }
     tulis("", catIsi, 8f)
@@ -154,12 +196,12 @@ fun buatPdfPetak(
     val totalKg = trPetak.filter { it.jenis == "Panen" }.sumOf { it.hasilKg }
     tulis("Total biaya: ${formatRp(totalBiaya)}", catIsi, 2f)
     tulis("Total hasil panen: ${formatRp(totalPanen)}" +
-        if (totalKg > 0) " ($totalKg kg)" else "", catIsi, 2f)
+        if (totalKg > 0) " (${totalKg.fmtID(1)} kg)" else "", catIsi, 2f)
     tulis("Selisih (panen - biaya): ${formatRp(totalPanen - totalBiaya)}", catIsi, 6f)
     if (trPetak.isEmpty()) tulis("Belum ada transaksi usaha tani untuk petak ini.", catIsi, 2f)
     else trPetak.forEach { tr ->
         tulis("- ${tr.tanggal.format(fmtTanggal)} [${tr.jenis}] ${tr.keterangan}: ${formatRp(tr.nominal)}" +
-            if (tr.hasilKg > 0) " (${tr.hasilKg} kg)" else "", catIsi, 2f)
+            if (tr.hasilKg > 0) " (${tr.hasilKg.fmtID(1)} kg)" else "", catIsi, 2f)
     }
 
     doc.finishPage(halaman)
@@ -168,48 +210,162 @@ fun buatPdfPetak(
     return baos.toByteArray()
 }
 
+/** Nama berkas PDF laporan yang aman + terbatas panjangnya (untuk EXTRA_TITLE). */
+fun namaBerkasPdfPetak(ts: TanamanSaya): String {
+    val bersih = ts.label.replace(Regex("[^A-Za-z0-9 _-]"), " ")
+        .replace(Regex("\\s+"), " ").trim().take(50).trim()
+    return "Laporan Petak " + (bersih.ifBlank { "Tanaman" }) + ".pdf"
+}
+
+/**
+ * Buat + tulis PDF laporan petak di thread latar (mode "wt" agar berkas
+ * tujuan yang sudah ada terpotong bersih, bukan sisa isi lama).
+ * [selesai] dipanggil di main thread dengan true bila berhasil.
+ */
+fun simpanPdfPetakLatar(
+    context: Context, uri: Uri, ts: TanamanSaya, t: Tanaman,
+    logs: List<LogTumbuh>, transaksi: List<Transaksi>, selesai: (Boolean) -> Unit
+) {
+    val appContext = context.applicationContext
+    Thread {
+        val ok = try {
+            val bytes = buatPdfPetak(ts, t, logs, transaksi)
+            appContext.contentResolver.openOutputStream(uri, "wt")?.use { it.write(bytes) } != null
+        } catch (e: Exception) { false } catch (e: OutOfMemoryError) { false }
+        Handler(Looper.getMainLooper()).post { selesai(ok) }
+    }.start()
+}
+
 /* ---------- Bahan belajar: ekstrak teks PDF / TXT / DOCX ---------- */
 
 fun namaBerkas(context: Context, uri: Uri): String {
+    var nama: String? = null
     try {
         context.contentResolver.query(uri, null, null, null, null)?.use { c ->
             val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (idx >= 0 && c.moveToFirst()) return c.getString(idx) ?: "Bahan belajar"
+            if (idx >= 0 && c.moveToFirst()) nama = c.getString(idx)
         }
     } catch (e: Exception) { }
-    return uri.lastPathSegment?.substringAfterLast('/') ?: "Bahan belajar"
+    if (nama.isNullOrBlank())
+        nama = uri.lastPathSegment?.substringAfterLast('/')
+    // Batasi panjang + buang pemisah path / karakter kontrol dari nama tampil.
+    val bersih = (nama ?: "Bahan belajar")
+        .replace(Regex("[\\u0000-\\u001F/\\\\]"), " ").trim()
+    return bersih.take(120).ifBlank { "Bahan belajar" }
+}
+
+/** Batas ukuran berkas bahan belajar: 15 MB, dicek sebelum + selama membaca. */
+const val MAKS_BAHAN_BYTES = 15 * 1024 * 1024
+private const val MAKS_INFLATE_DOCX = 32 * 1024 * 1024
+private const val MAKS_INFLATE_PDF_TOTAL = 16 * 1024 * 1024
+
+/** Baca stream berbatas: berhenti + lempar pesan jujur begitu melewati [maks]. */
+private fun bacaBerbatas(input: InputStream, maks: Int, pesanLewat: String): ByteArray {
+    val out = ByteArrayOutputStream()
+    val buf = ByteArray(64 * 1024)
+    while (true) {
+        val n = input.read(buf)
+        if (n < 0) break
+        if (out.size() + n > maks) throw Exception(pesanLewat)
+        out.write(buf, 0, n)
+    }
+    return out.toByteArray()
 }
 
 /**
  * Ekstrak teks bahan belajar tanpa library tambahan.
  * Mengembalikan teks, atau melempar Exception dengan pesan jujur untuk pengguna.
+ * Ukuran dicek dari metadata sebelum membaca, lalu dibaca streaming berbatas
+ * 15 MB; hasil dekompresi DOCX/PDF juga dibatasi (anti zip bomb).
  */
 fun ekstrakTeksBahan(context: Context, uri: Uri, nama: String): String {
-    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-        ?: throw Exception("Berkas tidak bisa dibaca.")
-    if (bytes.size > 15 * 1024 * 1024)
-        throw Exception("Berkas terlalu besar (maksimal 15 MB).")
-    val ext = nama.substringAfterLast('.', "").lowercase()
-    val teks = when {
-        ext == "txt" || ext == "md" -> String(bytes, Charsets.UTF_8)
-        ext == "docx" -> ekstrakDocx(bytes)
-        ext == "pdf" -> ekstrakPdf(bytes)
-        else -> throw Exception("Format tidak didukung. Pakai berkas PDF, TXT, atau DOCX.")
-    }.replace(Regex("[ \\t]+"), " ").replace(Regex("\\n{3,}"), "\n\n").trim()
-    if (teks.length < 20) {
-        throw Exception(
-            if (ext == "pdf") "PDF ini tampaknya pindaian gambar, teks tidak terbaca."
-            else "Teks di berkas ini tidak terbaca atau kosong.")
+    try {
+        // Cek ukuran dari metadata dulu, sebelum satu byte pun dibaca.
+        try {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)
+                ?.use { c ->
+                    val idx = c.getColumnIndex(OpenableColumns.SIZE)
+                    if (idx >= 0 && c.moveToFirst() && !c.isNull(idx) &&
+                        c.getLong(idx) > MAKS_BAHAN_BYTES)
+                        throw Exception("Berkas terlalu besar (maksimal 15 MB).")
+                }
+        } catch (e: Exception) {
+            if (e.message?.contains("terlalu besar") == true) throw e
+            // metadata tidak tersedia: batas streaming di bawah tetap menjaga
+        }
+        val bytes = context.contentResolver.openInputStream(uri)?.use {
+            bacaBerbatas(it, MAKS_BAHAN_BYTES, "Berkas terlalu besar (maksimal 15 MB).")
+        } ?: throw Exception("Berkas tidak bisa dibaca.")
+        val ext = nama.substringAfterLast('.', "").lowercase()
+        val teks = when {
+            ext == "txt" || ext == "md" -> decodeTeks(bytes)
+            ext == "docx" -> ekstrakDocx(bytes)
+            ext == "pdf" -> ekstrakPdf(bytes)
+            else -> throw Exception("Format tidak didukung. Pakai berkas PDF, TXT, atau DOCX.")
+        }.replace(Regex("[ \\t]+"), " ").replace(Regex("\\n{3,}"), "\n\n").trim()
+        if (teks.length < 20) {
+            throw Exception(
+                if (ext == "pdf") "PDF ini tampaknya pindaian gambar, teks tidak terbaca."
+                else "Teks di berkas ini tidak terbaca atau kosong.")
+        }
+        return teks.take(200_000)
+    } catch (e: OutOfMemoryError) {
+        throw Exception("Berkas terlalu besar untuk dibaca di HP ini. " +
+            "Coba berkas yang lebih kecil (maksimal 15 MB).")
     }
-    return teks.take(200_000)
+}
+
+/** TXT: UTF-8 (BOM dibuang) atau UTF-16LE/BE (BOM / pola byte NUL). */
+private fun decodeTeks(bytes: ByteArray): String {
+    if (bytes.size >= 2) {
+        val b0 = bytes[0].toInt() and 0xFF; val b1 = bytes[1].toInt() and 0xFF
+        if (b0 == 0xFF && b1 == 0xFE) return String(bytes, 2, bytes.size - 2, Charsets.UTF_16LE)
+        if (b0 == 0xFE && b1 == 0xFF) return String(bytes, 2, bytes.size - 2, Charsets.UTF_16BE)
+        if (bytes.size >= 3 && b0 == 0xEF && b1 == 0xBB &&
+            (bytes[2].toInt() and 0xFF) == 0xBF)
+            return String(bytes, 3, bytes.size - 3, Charsets.UTF_8)
+    }
+    // Tanpa BOM: UTF-16 teks Latin punya NUL di hampir semua byte ganjil (LE)
+    // atau genap (BE).
+    val contoh = minOf(bytes.size, 1024)
+    if (contoh >= 100) {
+        var nulGanjil = 0; var nulGenap = 0; var pasangan = 0
+        var i = 0
+        while (i + 1 < contoh) {
+            if (bytes[i] == 0.toByte()) nulGenap++
+            if (bytes[i + 1] == 0.toByte()) nulGanjil++
+            pasangan++; i += 2
+        }
+        if (pasangan > 0 && nulGanjil > pasangan * 8 / 10 && nulGenap < pasangan / 10)
+            return String(bytes, Charsets.UTF_16LE)
+        if (pasangan > 0 && nulGenap > pasangan * 8 / 10 && nulGanjil < pasangan / 10)
+            return String(bytes, Charsets.UTF_16BE)
+    }
+    return String(bytes, Charsets.UTF_8)
 }
 
 private fun ekstrakDocx(bytes: ByteArray): String {
+  try {
     ZipInputStream(bytes.inputStream()).use { zip ->
+        var totalInflate = 0
+        var jumlahEntri = 0
         var entri = zip.nextEntry
         while (entri != null) {
+            if (++jumlahEntri > 2000)
+                throw Exception("Berkas DOCX tidak terbaca (isi dokumen tidak wajar).")
+            // Semua entri dibaca berbatas agar total hasil dekompresi
+            // (termasuk yang dilewati) tidak bisa meledak (zip bomb).
+            val sisa = MAKS_INFLATE_DOCX - totalInflate
+            val isi = try {
+                bacaBerbatas(zip, sisa,
+                    "Berkas DOCX terlalu besar sesudah dibuka. Coba berkas yang lebih kecil.")
+            } catch (e: Exception) {
+                if (e.message?.contains("terlalu besar") == true) throw e
+                ByteArray(0)
+            }
+            totalInflate += isi.size
             if (entri.name == "word/document.xml") {
-                var xml = String(zip.readBytes(), Charsets.UTF_8)
+                var xml = String(isi, Charsets.UTF_8)
                 xml = xml.replace("</w:p>", "\n").replace("<w:tab/>", " ")
                     .replace(Regex("<[^>]+>"), "")
                 return unescapeXml(xml)
@@ -218,6 +374,11 @@ private fun ekstrakDocx(bytes: ByteArray): String {
         }
     }
     throw Exception("Berkas DOCX tidak terbaca (isi dokumen tidak ditemukan).")
+  } catch (e: Exception) {
+    // Pesan kita sendiri diteruskan; error zip teknis diganti pesan jujur.
+    if (e.message?.startsWith("Berkas DOCX") == true) throw e
+    throw Exception("Berkas DOCX tidak terbaca atau rusak.")
+  }
 }
 
 private fun unescapeXml(s: String): String = s
@@ -231,7 +392,12 @@ private fun unescapeXml(s: String): String = s
  */
 private fun ekstrakPdf(bytes: ByteArray): String {
     val mentah = String(bytes, Charsets.ISO_8859_1)
+    // PDF terenkripsi / dilindungi kata sandi: jujur, jangan pura-pura pindaian.
+    if (Regex("""/Encrypt\\s+(\\d+\\s+\\d+\\s+R|<<)""").containsMatchIn(mentah))
+        throw Exception("PDF ini terenkripsi atau dilindungi kata sandi, " +
+            "teksnya tidak bisa dibaca. Simpan ulang tanpa kata sandi, lalu coba lagi.")
     val hasil = StringBuilder()
+    var totalInflate = 0
     var cari = 0
     while (true) {
         val awal = mentah.indexOf("stream", cari)
@@ -245,7 +411,11 @@ private fun ekstrakPdf(bytes: ByteArray): String {
         val kamus = mentah.substring(maxOf(0, awal - 400), awal)
         val dataStream = bytes.copyOfRange(mulai, akhir)
         val konten: String = if (kamus.contains("FlateDecode")) {
-            cobaInflate(dataStream) ?: continue
+            val sisa = MAKS_INFLATE_PDF_TOTAL - totalInflate
+            if (sisa <= 0) break
+            val terbuka = cobaInflate(dataStream, minOf(4_000_000, sisa)) ?: continue
+            totalInflate += terbuka.length
+            terbuka
         } else String(dataStream, Charsets.ISO_8859_1)
         if (!konten.contains("Tj") && !konten.contains("TJ")) continue
         hasil.append(ambilStringPdf(konten)).append("\n")
@@ -254,20 +424,22 @@ private fun ekstrakPdf(bytes: ByteArray): String {
     return hasil.toString()
 }
 
-private fun cobaInflate(data: ByteArray): String? {
+private fun cobaInflate(data: ByteArray, maks: Int): String? {
     for (nowrap in listOf(false, true)) {
         try {
             val inflater = Inflater(nowrap)
             inflater.setInput(data)
             val out = ByteArrayOutputStream()
             val buf = ByteArray(8192)
+            var membengkak = false
             while (!inflater.finished()) {
                 val n = inflater.inflate(buf)
                 if (n == 0) break
+                if (out.size() + n > maks) { membengkak = true; break }
                 out.write(buf, 0, n)
-                if (out.size() > 4_000_000) break
             }
             inflater.end()
+            if (membengkak) return null // stream membengkak: lewati
             if (out.size() > 0) return String(out.toByteArray(), Charsets.ISO_8859_1)
         } catch (e: Exception) { }
     }
@@ -353,24 +525,50 @@ private fun decodeHexPdf(hex: String): String {
 /**
  * Ambil potongan bahan belajar yang relevan dengan pertanyaan (skor kata
  * kunci per potongan ±600 karakter). Hasil menyertakan nama sumbernya.
+ * Kata kunci pendek pertanian (NPK, KCl, pH, EC, HST) ikut cocok dengan
+ * batas kata; penghitungan memakai indexOf atas satu salinan huruf kecil
+ * per bahan dan total pindaian dibatasi agar tidak memblokir UI lama.
  */
 fun potonganBahanRelevan(bahan: List<BahanBelajar>, pertanyaan: String): String {
     if (bahan.isEmpty() || pertanyaan.isBlank()) return ""
     val berhenti = setOf("yang", "dan", "atau", "untuk", "dengan", "dari", "pada",
         "adalah", "bagaimana", "berapa", "kapan", "apakah", "saya", "aku", "kamu",
-        "ini", "itu", "tidak", "bisa", "cara", "tolong", "jelaskan", "apa")
+        "ini", "itu", "tidak", "bisa", "cara", "tolong", "jelaskan", "apa", "ada",
+        "juga", "akan", "sudah", "belum", "agar", "saat", "bila", "jika", "maka")
+    val kataPendek = setOf("npk", "kcl", "ph", "ec", "hst", "urea", "sp36", "kno3", "mkp", "za")
     val kata = pertanyaan.lowercase().split(Regex("[^a-z0-9]+"))
-        .filter { it.length >= 4 && it !in berhenti }.distinct()
+        .filter { (it.length >= 4 || it in kataPendek) && it !in berhenti }
+        .distinct().take(12)
     if (kata.isEmpty()) return ""
+
+    fun hitung(teksRendah: String, awal: Int, akhir: Int, kunci: String): Int {
+        var jumlah = 0
+        var i = teksRendah.indexOf(kunci, awal)
+        while (i >= 0 && i + kunci.length <= akhir) {
+            // Kata pendek wajib berdiri sendiri agar "ph" tidak cocok di tengah kata.
+            if (kunci.length > 3 ||
+                ((i == 0 || !teksRendah[i - 1].isLetterOrDigit()) &&
+                 (i + kunci.length >= teksRendah.length ||
+                  !teksRendah[i + kunci.length].isLetterOrDigit()))) jumlah++
+            i = teksRendah.indexOf(kunci, i + kunci.length)
+        }
+        return jumlah
+    }
+
     data class Potongan(val sumber: String, val teks: String, val skor: Int)
     val semua = mutableListOf<Potongan>()
-    bahan.forEach { b ->
+    var totalPindai = 0
+    for (b in bahan) {
+        if (totalPindai >= 1_000_000) break
+        val rendah = b.teks.lowercase()
+        totalPindai += rendah.length
         var i = 0
-        while (i < b.teks.length) {
-            val potong = b.teks.substring(i, minOf(b.teks.length, i + 600))
-            val rendah = potong.lowercase()
-            val skor = kata.sumOf { k -> rendah.split(k).size - 1 }
-            if (skor > 0) semua.add(Potongan(b.nama, potong.trim(), skor))
+        while (i < rendah.length) {
+            val akhir = minOf(rendah.length, i + 600)
+            var skor = 0
+            for (k in kata) skor += hitung(rendah, i, akhir, k)
+            if (skor > 0)
+                semua.add(Potongan(b.nama, b.teks.substring(i, akhir).trim(), skor))
             i += 500
         }
     }
