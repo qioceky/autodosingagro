@@ -91,13 +91,13 @@ class MainActivity : ComponentActivity() {
 /** Geser isi ke atas sekaligus mengembalikan ruang layout-nya, pengganti
  *  offset negatif bertumpuk yang menyisakan ruang kosong tak terlihat. */
 fun Modifier.ringkasAtas(kurang: androidx.compose.ui.unit.Dp): Modifier =
-    this.then(androidx.compose.ui.layout.layout { measurable, constraints ->
+    this.layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
         val geser = kurang.roundToPx()
         layout(placeable.width, (placeable.height - geser).coerceAtLeast(0)) {
             placeable.placeRelative(0, -geser)
         }
-    })
+    }
 
 /** Kartu Soft Clean: putih, sudut 24dp, bayangan lembut (timbul). */
 @Composable
