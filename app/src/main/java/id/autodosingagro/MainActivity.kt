@@ -285,7 +285,7 @@ fun App() {
             // Tombol melayang AgroTech-G di 4 layar utama (bukan Kalkulator Dosis)
             if (tab != Tab.DOSIS) {
                 Box(
-                    Modifier.align(Alignment.BottomEnd)
+                    Modifier.align(Alignment.BottomEnd).navigationBarsPadding()
                         .padding(end = 18.dp, bottom = 104.dp)
                         .size(56.dp)
                         .clip(CircleShape)
