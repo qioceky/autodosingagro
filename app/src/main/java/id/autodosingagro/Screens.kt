@@ -46,7 +46,7 @@ fun PilihanTanaman(terpilih: String, onPilih: (String) -> Unit) {
             val aktif = t.id == terpilih
             Row(
                 Modifier.clip(RoundedCornerShape(50))
-                    .background(warnaChip)
+                    .background(if (aktif) Biru else Color.White)
                     .border(1.dp, if (aktif) Biru else Garis, RoundedCornerShape(50))
                     .clickable { onPilih(t.id) }
                     .padding(horizontal = 13.dp, vertical = 8.dp),
@@ -220,7 +220,7 @@ fun ChipPilih(teks: String, aktif: Boolean, ikon: String? = null, onClick: () ->
         if (aktif) Biru else Color.White, androidx.compose.animation.core.tween(180), label = "chip")
     Row(
         Modifier.clip(RoundedCornerShape(50))
-            .background(if (aktif) Biru else Color.White)
+            .background(warnaChip)
             .border(1.dp, if (aktif) Biru else Garis, RoundedCornerShape(50))
             .semantics { role = Role.Button }
             .clickable { onClick() }
