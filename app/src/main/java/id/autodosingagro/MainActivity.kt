@@ -336,16 +336,16 @@ fun BerandaScreen(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.foundation.Image(
-                        painter = androidx.compose.ui.res.painterResource(R.drawable.logo_agro),
+                        painter = androidx.compose.ui.res.painterResource(R.drawable.logo_header_3d),
                         contentDescription = "Logo Auto Dosing Agro Technology",
-                        modifier = Modifier.size(52.dp)
+                        modifier = Modifier.size(56.dp)
                     )
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Auto Dosing Agro Technology", color = Color.White,
                             fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         Text("Pantau pertumbuhan & hitung dosis pupuk",
-                            color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp)
+                            color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, maxLines = 1)
                     }
                     FaIcon(Fa.BELL, size = 19.sp, color = Color.White,
                         modifier = Modifier.clickable { onLayar("riwayat-notif") }.padding(4.dp))
