@@ -98,7 +98,7 @@ fun labelCuaca(kode: Int): Pair<String, String> = when (kode) {
     82 -> "Hujan Lokal Lebat" to "hujan"
     85, 86 -> "Salju" to "salju"
     95 -> "Badai Petir" to "petir"
-    96, 99 -> "Badai Petir & Hujan Es" to "petir"
+    96, 99 -> "Badai Petir dan Hujan Es" to "petir"
     else -> "Berawan" to "mendung"
 }
 
@@ -107,7 +107,7 @@ fun saranCuaca(info: CuacaInfo): String = when {
     info.peluangHujan >= 70 ->
         "Peluang hujan besar hari ini — tunda pemupukan dulu, pupuk gampang tercuci hujan. Sekalian cek drainase petakmu."
     info.kode in listOf(61, 63, 65, 80, 81, 82, 95, 96, 99) ->
-        "Hari ini hujan — hindari pemupukan kocor & penyemprotan, tunggu cuaca reda supaya tidak terbuang."
+        "Hari ini hujan — hindari pemupukan kocor dan penyemprotan, tunggu cuaca reda supaya tidak terbuang."
     info.suhu >= 34.0 ->
         "Panas terik hari ini — siram tanaman pagi atau sore hari, dan jangan memupuk di siang bolong."
     info.kode == 0 && info.peluangHujan < 30 ->

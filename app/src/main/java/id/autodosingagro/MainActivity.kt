@@ -183,8 +183,8 @@ fun App() {
     var pengingatJam by remember { mutableStateOf(store.pengingatJam()) }
     var pengingatH1 by remember { mutableStateOf(store.pengingatH1()) }
     var aktifitas by remember { mutableStateOf(store.aktifitasHarian() ?: listOf(
-        AktivitasItem("Periksa kelembapan tanah & kondisi daun pagi ini"),
-        AktivitasItem("Catat tinggi tanaman & jumlah daun di menu Pantau"),
+        AktivitasItem("Periksa kelembapan tanah dan kondisi daun pagi ini"),
+        AktivitasItem("Catat tinggi tanaman dan jumlah daun di menu Pantau"),
         AktivitasItem("Buka Kalkulator Dosis untuk menghitung kebutuhan pupuk petakmu")
     )) }
     LaunchedEffect(tanamanSaya, pengingatAktif, pengingatJam, pengingatH1) { PengingatPupuk.jadwalkanUlang(context) }
@@ -393,7 +393,7 @@ fun BerandaScreen(
                     Column(Modifier.weight(1f)) {
                         Text("Auto Dosing Agro Technology", color = Color.White,
                             fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-                        Text("Pantau pertumbuhan & hitung dosis pupuk",
+                        Text("Pantau pertumbuhan dan hitung dosis pupuk",
                             color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, maxLines = 1)
                     }
                     FaIcon(Fa.BELL, size = 19.sp, color = Color.White,
@@ -431,7 +431,7 @@ fun BerandaScreen(
                 val logTerakhir = logs.filter { it.tanamanSayaId == ts.id }.maxByOrNull { it.tanggal }
                 val acuan = logTerakhir?.tanggal ?: ts.tanggalTanam
                 val selisihLog = hariIniL.toEpochDay() - acuan.toEpochDay()
-                if (selisihLog >= 7) kegiatan.add(Kegiatan(Fa.NOTE, "Catat pertumbuhan ${ts.label} — sudah $selisihLog hari belum dicatat (tinggi & jumlah daun)"))
+                if (selisihLog >= 7) kegiatan.add(Kegiatan(Fa.NOTE, "Catat pertumbuhan ${ts.label} — sudah $selisihLog hari belum dicatat (tinggi dan jumlah daun)"))
             }
             Column(Modifier.padding(horizontal = 18.dp).offset(y = (-30).dp)) {
                 Kartu(Modifier.fillMaxWidth()) {
@@ -447,7 +447,7 @@ fun BerandaScreen(
                         Spacer(Modifier.height(8.dp))
                         if (kegiatan.isEmpty()) {
                             if (tanamanSaya.isEmpty())
-                                Kosong(Fa.SEEDLING, "Belum ada tanaman dipantau — tambah tanamanmu di menu Pantau, kegiatan pupuk & panenmu tampil di sini.", "Ke Menu Pantau") { onPantau() }
+                                Kosong(Fa.SEEDLING, "Belum ada tanaman dipantau. Tambahkan tanaman di menu Pantau, kegiatan pupuk dan panenmu tampil di sini.", "Ke Menu Pantau") { onPantau() }
                             else
                                 Kosong(Fa.SQ_CHECK, "Tidak ada kegiatan wajib hari ini — tanamanmu aman. Periksa lagi besok, atau lihat jadwal lengkap di menu Jadwal Pupuk.")
                         } else {
@@ -595,7 +595,7 @@ fun BerandaScreen(
                     ) { FaIcon(Fa.PLUS, size = 15.sp, color = Color.White) }
                 }
                 Spacer(Modifier.height(4.dp))
-                Text("Catatan kegiatanmu sendiri — ketuk untuk centang, tambah & hapus sesukamu.", fontSize = 13.sp, color = TeksAbu)
+                Text("Catatan kegiatanmu sendiri — ketuk untuk centang, tambah dan hapus sesukamu.", fontSize = 13.sp, color = TeksAbu)
                 Spacer(Modifier.height(10.dp))
                 if (aktifitas.isEmpty()) {
                     Kosong(Fa.NOTE, "Belum ada catatan — ketuk tombol + untuk menambah kegiatan pertamamu.")
@@ -698,7 +698,7 @@ fun SplashScreen(onSelesai: () -> Unit) {
             Text("Agro Technology", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
         }
         Spacer(Modifier.height(10.dp))
-        Text("Pantau pertumbuhan & hitung dosis pupuk", fontSize = 15.sp, color = TeksAbu,
+        Text("Pantau pertumbuhan dan hitung dosis pupuk", fontSize = 15.sp, color = TeksAbu,
             modifier = Modifier.graphicsLayer(alpha = alphaTagline.value))
     }
 }

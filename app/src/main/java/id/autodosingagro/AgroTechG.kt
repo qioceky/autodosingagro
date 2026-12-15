@@ -77,7 +77,7 @@ private fun konteksPetak(tanamanSaya: List<TanamanSaya>): String {
 private fun instruksiSistem(tanamanSaya: List<TanamanSaya>): String =
     "Kamu AgroTech-G, asisten pertanian di aplikasi Auto Dosing Agro Technology untuk siswa SMK ATPH dan petani Indonesia. " +
     "Jawab dalam bahasa Indonesia yang sederhana, runtut, dan praktis. Gunakan hasil pencarian internet bila tersedia dan sebutkan fakta pentingnya. " +
-    "Bila pengguna melampirkan foto tanaman, analisa gejala yang terlihat; bila foto kurang jelas, katakan terus terang dan minta foto lebih dekat, jangan mengarang diagnosis pasti. " +
+    "Bila pengguna melampirkan foto tanaman, analisa gejala yang terlihat. Bila foto kurang jelas, katakan terus terang dan minta foto lebih dekat, jangan mengarang diagnosis pasti. " +
     "Untuk dosis pestisida, ingatkan selalu mengikuti label kemasan dan keselamatan. " +
     "Konteks pengguna saat ini:\n" + konteksPetak(tanamanSaya)
 
@@ -128,7 +128,7 @@ private fun jawabanOffline(pertanyaan: String, tanamanSaya: List<TanamanSaya>): 
     }
     if (sb.isEmpty()) {
         sb.append("Saya sedang mode offline (belum ada API key / tidak ada internet), jadi saya hanya bisa menjawab dari data aplikasi: " +
-            "jadwal pupuk petakmu, data 13 tanaman, serta hama & penyakit. Coba tanya misalnya \"kapan petak saya dipupuk lagi?\" " +
+            "jadwal pupuk petakmu, data 13 tanaman, serta hama dan penyakit. Coba tanya misalnya \"kapan petak saya dipupuk lagi?\" " +
             "Untuk jawaban dari internet, isi API key Gemini di Pengaturan.")
     } else {
         sb.append("\n\n(Catatan: jawaban dari data aplikasi — mode offline.)")
@@ -157,7 +157,7 @@ private fun cariInternetGratis(kueri: String): List<HasilCari> {
     conn.connectTimeout = 15000
     conn.readTimeout = 20000
     conn.setRequestProperty("User-Agent",
-        "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+        "Mozilla/5.0 (Linux. Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
     conn.setRequestProperty("Accept-Language", "id-ID,id;q=0.9")
     if (conn.responseCode !in 200..299) return emptyList()
     val html = conn.inputStream.bufferedReader().readText()
@@ -547,7 +547,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(18.dp), color = HijauIkon, strokeWidth = 2.dp)
                         Spacer(Modifier.width(10.dp))
-                        Text(if (cariInternet) "AgroTech-G sedang mencari & merangkum…"
+                        Text(if (cariInternet) "AgroTech-G sedang mencari dan merangkum…"
                              else "AgroTech-G sedang berpikir…",
                             fontSize = 13.sp, color = TeksAbu)
                     }

@@ -78,7 +78,7 @@ fun Field(label: String, value: String, onChange: (String) -> Unit, angka: Boole
 fun TanamanScreen(onDetail: (String) -> Unit, onTambahBaru: () -> Unit = {}) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
-            JudulHalaman("Jenis Tanaman", "Tanaman pangan & hortikultura untuk praktik ATPH — ketuk untuk fase & jadwal pupuknya")
+            JudulHalaman("Jenis Tanaman", "Tanaman pangan dan hortikultura untuk praktik ATPH — ketuk untuk fase dan jadwal pupuknya")
             Button(onClick = onTambahBaru, modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Biru),
                 shape = RoundedCornerShape(14.dp)) {
@@ -131,7 +131,7 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
                 Column(Modifier.padding(20.dp)) {
                     Text(tanaman.deskripsi, color = TeksGelap, fontSize = 13.sp)
                     Spacer(Modifier.height(8.dp))
-                    Text("Jarak tanam: ${tanaman.jarakTanam}  •  Populasi ±${String.format(LocaleID, "%,d", tanaman.populasiPerHa)} tanaman/ha",
+                    Text("Jarak tanam: ${tanaman.jarakTanam}  • Populasi ±${String.format(LocaleID, "%,d", tanaman.populasiPerHa)} tanaman/ha",
                         color = TeksAbu, fontSize = 13.sp)
                     Text("Umur panen: ${tanaman.panenMin}–${tanaman.panenMax} HST", color = TeksAbu, fontSize = 13.sp)
                 }
@@ -180,7 +180,7 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
                     }
                     if (tanaman.jadwal.any { app -> app.pupuk.any { PupukDB.byNama(it.nama) == null && !it.nama.startsWith("NPK") } }) {
                         Spacer(Modifier.height(8.dp))
-                        Text("Catatan: pupuk seperti ZA, Kapur Dolomit & Pupuk Kandang mengikuti dosis jadwal di atas dan tidak dihitung di Kalkulator Dosis.",
+                        Text("Catatan: pupuk seperti ZA, Kapur Dolomit dan Pupuk Kandang mengikuti dosis jadwal di atas dan tidak dihitung di Kalkulator Dosis.",
                             fontSize = 13.sp, color = TeksAbu)
                     }
                     if (tanaman.id.startsWith("kustom-") && onHapusKustom != null) {
@@ -197,7 +197,7 @@ fun DetailTanamanScreen(tanaman: Tanaman, onBack: () -> Unit, onHitung: () -> Un
                                 onBatal = { konfirmasiHapus = false },
                                 onHapus = { konfirmasiHapus = false; onHapusKustom(tanaman.id) })
                         }
-                        Text("Tanaman kustom buatanmu sendiri — fase & jadwalnya memakai pola umum.",
+                        Text("Tanaman kustom buatanmu sendiri — fase dan jadwalnya memakai pola umum.",
                             fontSize = 13.sp, color = TeksAbu)
                     }
                 }
@@ -343,7 +343,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                         Text("Fase: ${fase?.nama ?: if (hst > t.panenMax) "Sudah lewat masa tanam" else "Persiapan / sebelum tanam"}",
                             color = TeksGelap, fontSize = 13.sp)
                         if (fase != null) Text(fase.perawatan, color = TeksAbu, fontSize = 13.sp)
-                        Text("Cara: $cara  •  Musim: $musim  •  Progres ke panen ${(t.progres(hst) * 100).toInt()}%",
+                        Text("Cara: $cara  • Musim: $musim  • Progres ke panen ${(t.progres(hst) * 100).toInt()}%",
                             color = TeksAbu, fontSize = 13.sp)
                     }
                 }
@@ -392,7 +392,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                                     fontSize = 13.sp, color = TeksGelap)
                             }
                             if (tidakLarut) {
-                                Text("   Perhatian: $namaPupuk tidak larut air — jangan dikocor, berikan dengan cara tabur/tugal.",
+                                Text("   Perhatian: $namaPupuk tidak larut air — jangan dikocor, berikan dengan cara tabur atau tugal.",
                                     fontSize = 13.sp, color = Merah)
                             }
                             if (pilihan != null && pilihan.catatan.isNotBlank()) {
@@ -413,7 +413,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                         Spacer(Modifier.height(6.dp))
                         val panduan = when {
                             cara == "Tabur" && musim == "Kemarau" -> listOf(
-                                "Taburkan merata / tugal 5–10 cm di samping tanaman, jangan kena batang & daun.",
+                                "Taburkan merata / tugal 5–10 cm di samping tanaman, jangan kena batang dan daun.",
                                 "Tutup pupuk dengan tanah tipis, lalu siram — musim kemarau pupuk mudah menguap (terutama Urea) bila dibiarkan kering.",
                                 "Waktu terbaik: pagi sebelum jam 9 atau sore setelah jam 15."
                             )
@@ -453,7 +453,7 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
                 }
             }
             item {
-                Text("Catatan: dosis jadwal mengikuti rekomendasi tanaman; pupuk di luar jadwal memakai dosis umum per aplikasi. Hasil terbaik tetap menyesuaikan uji tanah, varietas & kondisi lahan setempat.",
+                Text("Catatan: dosis jadwal mengikuti rekomendasi tanaman. Pupuk di luar jadwal memakai dosis umum per aplikasi. Hasil terbaik tetap menyesuaikan uji tanah, varietas dan kondisi lahan setempat.",
                     fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
             }
         }
@@ -483,11 +483,11 @@ fun PantauScreen(
     var hapusLog by remember { mutableStateOf<LogTumbuh?>(null) }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
-        item { JudulHalaman("Pantau", "Tanaman yang kamu tanam, umurnya (HST), fasenya & jadwal pupuk berikutnya") }
+        item { JudulHalaman("Pantau", "Tanaman yang kamu tanam, umurnya (HST), fasenya dan jadwal pupuk berikutnya") }
         if (tanamanSaya.isEmpty()) {
             item {
                 Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                    Kosong(Fa.SEEDLING, "Belum ada tanaman dipantau — tambahkan lewat formulir Tanam Baru di bawah.")
+                    Kosong(Fa.SEEDLING, "Belum ada tanaman dipantau. Tambahkan tanaman lewat formulir Tanam Baru di bawah.")
                 }
             }
         }
@@ -522,7 +522,7 @@ fun PantauScreen(
                             ": ${berikut.pupuk.joinToString { p -> "${p.nama} ${formatDosis(p.kgPerHa, ts.luasM2.takeIf { it > 0 }, ts.jumlahTanaman.takeIf { it > 0 }, t.populasiPerHa)}" }}",
                             fontSize = 13.sp, color = HijauGelap)
                     } else {
-                        Text("Semua jadwal pupuk sudah lewat — fokus perawatan & panen.", fontSize = 13.sp, color = HijauGelap)
+                        Text("Semua jadwal pupuk sudah lewat — fokus perawatan dan panen.", fontSize = 13.sp, color = HijauGelap)
                     }
                     if (logSaya.isNotEmpty()) {
                         val terakhir = logSaya.first()
@@ -619,7 +619,7 @@ fun PantauScreen(
     }
     hapusPetak?.let { ts ->
         DialogHapus("Hapus Petak?",
-            "\"${ts.label}\" beserta catatan pertumbuhan & transaksi usahanya akan dihapus.",
+            "\"${ts.label}\" beserta catatan pertumbuhan dan transaksi usahanya akan dihapus.",
             onBatal = { hapusPetak = null },
             onHapus = { onHapus(ts.id); hapusPetak = null })
     }
@@ -647,7 +647,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
         item {
-            JudulHalaman("Pengaturan", "Pengingat pupuk, AgroTech-G, pembaruan & tentang dosis")
+            JudulHalaman("Pengaturan", "Pengingat pupuk, AgroTech-G, pembaruan dan tentang dosis")
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
 
@@ -674,7 +674,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                             )
                         }
                         Spacer(Modifier.height(4.dp))
-                        Text("Notifikasi di hari jadwal pemupukan tanamanmu (sesuai menu Jadwal Pupuk), pada jam pilihanmu di bawah. Jadwal diperbarui otomatis setiap aplikasi dibuka & setelah HP menyala ulang.",
+                        Text("Notifikasi di hari jadwal pemupukan tanamanmu (sesuai menu Jadwal Pupuk), pada jam pilihanmu di bawah. Jadwal diperbarui otomatis setiap aplikasi dibuka dan setelah HP menyala ulang.",
                             fontSize = 13.sp, color = TeksAbu)
                         if (pengingatAktif) {
                             Spacer(Modifier.height(8.dp))
@@ -794,7 +794,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                         Text("Model", fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = TeksGelap)
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            ChipPilih("Flash — cepat & hemat", modelAgro == "gemini-3.5-flash-lite") {
+                            ChipPilih("Flash — cepat dan hemat", modelAgro == "gemini-3.5-flash-lite") {
                                 modelAgro = "gemini-3.5-flash-lite"; storeAgro.setAgroModel(modelAgro)
                             }
                             ChipPilih("Pro — lebih dalam", modelAgro == "gemini-3.5-pro") {
@@ -913,11 +913,11 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                             Text("Cara Pakai", fontWeight = FontWeight.Bold, fontSize = 17.sp)
                         }
                         Spacer(Modifier.height(6.dp))
-                        Text("1. Buka menu Jenis Tanaman untuk mempelajari fase & jadwal pupuk tiap tanaman.\n" +
-                            "2. Tambahkan tanamanmu di menu Pantau (nama petak + tanggal tanam) — umur (HST), fase & progresnya dihitung otomatis.\n" +
-                            "3. Ketuk tombol timbangan di tengah untuk Kalkulator Dosis: isi jumlah tanaman, tanggal tanam, cara pemupukan, jenis pupuk & musim.\n" +
-                            "4. Catat tinggi & jumlah daun secara berkala lewat Catat Pertumbuhan untuk memantau pertumbuhan.\n" +
-                            "HST = hari setelah tanam (umur tanaman sejak tanggal tanam).", fontSize = 13.sp)
+                        Text("1. Buka menu Jenis Tanaman untuk mempelajari fase dan jadwal pupuk tiap tanaman.\n" +
+                            "2. Tambahkan tanamanmu di menu Pantau (nama petak + tanggal tanam) — umur (HST), fase dan progresnya dihitung otomatis.\n" +
+                            "3. Ketuk tombol timbangan di tengah untuk Kalkulator Dosis: isi jumlah tanaman, tanggal tanam, cara pemupukan, jenis pupuk dan musim.\n" +
+                            "4. Catat tinggi dan jumlah daun secara berkala lewat Catat Pertumbuhan untuk memantau pertumbuhan.\n" +
+                            "HST = Hari Setelah Tanam (umur tanaman sejak tanggal tanam).", fontSize = 13.sp)
                     }
                 }
 
@@ -930,7 +930,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                         }
                         Spacer(Modifier.height(6.dp))
                         Text("Dosis di aplikasi ini adalah acuan umum praktik ATPH per hektar (kg/ha) dari rekomendasi budidaya yang lazim dipakai. " +
-                            "Kebutuhan nyata bisa berbeda menurut kesuburan tanah, varietas, musim & hasil uji tanah — konsultasikan dengan guru / penyuluh setempat. " +
+                            "Kebutuhan nyata bisa berbeda menurut kesuburan tanah, varietas, musim dan hasil uji tanah — konsultasikan dengan guru / penyuluh setempat. " +
                             "HST = Hari Setelah Tanam. Pupuk dasar hortikultura sebagian diberikan sebelum tanam (HST negatif = hari sebelum tanam).", fontSize = 13.sp)
                     }
                 }

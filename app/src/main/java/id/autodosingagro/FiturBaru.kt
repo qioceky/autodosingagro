@@ -58,7 +58,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
         if (bmp != null) fotoScan = bmp
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item { KepalaLayar("Diagnosis Tanaman", "Foto tanaman yang rusak, lalu cocokkan gejalanya di bawah — tampil kemungkinan penyebab & tindakannya", onBack) }
+        item { KepalaLayar("Diagnosis Tanaman", "Foto tanaman yang rusak, lalu cocokkan gejalanya di bawah — tampil kemungkinan penyebab dan tindakannya", onBack) }
         item {
             Column(Modifier.padding(horizontal = 18.dp)) {
                 Button(onClick = { kamera.launch(null) }, shape = RoundedCornerShape(14.dp),
@@ -74,7 +74,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
                     Image(bitmap = bmp.asImageBitmap(), contentDescription = "foto tanaman rusak",
                         modifier = Modifier.fillMaxWidth().height(220.dp).clip(RoundedCornerShape(14.dp)),
                         contentScale = ContentScale.Crop)
-                    Text("Bandingkan foto ini dengan gejala di bawah: warna & bentuk bercak, daun layu/keriting, buah busuk, atau ada hama yang terlihat. Ketuk gejala yang paling mirip.",
+                    Text("Bandingkan foto ini dengan gejala di bawah: warna dan bentuk bercak, daun layu atau keriting, buah busuk, atau ada hama yang terlihat. Ketuk gejala yang paling mirip.",
                         fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(top = 8.dp))
                 }
                 Spacer(Modifier.height(10.dp))
@@ -104,7 +104,7 @@ fun DiagnosaScreen(onBack: () -> Unit) {
             }
         }
         item {
-            Text("Diagnosis ini berbasis gejala umum untuk bahan belajar ATPH — untuk kepastian di lapangan, cocokkan dengan pengamatan langsung & konsultasikan ke guru/penyuluh.",
+            Text("Diagnosis ini berbasis gejala umum untuk bahan belajar ATPH — untuk kepastian di lapangan, cocokkan dengan pengamatan langsung dan konsultasikan ke guru atau penyuluh.",
                 fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
         }
     }
@@ -118,7 +118,7 @@ fun KalenderScreen(onBack: () -> Unit) {
     var bulan by remember { mutableStateOf(LocalDate.now().monthValue) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
-            KepalaLayar("Kalender Tanam", "Tanaman yang cocok mulai ditanam per bulan & musimnya", onBack)
+            KepalaLayar("Kalender Tanam", "Tanaman yang cocok mulai ditanam per bulan dan musimnya", onBack)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(horizontal = 18.dp)) {
                 items((1..12).toList()) { b ->
@@ -150,7 +150,7 @@ fun KalenderScreen(onBack: () -> Unit) {
             }
         }
         item {
-            Text("Acuan umum iklim Indonesia (musim hujan ±Okt–Apr, kemarau ±Mei–Sep) — tiap daerah bisa bergeser, sesuaikan dengan pola hujan setempat & ketersediaan air.",
+            Text("Acuan umum iklim Indonesia (musim hujan ±Okt–Apr, kemarau ±Mei–Sep) — tiap daerah bisa bergeser, sesuaikan dengan pola hujan setempat dan ketersediaan air.",
                 fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
         }
     }
@@ -180,11 +180,11 @@ fun UsahaScreen(
     val laba = totalPanenRp - totalBiaya
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-        item { KepalaLayar("Usaha Tani", "Catat biaya & hasil panen per petak — laba/rugi dihitung otomatis", onBack) }
+        item { KepalaLayar("Usaha Tani", "Catat biaya dan hasil panen per petak — laba atau rugi dihitung otomatis", onBack) }
         if (tanamanSaya.isEmpty()) {
             item {
                 Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                    Kosong(Fa.WALLET, "Belum ada tanaman dipantau — tambahkan dulu tanamanmu di menu Pantau, baru catat biaya & panennya di sini.")
+                    Kosong(Fa.WALLET, "Belum ada tanaman dipantau. Tambahkan tanaman di menu Pantau, lalu catat biaya dan panennya di sini.")
                 }
             }
         } else {
@@ -428,7 +428,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
-            KepalaLayar("Tambah Tanaman Baru", "Tanaman buatanmu sendiri — muncul di Jenis Tanaman, Pantau, Kalkulator & Kalender", onBack)
+            KepalaLayar("Tambah Tanaman Baru", "Tanaman buatanmu sendiri — muncul di Jenis Tanaman, Pantau, Kalkulator dan Kalender", onBack)
             Column(Modifier.padding(horizontal = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Field("Nama tanaman *", nama, { nama = it }, hint = "contoh: Bayam")
                 Field("Nama latin (opsional)", latin, { latin = it }, hint = "contoh: Amaranthus spp.")
@@ -486,7 +486,7 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                 Field("Jarak tanam", jarak, { jarak = it }, hint = "contoh: 20 × 20 cm")
                 Field("Populasi per hektar (tanaman)", populasi, { populasi = it }, angka = true, hint = "kosongkan bila tidak tahu")
                 Field("Deskripsi singkat", deskripsi, { deskripsi = it }, hint = "catatan tentang tanaman ini")
-                Text("Fase pertumbuhan & jadwal pupuknya dibuat otomatis memakai pola umum (4 fase + pupuk dasar & 2 susulan) mengikuti umur panen yang kamu isi — dosisnya bisa kamu sesuaikan lagi lewat Kalkulator Dosis.",
+                Text("Fase pertumbuhan dan jadwal pupuknya dibuat otomatis memakai pola umum (4 fase + pupuk dasar dan 2 susulan) mengikuti umur panen yang kamu isi — dosisnya bisa kamu sesuaikan lagi lewat Kalkulator Dosis.",
                     fontSize = 13.sp, color = TeksAbu)
                 if (pesan.isNotBlank()) Text(pesan, color = Merah, fontSize = 13.sp)
                 Button(onClick = {
@@ -515,15 +515,15 @@ fun TambahTanamanScreen(onSimpan: (Tanaman) -> Unit, onBack: () -> Unit) {
                                 fase = listOf(
                                     Fase("Persemaian & Awal Tanam", 0, (m * 0.15).toInt().coerceAtLeast(1),
                                         "Benih berkecambah / bibit baru pindah tanam, daun pertama muncul.",
-                                        "Jaga kelembapan media, lindungi dari hujan deras & hama awal."),
+                                        "Jaga kelembapan media, lindungi dari hujan deras dan hama awal."),
                                     Fase("Pertumbuhan Vegetatif", (m * 0.15).toInt().coerceAtLeast(1), (m * 0.45).toInt(),
-                                        "Daun & batang tumbuh cepat, tanaman meninggi dan merimbun.",
+                                        "Daun dan batang tumbuh cepat, tanaman meninggi dan merimbun.",
                                         "Pupuk susulan sumber N, penyiangan, penyiraman teratur."),
                                     Fase("Generatif", (m * 0.45).toInt(), (m * 0.8).toInt(),
-                                        "Muncul bunga / bakal buah / umbi mulai terbentuk & membesar.",
-                                        "Tekankan pupuk K, jaga air stabil, pantau hama buah & penyakit."),
+                                        "Muncul bunga / bakal buah / umbi mulai terbentuk dan membesar.",
+                                        "Tekankan pupuk K, jaga air stabil, pantau hama buah dan penyakit."),
                                     Fase("Pematangan & Panen", (m * 0.8).toInt(), m,
-                                        "Hasil mulai matang & siap dipanen bertahap atau serentak.",
+                                        "Hasil mulai matang dan siap dipanen bertahap atau serentak.",
                                         "Kurangi pupuk N, panen tepat waktu agar kualitas terbaik.")
                                 ),
                                 jadwal = listOf(
@@ -656,7 +656,7 @@ fun JadwalScreen(tanamanSaya: List<TanamanSaya>, pengingatAktif: Boolean, onBack
         if (tanamanSaya.isEmpty()) {
             item {
                 Kartu(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                    Kosong(Fa.CALENDAR, "Belum ada tanaman dipantau — tambahkan tanamanmu dulu di menu Pantau, jadwal pupuknya otomatis tampil di sini.")
+                    Kosong(Fa.CALENDAR, "Belum ada tanaman dipantau. Tambahkan tanaman di menu Pantau, jadwal pupuknya otomatis tampil di sini.")
                 }
             }
         }
@@ -851,7 +851,7 @@ fun OptScreen(onBack: () -> Unit) {
     val daftar = OptDB.semua.filter { it.jenis == filter }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
-            KepalaLayar("Organisme Perusak Tanaman", "Hama & penyakit utama — gejala, pencegahan, dan pengendaliannya", onBack)
+            KepalaLayar("Organisme Perusak Tanaman", "Hama dan penyakit utama — gejala, pencegahan, dan pengendaliannya", onBack)
             Row(Modifier.padding(horizontal = 18.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChipPilih("Hama", filter == "Hama", Fa.BUG) { filter = "Hama" }
                 ChipPilih("Penyakit", filter == "Penyakit", Fa.SEEDLING) { filter = "Penyakit" }
@@ -908,10 +908,10 @@ fun OptScreen(onBack: () -> Unit) {
                     Spacer(Modifier.height(6.dp))
                     listOf(
                         "Tentukan petak pengamatan yang mewakili kondisi lahan — jangan hanya memilih tanaman yang tampak rusak.",
-                        "Amati beberapa titik menyebar (pola diagonal/zig-zag); jumlah contoh & interval mengikuti pedoman komoditas setempat.",
-                        "Periksa organ sesuai hama: pangkal rumpun (wereng), batang/pucuk (penggerek & ulat grayak), malai (walang sangit), pucuk/bawah daun/bunga (thrips & kutu), buah (lalat buah).",
-                        "Catat tanggal, lokasi, umur tanaman, jumlah contoh, tanaman terserang, tingkat kerusakan, stadia hama & musuh alami.",
-                        "Bandingkan dengan ambang kendali resmi/lokal. Bila identifikasi tak pasti atau serangan naik cepat, konsultasikan ke POPT."
+                        "Amati beberapa titik menyebar (pola diagonal atau zig-zag). Jumlah contoh dan interval mengikuti pedoman komoditas setempat.",
+                        "Periksa organ sesuai hama: pangkal rumpun (wereng), batang atau pucuk (penggerek dan ulat grayak), malai (walang sangit), pucuk atau bawah daun atau bunga (thrips dan kutu), buah (lalat buah).",
+                        "Catat tanggal, lokasi, umur tanaman, jumlah contoh, tanaman terserang, tingkat kerusakan, stadia hama dan musuh alami.",
+                        "Bandingkan dengan ambang kendali resmi atau lokal. Bila identifikasi tak pasti atau serangan naik cepat, konsultasikan ke POPT."
                     ).forEachIndexed { i, l ->
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             Text("${i + 1}.", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Biru)
@@ -926,12 +926,12 @@ fun OptScreen(onBack: () -> Unit) {
                     Text("Keselamatan dalam Penggunaan Pestisida", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
                     Spacer(Modifier.height(6.dp))
                     listOf(
-                        "Gunakan hanya pestisida terdaftar & diizinkan untuk komoditas serta sasaran hama dimaksud.",
-                        "Baca & ikuti label: dosis, volume semprot, interval, jumlah aplikasi maksimum, kompatibilitas & masa prapanen.",
-                        "Pakai alat pelindung diri sesuai label; jangan makan, minum, atau merokok saat mencampur & menyemprot.",
-                        "Hindari menyemprot saat angin kencang, hujan, sangat panas, atau saat lebah/penyerbuk aktif di bunga.",
-                        "Jangan mencampur produk tanpa dasar rekomendasi; jangan buang sisa larutan/kemasan ke sungai, irigasi, atau sumber air.",
-                        "Simpan pestisida terkunci dalam kemasan asli, jauh dari anak-anak, pakan & bahan pangan."
+                        "Gunakan hanya pestisida terdaftar dan diizinkan untuk komoditas serta sasaran hama dimaksud.",
+                        "Baca dan ikuti label: dosis, volume semprot, interval, jumlah aplikasi maksimum, kompatibilitas dan masa prapanen.",
+                        "Pakai alat pelindung diri sesuai label. Jangan makan, minum, atau merokok saat mencampur dan menyemprot.",
+                        "Hindari menyemprot saat angin kencang, hujan, sangat panas, atau saat lebah atau penyerbuk aktif di bunga.",
+                        "Jangan mencampur produk tanpa dasar rekomendasi. Jangan buang sisa larutan atau kemasan ke sungai, irigasi, atau sumber air.",
+                        "Simpan pestisida terkunci dalam kemasan asli, jauh dari anak-anak, pakan dan bahan pangan."
                     ).forEach { l ->
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
@@ -946,14 +946,14 @@ fun OptScreen(onBack: () -> Unit) {
                     Text("Cara Mencegah Penyakit Tanaman", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
                     Spacer(Modifier.height(6.dp))
                     listOf(
-                        "Benih sehat: pilih benih berkualitas & bebas patogen.",
-                        "Kebersihan lahan: bersihkan gulma, sisa tanaman sakit & sumber inokulum.",
+                        "Benih sehat: pilih benih berkualitas dan bebas patogen.",
+                        "Kebersihan lahan: bersihkan gulma, sisa tanaman sakit dan sumber inokulum.",
                         "Rotasi tanaman: ganti jenis tanaman untuk memutus siklus hidup patogen.",
                         "Jarak tanam: jangan terlalu rapat agar sirkulasi udara baik.",
                         "Pemupukan berimbang: unsur hara sesuai kebutuhan tanaman.",
-                        "Pengairan teratur: hindari genangan air & kelembapan berlebihan.",
+                        "Pengairan teratur: hindari genangan air dan kelembapan berlebihan.",
                         "Pengamatan rutin: kenali gejala penyakit sejak awal.",
-                        "Pestisida tepat: fungisida/bakterisida sesuai penyebab & label penggunaannya."
+                        "Pestisida tepat: fungisida atau bakterisida sesuai penyebab dan label penggunaannya."
                     ).forEach { l ->
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
@@ -962,10 +962,10 @@ fun OptScreen(onBack: () -> Unit) {
                         }
                     }
                     Spacer(Modifier.height(6.dp))
-                    Text("Pengendalian sebaiknya melalui Pengendalian Hama Terpadu (PHT): gabungan metode yang efektif, ekonomis & ramah lingkungan.", fontSize = 13.sp, color = TeksAbu)
+                    Text("Pengendalian sebaiknya melalui Pengendalian Hama Terpadu (PHT): gabungan metode yang efektif, ekonomis dan ramah lingkungan.", fontSize = 13.sp, color = TeksAbu)
                 }
             }
-            Text("Materi hama & penyakit: dokumen ringkasan hama dan penyakit tanaman. Foto penyakit & alur budidaya: dari dokumen materi; foto hama: Wikimedia Commons (lisensi CC — rincian di Pengaturan). Untuk serangan berat di lapangan, konsultasikan ke guru/penyuluh/POPT sebelum memakai pestisida kimia.",
+            Text("Materi hama dan penyakit: dokumen ringkasan hama dan penyakit tanaman. Foto penyakit dan alur budidaya: dari dokumen materi. Foto hama: Wikimedia Commons (lisensi CC — rincian di Pengaturan). Untuk serangan berat di lapangan, konsultasikan ke guru atau penyuluh/POPT sebelum memakai pestisida kimia.",
                 fontSize = 13.sp, color = TeksAbu, modifier = Modifier.padding(18.dp))
         }
     }
@@ -1006,14 +1006,14 @@ fun AlurScreen(onBack: () -> Unit) {
                 Column(Modifier.padding(20.dp)) {
                     Text("Standar GAP (Good Agricultural Practices)", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
                     Spacer(Modifier.height(4.dp))
-                    Text("Pedoman praktik pertanian yang baik untuk produk yang aman, bermutu & berkelanjutan.", fontSize = 13.sp, color = TeksAbu)
+                    Text("Pedoman praktik pertanian yang baik untuk produk yang aman, bermutu dan berkelanjutan.", fontSize = 13.sp, color = TeksAbu)
                     Spacer(Modifier.height(6.dp))
                     listOf(
-                        "Lokasi lahan sesuai komoditas & tidak tercemar; benih berkualitas & sehat.",
-                        "Pengolahan tanah memperhatikan kesuburan & konservasi; pemupukan sesuai kebutuhan tanaman.",
-                        "Pengairan dari sumber air yang memenuhi syarat; pestisida terdaftar & sesuai label.",
-                        "Keselamatan kerja: APD sesuai risiko; kebersihan lahan & peralatan terjaga.",
-                        "Panen dengan teknik benar; pascapanen menjaga mutu & keamanan; semua kegiatan dicatat."
+                        "Lokasi lahan sesuai komoditas dan tidak tercemar. Benih berkualitas dan sehat.",
+                        "Pengolahan tanah memperhatikan kesuburan dan konservasi. Pemupukan sesuai kebutuhan tanaman.",
+                        "Pengairan dari sumber air yang memenuhi syarat. Pestisida terdaftar dan sesuai label.",
+                        "Keselamatan kerja: APD sesuai risiko. Kebersihan lahan dan peralatan terjaga.",
+                        "Panen dengan teknik benar. Pascapanen menjaga mutu dan keamanan. Semua kegiatan dicatat."
                     ).forEach { l ->
                         Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
                             FaIcon(Fa.CHECK, size = 11.sp, color = Hijau, modifier = Modifier.padding(top = 3.dp))
@@ -1028,8 +1028,8 @@ fun AlurScreen(onBack: () -> Unit) {
                     Text("Peralatan Budidaya", fontWeight = FontWeight.Bold, fontSize = 17.sp, color = TeksGelap)
                     Spacer(Modifier.height(6.dp))
                     listOf(
-                        "Cangkul — mengolah tanah", "Sekop — memindahkan tanah & pupuk", "Garu — meratakan tanah",
-                        "Tray semai — tempat penyemaian", "Gembor — penyiraman", "Sprayer — aplikasi pestisida/pupuk sesuai label",
+                        "Cangkul — mengolah tanah", "Sekop — memindahkan tanah dan pupuk", "Garu — meratakan tanah",
+                        "Tray semai — tempat penyemaian", "Gembor — penyiraman", "Sprayer — aplikasi pestisida atau pupuk sesuai label",
                         "Gunting pangkas — pemangkasan", "Ajir — menyangga tanaman", "Timbangan — menimbang hasil panen",
                         "Keranjang panen — mengumpulkan hasil", "APD — melindungi pekerja"
                     ).forEach { l ->
