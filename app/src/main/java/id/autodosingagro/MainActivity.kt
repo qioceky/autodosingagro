@@ -189,6 +189,7 @@ fun App() {
         AktivitasItem("Buka Kalkulator Dosis untuk menghitung kebutuhan pupuk petakmu")
     )) }
     LaunchedEffect(tanamanSaya, pengingatAktif, pengingatJam, pengingatH1) { PengingatPupuk.jadwalkanUlang(context) }
+    LaunchedEffect(Unit) { PeringatanCuaca.jadwalkanUlang(context) }
     var layar by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun simpanTanaman(list: List<TanamanSaya>) { tanamanSaya = list; store.saveTanamanSaya(list) }
@@ -269,7 +270,8 @@ fun App() {
                             transaksi = tr; store.saveTransaksi(tr)
                         },
                         onTambahLog = { simpanLog(logs + it) },
-                        onHapusLog = { id -> simpanLog(logs.filterNot { l -> l.id == id }) }
+                        onHapusLog = { id -> simpanLog(logs.filterNot { l -> l.id == id }) },
+                        transaksi = transaksi
                     )
                     tab == Tab.INFO -> InfoScreen(
                         pengingatAktif = pengingatAktif,

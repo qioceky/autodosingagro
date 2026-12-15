@@ -1,6 +1,12 @@
 package id.autodosingagro
 
 import android.content.Intent
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -466,8 +472,55 @@ fun DosisScreen(tanamanSaya: List<TanamanSaya>) {
 fun PantauScreen(
     tanamanSaya: List<TanamanSaya>, logs: List<LogTumbuh>,
     onTambah: (TanamanSaya) -> Unit, onHapus: (Long) -> Unit,
-    onTambahLog: (LogTumbuh) -> Unit, onHapusLog: (Long) -> Unit
+    onTambahLog: (LogTumbuh) -> Unit, onHapusLog: (Long) -> Unit,
+    transaksi: List<Transaksi> = emptyList()
 ) {
+    val contextPantau = LocalContext.current
+    val storePantau = remember { Store(contextPantau) }
+    var fotoPetak by remember { mutableStateOf(storePantau.loadFotoPetak()) }
+    var fotoUntuk by remember { mutableStateOf<Long?>(null) }
+    var targetFotoId by remember { mutableStateOf<Long?>(null) }
+    var hapusFoto by remember { mutableStateOf<FotoPetak?>(null) }
+    var pdfUntuk by remember { mutableStateOf<TanamanSaya?>(null) }
+    fun simpanFoto(list: List<FotoPetak>) { fotoPetak = list; storePantau.saveFotoPetak(list) }
+    fun tambahFoto(petakId: Long, bmp: android.graphics.Bitmap?) {
+        if (bmp == null) {
+            Toast.makeText(contextPantau, "Foto tidak terbaca. Coba foto lain.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val path = simpanBitmapPetak(contextPantau, petakId, bmp)
+        if (path == null) {
+            Toast.makeText(contextPantau, "Gagal menyimpan foto.", Toast.LENGTH_SHORT).show()
+        } else {
+            simpanFoto(fotoPetak + FotoPetak(System.currentTimeMillis(), petakId, path,
+                System.currentTimeMillis()))
+            Toast.makeText(contextPantau, "Foto petak tersimpan.", Toast.LENGTH_SHORT).show()
+        }
+    }
+    val galeriPetak = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        val id = targetFotoId
+        if (uri != null && id != null) tambahFoto(id, bacaFotoKecil(contextPantau, uri, 1280))
+    }
+    val kameraPetak = rememberLauncherForActivityResult(ActivityResultContracts.TakePicturePreview()) { bmp ->
+        val id = targetFotoId
+        if (bmp != null && id != null) tambahFoto(id, bmp)
+    }
+    val simpanPdf = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        val ts = pdfUntuk; pdfUntuk = null
+        if (uri != null && ts != null) {
+            val t = TanamanDB.byId(ts.tanamanId)
+            val ok = try {
+                if (t == null) false else {
+                    val bytes = buatPdfPetak(ts, t, logs, transaksi)
+                    contextPantau.contentResolver.openOutputStream(uri)?.use { it.write(bytes) } != null
+                }
+            } catch (e: Exception) { false }
+            Toast.makeText(contextPantau,
+                if (ok) "Laporan PDF tersimpan." else "Gagal menyimpan laporan PDF.",
+                Toast.LENGTH_SHORT).show()
+        }
+    }
     var label by rememberSaveable { mutableStateOf("") }
     var tanamanId by rememberSaveable { mutableStateOf(TanamanDB.semua.first().id) }
     var tanggal by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
@@ -540,6 +593,75 @@ fun PantauScreen(
                             shape = RoundedCornerShape(14.dp)) { Text("Catat Pertumbuhan", fontSize = 13.sp) }
                         OutlinedButton(onClick = { logUntuk = if (logUntuk == ts.id) null else ts.id },
                             shape = RoundedCornerShape(14.dp)) { Text("Lihat Log (${logSaya.size})", fontSize = 13.sp) }
+                    }
+                    val fotoSaya = fotoPetak.filter { it.tanamanSayaId == ts.id }
+                        .sortedByDescending { it.waktu }
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { fotoUntuk = if (fotoUntuk == ts.id) null else ts.id },
+                            shape = RoundedCornerShape(14.dp)) {
+                            FaIcon(Fa.IMAGE, size = 13.sp, color = Biru)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Foto Petak (${fotoSaya.size})", fontSize = 13.sp)
+                        }
+                        OutlinedButton(onClick = {
+                            pdfUntuk = ts
+                            val namaAman = ts.label.replace(Regex("[^A-Za-z0-9]+"), "-").trim('-')
+                            simpanPdf.launch("Laporan-" + namaAman.ifBlank { "Petak" } + ".pdf")
+                        }, shape = RoundedCornerShape(14.dp)) {
+                            FaIcon(Fa.DOWNLOAD, size = 13.sp, color = Biru)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Laporan PDF", fontSize = 13.sp)
+                        }
+                    }
+                    if (fotoUntuk == ts.id) {
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            if (logSaya.isNotEmpty()) {
+                                val terakhir = logSaya.first()
+                                "Log terakhir ${terakhir.tanggal.format(fmtTanggal)}: tinggi ${terakhir.tinggiCm} cm, ${terakhir.jumlahDaun} daun, kondisi ${terakhir.kondisi}."
+                            } else "Belum ada log pertumbuhan untuk petak ini.",
+                            fontSize = 13.sp, color = TeksAbu)
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { targetFotoId = ts.id; galeriPetak.launch("image/*") },
+                                colors = ButtonDefaults.buttonColors(containerColor = Biru),
+                                shape = RoundedCornerShape(14.dp)) { Text("Pilih dari galeri", fontSize = 13.sp) }
+                            OutlinedButton(onClick = { targetFotoId = ts.id; kameraPetak.launch(null) },
+                                shape = RoundedCornerShape(14.dp)) { Text("Foto dengan kamera", fontSize = 13.sp) }
+                        }
+                        if (fotoSaya.isEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            Text("Belum ada foto berkala. Tambahkan foto untuk melihat perkembangan petak dari waktu ke waktu.",
+                                fontSize = 13.sp, color = TeksAbu)
+                        } else {
+                            Spacer(Modifier.height(10.dp))
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                items(fotoSaya) { f ->
+                                    val bmp = remember(f.path) { bacaBitmapFile(f.path, 512) }
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        if (bmp != null) {
+                                            Image(bmp.asImageBitmap(), contentDescription = "Foto petak",
+                                                modifier = Modifier.size(112.dp)
+                                                    .clip(RoundedCornerShape(16.dp)),
+                                                contentScale = ContentScale.Crop)
+                                        } else {
+                                            Box(Modifier.size(112.dp).clip(RoundedCornerShape(16.dp))
+                                                .background(HijauPastel), contentAlignment = Alignment.Center) {
+                                                FaIcon(Fa.IMAGE, size = 20.sp, color = TeksAbu)
+                                            }
+                                        }
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(java.time.Instant.ofEpochMilli(f.waktu)
+                                            .atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                                            .format(fmtTanggal),
+                                            fontSize = 12.sp, color = TeksAbu)
+                                        FaIcon(Fa.TRASH, size = 14.sp, color = Merah,
+                                            modifier = Modifier.size(48.dp)
+                                                .clickable { hapusFoto = f }.padding(15.dp))
+                                    }
+                                }
+                            }
+                        }
                     }
                     if (logUntuk == ts.id) {
                         Spacer(Modifier.height(10.dp))
@@ -621,7 +743,25 @@ fun PantauScreen(
         DialogHapus("Hapus Petak?",
             "\"${ts.label}\" beserta catatan pertumbuhan dan transaksi usahanya akan dihapus.",
             onBatal = { hapusPetak = null },
-            onHapus = { onHapus(ts.id); hapusPetak = null })
+            onHapus = {
+                fotoPetak.filter { it.tanamanSayaId == ts.id }.forEach { f ->
+                    try { java.io.File(f.path).delete() } catch (e: Exception) { }
+                }
+                simpanFoto(fotoPetak.filterNot { it.tanamanSayaId == ts.id })
+                onHapus(ts.id); hapusPetak = null
+            })
+    }
+    hapusFoto?.let { f ->
+        DialogHapus("Hapus Foto Petak?",
+            "Foto tanggal " + java.time.Instant.ofEpochMilli(f.waktu)
+                .atZone(java.time.ZoneId.systemDefault()).toLocalDate().format(fmtTanggal) +
+                " akan dihapus dari HP ini.",
+            onBatal = { hapusFoto = null },
+            onHapus = {
+                try { java.io.File(f.path).delete() } catch (e: Exception) { }
+                simpanFoto(fotoPetak.filterNot { it.id == f.id })
+                hapusFoto = null
+            })
     }
     hapusLog?.let { l ->
         DialogHapus("Hapus Catatan?",
@@ -750,6 +890,27 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                                     mintaIzin.launch(android.Manifest.permission.POST_NOTIFICATIONS)
                             }, shape = RoundedCornerShape(14.dp)) { Text("Minta Izin Notifikasi", fontSize = 13.sp) }
                         }
+                        Spacer(Modifier.height(10.dp))
+                        val storeCuaca = remember { Store(context) }
+                        var cuacaEkstrem by remember { mutableStateOf(storeCuaca.cuacaEkstremAktif()) }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Peringatan cuaca ekstrem pagi", fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold, color = TeksGelap)
+                                Text("Sekitar pukul 06.00 aplikasi memeriksa prakiraan lokasi cuaca tersimpan dan hanya memberi notifikasi bila hujan lebat atau panas ekstrem. Pemeriksaan memakai alarm tidak persis, jadi sebagian HP dapat menundanya.",
+                                    fontSize = 13.sp, color = TeksAbu)
+                            }
+                            Switch(checked = cuacaEkstrem,
+                                onCheckedChange = { v ->
+                                    cuacaEkstrem = v
+                                    storeCuaca.setCuacaEkstremAktif(v)
+                                    PeringatanCuaca.jadwalkanUlang(context)
+                                    if (v && !izinNotif && android.os.Build.VERSION.SDK_INT >= 33) {
+                                        mintaIzin.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                                    }
+                                },
+                                colors = SwitchDefaults.colors(checkedTrackColor = Biru))
+                        }
                     }
                 }
 
@@ -759,6 +920,7 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                         var apiKeyAgro by remember { mutableStateOf(storeAgro.agroApiKey()) }
                         var modelAgro by remember { mutableStateOf(storeAgro.agroModel()) }
                         var cariAgro by remember { mutableStateOf(storeAgro.agroCariDefault()) }
+                        var chipAgro by remember { mutableStateOf(storeAgro.agroChipSaran()) }
                         var tampilKey by remember { mutableStateOf(false) }
                         var hapusChat by remember { mutableStateOf(false) }
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -814,6 +976,18 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                                 colors = SwitchDefaults.colors(checkedTrackColor = HijauIkon))
                         }
                         Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Tampilkan chip saran", fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold, color = TeksGelap)
+                                Text("Pertanyaan saran di atas kolom ketik chat. Sesudah jawaban, saran lanjutan dibuat otomatis; matikan untuk tampilan chat yang bersih.",
+                                    fontSize = 13.sp, color = TeksAbu)
+                            }
+                            Switch(checked = chipAgro,
+                                onCheckedChange = { chipAgro = it; storeAgro.setAgroChipSaran(it) },
+                                colors = SwitchDefaults.colors(checkedTrackColor = HijauIkon))
+                        }
+                        Spacer(Modifier.height(8.dp))
                         OutlinedButton(onClick = { hapusChat = true }, shape = RoundedCornerShape(14.dp)) {
                             FaIcon(Fa.TRASH, size = 12.sp, color = Merah)
                             Spacer(Modifier.width(6.dp))
@@ -824,6 +998,97 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                                 "Seluruh percakapan dengan AgroTech-G akan dihapus dari HP ini.",
                                 onBatal = { hapusChat = false },
                                 onHapus = { storeAgro.hapusChatAgro(); hapusChat = false })
+                        }
+                    }
+                }
+
+                Kartu(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(20.dp)) {
+                        val storeBahan = remember { Store(context) }
+                        var daftarBahan by remember { mutableStateOf(storeBahan.loadBahanBelajar()) }
+                        var statusBahan by remember { mutableStateOf("") }
+                        var memprosesBahan by remember { mutableStateOf(false) }
+                        var hapusBahan by remember { mutableStateOf<BahanBelajar?>(null) }
+                        val unggahBahan = rememberLauncherForActivityResult(
+                            ActivityResultContracts.OpenDocument()) { uri ->
+                            if (uri != null) {
+                                if (daftarBahan.size >= 10) {
+                                    statusBahan = "Maksimal 10 bahan belajar. Hapus bahan lama dulu."
+                                } else {
+                                    memprosesBahan = true; statusBahan = ""
+                                    Thread {
+                                        val nama = namaBerkas(context, uri)
+                                        val hasil = try {
+                                            Result.success(ekstrakTeksBahan(context, uri, nama))
+                                        } catch (e: Exception) {
+                                            Result.failure<String>(e)
+                                        }
+                                        android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                            memprosesBahan = false
+                                            hasil.fold(
+                                                onSuccess = { teks ->
+                                                    val baru = daftarBahan + BahanBelajar(
+                                                        System.currentTimeMillis(), nama, teks,
+                                                        System.currentTimeMillis())
+                                                    daftarBahan = baru
+                                                    storeBahan.saveBahanBelajar(baru)
+                                                    statusBahan = "Bahan \"$nama\" tersimpan (${teks.length} karakter terbaca)."
+                                                },
+                                                onFailure = { e ->
+                                                    statusBahan = e.message ?: "Berkas tidak terbaca."
+                                                })
+                                        }
+                                    }.start()
+                                }
+                            }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            FaIcon(Fa.BOOK_OPEN, size = 15.sp, color = HijauIkon)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Bahan Belajar", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text("Unggah materi pelajaran (PDF, TXT, atau DOCX, maksimal 15 MB dan 10 bahan). Saat kamu bertanya, AgroTech-G mengambil potongan yang relevan dan menyebutkan nama sumbernya. PDF hasil pindaian gambar tidak terbaca. Bahan tersimpan hanya di HP ini; potongan relevannya terkirim ke Google saat kamu bertanya online.",
+                            fontSize = 13.sp, color = TeksAbu)
+                        Spacer(Modifier.height(10.dp))
+                        Button(onClick = {
+                            unggahBahan.launch(arrayOf("application/pdf", "text/plain",
+                                "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+                        }, enabled = !memprosesBahan,
+                            colors = ButtonDefaults.buttonColors(containerColor = HijauIkon),
+                            shape = RoundedCornerShape(14.dp)) {
+                            FaIcon(Fa.PLUS, size = 13.sp, color = Color.White)
+                            Spacer(Modifier.width(7.dp))
+                            Text(if (memprosesBahan) "Membaca berkas…" else "Unggah Bahan Belajar", fontSize = 13.sp)
+                        }
+                        if (statusBahan.isNotBlank()) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(statusBahan, fontSize = 13.sp, color = TeksGelap)
+                        }
+                        daftarBahan.forEach { b ->
+                            Spacer(Modifier.height(8.dp))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                FaIcon(Fa.NOTE, size = 14.sp, color = HijauIkon)
+                                Spacer(Modifier.width(8.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(b.nama, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                                        color = TeksGelap, maxLines = 1)
+                                    Text("${b.teks.length} karakter terbaca", fontSize = 12.sp, color = TeksAbu)
+                                }
+                                FaIcon(Fa.TRASH, size = 14.sp, color = Merah,
+                                    modifier = Modifier.size(48.dp)
+                                        .clickable { hapusBahan = b }.padding(15.dp))
+                            }
+                        }
+                        hapusBahan?.let { b ->
+                            DialogHapus("Hapus Bahan Belajar?",
+                                "\"${b.nama}\" akan dihapus dari HP ini.",
+                                onBatal = { hapusBahan = null },
+                                onHapus = {
+                                    val baru = daftarBahan.filterNot { it.id == b.id }
+                                    daftarBahan = baru; storeBahan.saveBahanBelajar(baru)
+                                    hapusBahan = null
+                                })
                         }
                     }
                 }
