@@ -129,7 +129,15 @@ fun FaIcon(
 fun TanamanIcon(tanaman: Tanaman, modifier: Modifier = Modifier, size: Dp = 20.dp, color: Color) {
     if (tanaman.fotoPath.isNotBlank()) {
         val bmp = androidx.compose.runtime.remember(tanaman.fotoPath) {
-            try { android.graphics.BitmapFactory.decodeFile(tanaman.fotoPath) } catch (e: Exception) { null }
+            try {
+                // decode tersampel maks ±256px: hemat memori di HP RAM kecil
+                val batas = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeFile(tanaman.fotoPath, batas)
+                var sampel = 1
+                while (batas.outWidth / (sampel * 2) >= 256 && batas.outHeight / (sampel * 2) >= 256) sampel *= 2
+                android.graphics.BitmapFactory.decodeFile(tanaman.fotoPath,
+                    android.graphics.BitmapFactory.Options().apply { inSampleSize = sampel })
+            } catch (e: Exception) { null }
         }
         if (bmp != null) {
             androidx.compose.foundation.Image(
