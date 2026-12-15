@@ -18,9 +18,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import id.autodosingagro.data.Tanaman
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.PlatformTextStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.LineHeightStyle
 
 /**
  * Ikon Font Awesome Free Solid 6.5.2 — font dibundel lokal di
@@ -129,14 +126,7 @@ fun FaIcon(
         fontFamily = FontFamily(typeface),
         fontSize = size,
         lineHeight = size * 1.2f,
-        color = color,
-        style = TextStyle(
-            platformStyle = PlatformTextStyle(includeFontPadding = true),
-            lineHeightStyle = LineHeightStyle(
-                alignment = LineHeightStyle.Alignment.Center,
-                trim = LineHeightStyle.Trim.None
-            )
-        )
+        color = color
     )
 }
 

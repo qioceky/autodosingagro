@@ -1136,6 +1136,43 @@ fun InfoScreen(pengingatAktif: Boolean = true, onPengingatChange: (Boolean) -> U
                     }
                 }
 
+                // Log crash lokal: tampilkan terakhir, salin/bagikan, hapus.
+                var logCrash by remember { mutableStateOf(LogCrash.terakhir(context)) }
+                Kartu(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(20.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            FaIcon(Fa.WARN, size = 15.sp, color = Biru)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Log Crash", fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        val log = logCrash
+                        if (log == null) {
+                            Text("Belum ada crash tercatat di perangkat ini.", fontSize = 13.sp, color = TeksAbu)
+                        } else {
+                            Text(log.lineSequence().take(3).joinToString("\n"), fontSize = 13.sp, color = TeksAbu)
+                            Spacer(Modifier.height(10.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+                                ChipPilih("Salin log", false) {
+                                    clipboard.setText(androidx.compose.ui.text.AnnotatedString(log))
+                                }
+                                ChipPilih("Bagikan log", false) {
+                                    val kirim = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(android.content.Intent.EXTRA_SUBJECT, "Log crash Auto Dosing Agro")
+                                        putExtra(android.content.Intent.EXTRA_TEXT, log)
+                                    }
+                                    context.startActivity(android.content.Intent.createChooser(kirim, "Bagikan log crash"))
+                                }
+                                ChipPilih("Hapus log", false) {
+                                    LogCrash.hapusSemua(context); logCrash = null
+                                }
+                            }
+                        }
+                    }
+                }
+
                 Kartu(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {

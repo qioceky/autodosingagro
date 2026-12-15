@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -88,16 +87,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/** Geser isi ke atas sekaligus mengembalikan ruang layout-nya, pengganti
- *  offset negatif bertumpuk yang menyisakan ruang kosong tak terlihat. */
-fun Modifier.ringkasAtas(kurang: androidx.compose.ui.unit.Dp): Modifier =
-    this.layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints)
-        val geser = kurang.roundToPx()
-        layout(placeable.width, (placeable.height - geser).coerceAtLeast(0)) {
-            placeable.placeRelative(0, -geser)
-        }
-    }
 
 /** Kartu Soft Clean: putih, sudut 24dp, bayangan lembut (timbul). */
 @Composable
@@ -464,7 +453,7 @@ fun BerandaScreen(
         }
         item {
             AnimasiMasuk(0) {
-                Box(Modifier.padding(horizontal = 18.dp).ringkasAtas(42.dp)) {
+                Box(Modifier.padding(horizontal = 18.dp).offset(y = (-42).dp)) {
                     KartuCuaca()
                 }
             }
