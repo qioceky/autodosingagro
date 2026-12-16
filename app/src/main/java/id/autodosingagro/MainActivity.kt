@@ -418,7 +418,7 @@ fun BerandaScreen(
 ) {
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding())) {
-        item {
+        item(key = "header") {
             // Header biru rata (flat) — sudut bawah membulat agar clean
             Box(
                 Modifier.fillMaxWidth()
@@ -427,7 +427,7 @@ fun BerandaScreen(
                         RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
                     )
                     .statusBarsPadding()
-                    .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 58.dp)
+                    .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 20.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.foundation.Image(
@@ -451,14 +451,14 @@ fun BerandaScreen(
                 }
             }
         }
-        item {
+        item(key = "cuaca") {
             AnimasiMasuk(0) {
-                Box(Modifier.padding(horizontal = 18.dp).offset(y = (-42).dp)) {
+                Box(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
                     KartuCuaca()
                 }
             }
         }
-        item {
+        item(key = "kegiatan") {
             // Kegiatan Hari Ini — kotak notifikasi: kegiatan yang harus dilakukan
             data class Kegiatan(val ikon: String, val teks: String)
             val kegiatan = mutableListOf<Kegiatan>()
@@ -520,7 +520,7 @@ fun BerandaScreen(
                 }
             }
         }
-        item {
+        item(key = "menu") {
             Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
                 Text("Menu Utama", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
                 Spacer(Modifier.height(12.dp))
@@ -567,7 +567,7 @@ fun BerandaScreen(
             }
         }
         if (tanamanSaya.isNotEmpty()) {
-            item {
+            item(key = "dipantau") {
                 Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
                     Text("Tanaman yang Sedang Dipantau", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
                     Spacer(Modifier.height(8.dp))
@@ -598,7 +598,7 @@ fun BerandaScreen(
                 }
             }
         }
-        item {
+        item(key = "kategori") {
             Column(Modifier.padding(start = 18.dp).padding(top = 12.dp)) {
                 Row(Modifier.fillMaxWidth().padding(end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Kategori Tanaman", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
@@ -611,19 +611,17 @@ fun BerandaScreen(
                 Spacer(Modifier.height(12.dp))
                 val stateKategori = androidx.compose.foundation.lazy.rememberLazyListState()
                 // Auto-geser berhenti lama sesudah pengguna menggeser sendiri.
-                var sentuhTerakhir by remember { mutableStateOf(0L) }
-                LaunchedEffect(stateKategori.isScrollInProgress) {
-                    if (stateKategori.isScrollInProgress)
-                        sentuhTerakhir = System.currentTimeMillis()
-                }
                 LaunchedEffect(Unit) {
                     var idx = 0
+                    var sentuhTerakhir = 0L
                     while (true) {
                         kotlinx.coroutines.delay(2600)
+                        if (stateKategori.isScrollInProgress)
+                            sentuhTerakhir = System.currentTimeMillis()
                         val jedaManual = System.currentTimeMillis() - sentuhTerakhir < 15000
                         if (!stateKategori.isScrollInProgress && !jedaManual) {
                             idx = (idx + 1) % TanamanDB.semua.size
-                            try { stateKategori.animateScrollToItem(idx) } catch (e: Exception) { }
+                            try { stateKategori.animateScrollToItem(idx) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { }
                         }
                     }
                 }
@@ -643,7 +641,7 @@ fun BerandaScreen(
                 }
             }
         }
-        item {
+        item(key = "aktifitas") {
             Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
                 var teksBaru by remember { mutableStateOf("") }
                 var dialogAktifitas by remember { mutableStateOf(false) }

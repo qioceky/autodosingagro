@@ -1185,7 +1185,7 @@ fun AgroTechGScreen(tanamanSaya: List<TanamanSaya>, onBack: () -> Unit, onKePeng
         }
 
         Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-            .onSizeChanged { tinggiOverlay = with(densitas) { it.height.toDp() } }) {
+            .onSizeChanged { val baru = with(densitas) { it.height.toDp() }; if (kotlin.math.abs((baru - tinggiOverlay).value) > 1f) tinggiOverlay = baru }) {
         if (modeSuara) {
             Surface(Modifier.fillMaxWidth().padding(horizontal = 18.dp),
                 shape = RoundedCornerShape(24.dp), color = Color.White, shadowElevation = 10.dp) {

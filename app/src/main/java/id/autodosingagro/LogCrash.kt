@@ -28,7 +28,7 @@ object LogCrash {
         val waktu = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
         val sw = StringWriter(); error.printStackTrace(PrintWriter(sw))
         val isi = "Waktu: $waktu\nVersi: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
-            "Thread: ${thread.name}\n\n${sw.toString().take(MAKS_KARAKTER)}"
+            "Thread: ${thread.name}\nMapping: mapping-v${BuildConfig.VERSION_NAME}.txt (aset rilis GitHub)\n\n${sw.toString().take(MAKS_KARAKTER)}"
         val berkas = File(folder(context), "crash-${System.currentTimeMillis()}.txt")
         berkas.writeText(isi)
         folder(context).listFiles()?.sortedByDescending { it.lastModified() }
