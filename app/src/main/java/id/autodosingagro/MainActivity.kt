@@ -427,7 +427,7 @@ fun BerandaScreen(
                         RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
                     )
                     .statusBarsPadding()
-                    .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 20.dp)
+                    .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 24.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.foundation.Image(
@@ -453,7 +453,7 @@ fun BerandaScreen(
         }
         item(key = "cuaca") {
             AnimasiMasuk(0) {
-                Box(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
+                Box(Modifier.padding(horizontal = 18.dp).padding(top = 0.dp)) {
                     KartuCuaca()
                 }
             }
