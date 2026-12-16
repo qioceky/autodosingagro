@@ -427,7 +427,7 @@ fun BerandaScreen(
                         RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
                     )
                     .statusBarsPadding()
-                    .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 24.dp)
+                    .padding(start = 18.dp, end = 18.dp, top = 14.dp, bottom = 58.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     androidx.compose.foundation.Image(
@@ -453,7 +453,7 @@ fun BerandaScreen(
         }
         item(key = "cuaca") {
             AnimasiMasuk(0) {
-                Box(Modifier.padding(horizontal = 18.dp).padding(top = 0.dp)) {
+                Box(Modifier.padding(horizontal = 18.dp).offset(y = (-42).dp)) {
                     KartuCuaca()
                 }
             }
@@ -483,7 +483,7 @@ fun BerandaScreen(
                 val selisihLog = hariIniL.toEpochDay() - acuan.toEpochDay()
                 if (selisihLog >= 7) kegiatan.add(Kegiatan(Fa.NOTE, "Catat pertumbuhan ${ts.label} — sudah $selisihLog hari belum dicatat (tinggi dan jumlah daun)"))
             }
-            Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
+            Column(Modifier.padding(horizontal = 18.dp).offset(y = (-30).dp)) {
                 Kartu(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(20.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -521,7 +521,7 @@ fun BerandaScreen(
             }
         }
         item(key = "menu") {
-            Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
+            Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp).offset(y = (-30).dp)) {
                 Text("Menu Utama", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
                 Spacer(Modifier.height(12.dp))
                 // ikon, label, warna pastel wadah, warna ikon, aksi (selaras hijau)
@@ -568,7 +568,7 @@ fun BerandaScreen(
         }
         if (tanamanSaya.isNotEmpty()) {
             item(key = "dipantau") {
-                Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
+                Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp).offset(y = (-30).dp)) {
                     Text("Tanaman yang Sedang Dipantau", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap)
                     Spacer(Modifier.height(8.dp))
                     tanamanSaya.take(4).forEach { ts ->
@@ -599,7 +599,7 @@ fun BerandaScreen(
             }
         }
         item(key = "kategori") {
-            Column(Modifier.padding(start = 18.dp).padding(top = 12.dp)) {
+            Column(Modifier.padding(start = 18.dp).padding(top = 12.dp).offset(y = (-30).dp)) {
                 Row(Modifier.fillMaxWidth().padding(end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("Kategori Tanaman", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = TeksGelap,
                         modifier = Modifier.weight(1f))
@@ -642,7 +642,7 @@ fun BerandaScreen(
             }
         }
         item(key = "aktifitas") {
-            Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp)) {
+            Column(Modifier.padding(horizontal = 18.dp).padding(top = 12.dp).offset(y = (-30).dp)) {
                 var teksBaru by remember { mutableStateOf("") }
                 var dialogAktifitas by remember { mutableStateOf(false) }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
